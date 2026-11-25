@@ -11,7 +11,8 @@ def config(name="Demo"):
 
 
 @pytest.mark.parametrize(
-    "fields", [{"name": ""}, {"max_tokens": 0}, {"request_timeout": -1}, {"api_key": "secret"}]
+    "fields",
+    [{"name": ""}, {"max_tokens": 0}, {"request_timeout": -1}, {"unknown_setting": "value"}],
 )
 def test_config_validation(fields):
     with pytest.raises(ValidationError):

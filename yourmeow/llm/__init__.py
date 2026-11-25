@@ -1,0 +1,1 @@
+"""Provider adaptation without orchestration."""

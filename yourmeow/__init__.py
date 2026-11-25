@@ -16,3 +16,7 @@ __all__ = [
     "ToolDefinition",
     "YourMeow",
 ]
+
+from .core.models import TokenUsage, ToolCallRequest
+
+__all__ += ["TokenUsage", "ToolCallRequest"]

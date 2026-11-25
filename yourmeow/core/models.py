@@ -7,22 +7,45 @@ from pydantic import BaseModel, ConfigDict, Field, JsonValue
 from .config import NonEmpty
 
 
+class ToolCallRequest(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid", hide_input_in_errors=True)
+    id: NonEmpty
+    name: NonEmpty
+    arguments: dict[str, JsonValue]
+
+
+class TokenUsage(BaseModel):
+    prompt_tokens: int | None = None
+    completion_tokens: int | None = None
+    total_tokens: int | None = None
+
+
 class Message(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
     role: Literal["system", "developer", "user", "assistant", "tool"]
     content: str
+    tool_calls: tuple[ToolCallRequest, ...] = ()
+    tool_call_id: str | None = None
 
 
 class AgentResponse(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
     content: str
     finish_reason: str = "stop"
+    tool_calls: tuple[ToolCallRequest, ...] = ()
+    usage: TokenUsage | None = None
+    model: str | None = None
 
 
 class StreamEvent(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
-    type: Literal["text_delta", "completed"]
+    type: Literal["text_delta", "tool_call_delta", "tool_call_completed", "usage", "completed"]
     delta: str = ""
+    index: int | None = None
+    id_delta: str = ""
+    name_delta: str = ""
+    tool_call: ToolCallRequest | None = None
+    usage: TokenUsage | None = None
     response: AgentResponse | None = None
 
 

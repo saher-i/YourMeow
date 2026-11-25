@@ -1,0 +1,218 @@
+"""Optional LiteLLM execution adapter. No replay after observable stream output."""
+
+import asyncio
+import logging
+import sys
+from collections.abc import AsyncIterator, Sequence
+from time import monotonic
+from typing import Any
+
+from ..core.config import AgentConfig
+from ..core.models import AgentResponse, Message, StreamEvent, ToolDefinition
+from ..llm.errors import (
+    InvalidResponseError,
+    LLMError,
+    ProviderUnavailableError,
+    RateLimitError,
+    RequestTimeoutError,
+    translate,
+)
+from ..llm.normalization import get, message_dict, normalize, tool_call, usage
+from ..llm.providers import resolve
+
+
+class LiteLLMBackend:
+    """One bounded retry by default. Logger metadata is opt-in; payloads are never logged."""
+
+    def __init__(
+        self,
+        *,
+        max_retries: int = 1,
+        retry_delay: float = 0.25,
+        logger: logging.Logger | None = None,
+    ) -> None:
+        if not 0 <= max_retries <= 3 or retry_delay < 0:
+            raise ValueError("max_retries must be 0..3 and retry_delay nonnegative")
+        try:
+            import litellm
+        except ImportError:
+            raise ImportError('Install YourMeow LLM support: pip install "yourmeow[llm]"') from None
+        self._llm = litellm
+        self._max_retries = max_retries
+        self._retry_delay = retry_delay
+        self._logger = logger
+        self._closed = False
+
+    def _params(
+        self, config: AgentConfig, messages: Sequence[Message], tools: Sequence[ToolDefinition]
+    ) -> dict[str, Any]:
+        if self._closed:
+            raise RuntimeError("Backend is closed")
+        result = resolve(config.model)
+        result["messages"] = [message_dict(m) for m in messages]
+        if tools:
+            result["tools"] = [
+                {
+                    "type": "function",
+                    "function": {
+                        "name": t.name,
+                        "description": t.description,
+                        "parameters": t.input_schema,
+                    },
+                }
+                for t in tools
+            ]
+        return result
+
+    def _log(
+        self,
+        config: AgentConfig,
+        started: float,
+        first: float | None,
+        response: AgentResponse | None,
+        error: str | None = None,
+    ) -> None:
+        if self._logger:
+            self._logger.info(
+                "yourmeow.llm.request",
+                extra={
+                    "llm_metadata": {
+                        "agent": config.name,
+                        "provider": config.model.provider,
+                        "configured_model": config.model.name,
+                        "duration_seconds": monotonic() - started,
+                        "time_to_first_token": first,
+                        "model": response.model if response else None,
+                        "finish_reason": response.finish_reason if response else None,
+                        "usage": response.usage.model_dump()
+                        if response and response.usage
+                        else None,
+                        "error_category": error,
+                    }
+                },
+            )
+
+    def _retryable(self, error: LLMError, attempt: int) -> bool:
+        return attempt < self._max_retries and isinstance(
+            error, (ProviderUnavailableError, RateLimitError, RequestTimeoutError)
+        )
+
+    async def run(
+        self, *, config: AgentConfig, messages: Sequence[Message], tools: Sequence[ToolDefinition]
+    ) -> AgentResponse:
+        params = self._params(config, messages, tools)
+        started = monotonic()
+        for attempt in range(self._max_retries + 1):
+            error = None
+            try:
+                raw = await self._llm.acompletion(**params)
+                response = normalize(raw)
+                self._log(config, started, None, response)
+                return response
+            except LLMError:
+                raise
+            except Exception as exc:  # noqa: BLE001 - normalize the transport boundary
+                error = translate(exc)
+            if not self._retryable(error, attempt):
+                self._log(config, started, None, None, type(error).__name__)
+                raise error from None
+            await asyncio.sleep(self._retry_delay * (2**attempt))
+        raise AssertionError("unreachable")
+
+    async def stream(
+        self, *, config: AgentConfig, messages: Sequence[Message], tools: Sequence[ToolDefinition]
+    ) -> AsyncIterator[StreamEvent]:
+        params = self._params(config, messages, tools)
+        params.update(stream=True, stream_options={"include_usage": True})
+        started = monotonic()
+        emitted = False
+        first = None
+        for attempt in range(self._max_retries + 1):
+            provider_stream = None
+            text: list[str] = []
+            calls: dict[int, dict[str, Any]] = {}
+            finish = None
+            tokens = None
+            model = None
+            error = None
+            try:
+                provider_stream = await self._llm.acompletion(**params)
+                async for chunk in provider_stream:
+                    model = get(chunk, "model") or model
+                    raw_usage = get(chunk, "usage")
+                    if raw_usage is not None:
+                        tokens = usage(raw_usage)
+                        emitted = True
+                        yield StreamEvent(type="usage", usage=tokens)
+                    choices = get(chunk, "choices") or []
+                    if not choices:
+                        continue
+                    choice = choices[0]
+                    finish = get(choice, "finish_reason") or finish
+                    delta = get(choice, "delta") or {}
+                    content = get(delta, "content")
+                    if content:
+                        text.append(content)
+                        first = first if first is not None else monotonic() - started
+                        emitted = True
+                        yield StreamEvent(type="text_delta", delta=content)
+                    for part in get(delta, "tool_calls") or []:
+                        index = get(part, "index")
+                        if not isinstance(index, int) or index < 0:
+                            raise InvalidResponseError("Stream tool call has no valid index.")
+                        call = calls.setdefault(
+                            index, {"id": "", "function": {"name": "", "arguments": ""}}
+                        )
+                        fn = get(part, "function") or {}
+                        ident, name, args = (
+                            get(part, "id") or "",
+                            get(fn, "name") or "",
+                            get(fn, "arguments") or "",
+                        )
+                        call["id"] += ident
+                        call["function"]["name"] += name
+                        call["function"]["arguments"] += args
+                        emitted = True
+                        yield StreamEvent(
+                            type="tool_call_delta",
+                            index=index,
+                            id_delta=ident,
+                            name_delta=name,
+                            delta=args,
+                        )
+                if finish is None:
+                    raise InvalidResponseError("Provider stream ended without a finish reason.")
+                completed = tuple(tool_call(c) for _, c in sorted(calls.items()))
+                for index, call in zip(sorted(calls), completed):
+                    emitted = True
+                    yield StreamEvent(type="tool_call_completed", index=index, tool_call=call)
+                response = AgentResponse(
+                    content="".join(text),
+                    tool_calls=completed,
+                    finish_reason=finish,
+                    usage=tokens,
+                    model=model,
+                )
+                self._log(config, started, first, response)
+                yield StreamEvent(type="completed", response=response)
+                return
+            except LLMError:
+                raise
+            except Exception as exc:  # noqa: BLE001 - normalize the transport boundary
+                error = translate(exc)
+            finally:
+                if provider_stream is not None:
+                    unwinding = sys.exc_info()[0] is not None
+                    try:
+                        await provider_stream.aclose()
+                    except Exception as close_exc:  # noqa: BLE001 - sanitize cleanup failures
+                        if not unwinding and error is None:
+                            raise translate(close_exc) from None
+            if emitted or not self._retryable(error, attempt):
+                self._log(config, started, first, None, type(error).__name__)
+                raise error from None
+            await asyncio.sleep(self._retry_delay * (2**attempt))
+
+    async def aclose(self) -> None:
+        """Prevent further calls; LiteLLM owns its shared transport pool."""
+        self._closed = True

@@ -27,24 +27,31 @@ class YourMeow:
     def get_tools(self) -> Sequence[ToolDefinition]:
         return ()
 
-    def _messages(self, message: str) -> tuple[Message, ...]:
+    def _messages(self, message: str, history: Sequence[Message] = ()) -> tuple[Message, ...]:
         if self._closed:
             raise RuntimeError("Agent is closed")
         if not isinstance(message, str) or not message.strip():
             raise ValueError("message must be a nonempty string")
         return (
             Message(role="system", content=self.get_system_prompt()),
+            *history,
             Message(role="user", content=message),
         )
 
-    async def run(self, message: str) -> AgentResponse:
+    async def run(self, message: str, *, history: Sequence[Message] = ()) -> AgentResponse:
         return await self.backend.run(
-            config=self.config, messages=self._messages(message), tools=tuple(self.get_tools())
+            config=self.config,
+            messages=self._messages(message, history),
+            tools=tuple(self.get_tools()),
         )
 
-    async def stream(self, message: str) -> AsyncIterator[StreamEvent]:
+    async def stream(
+        self, message: str, *, history: Sequence[Message] = ()
+    ) -> AsyncIterator[StreamEvent]:
         events = self.backend.stream(
-            config=self.config, messages=self._messages(message), tools=tuple(self.get_tools())
+            config=self.config,
+            messages=self._messages(message, history),
+            tools=tuple(self.get_tools()),
         )
         async with aclosing(events):
             async for event in events:
