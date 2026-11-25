@@ -1,0 +1,86 @@
+"""Runtime contracts without importing LangGraph."""
+
+from collections.abc import AsyncIterator, Sequence
+from typing import Any, Literal, Protocol, TypedDict
+
+from pydantic import BaseModel, ConfigDict, Field
+
+from ..core.config import AgentConfig
+from ..core.interfaces import ExecutionBackend
+from ..core.models import AgentResponse, Message, StreamEvent, TokenUsage
+
+
+class RuntimeConfig(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+    max_model_calls: int = Field(default=10, ge=1)
+    max_tool_calls: int = Field(default=20, ge=0)
+    max_tools_per_turn: int = Field(default=5, ge=1)
+    max_execution_seconds: float = Field(default=60, gt=0, allow_inf_nan=False)
+    tool_timeout_seconds: float = Field(default=10, gt=0, allow_inf_nan=False)
+
+
+class AgentState(TypedDict, total=False):
+    messages: list[Message]
+    response: AgentResponse | None
+    model_calls: int
+    tool_calls: int
+    status: Literal["running", "completed", "limit_exceeded", "failed"]
+
+
+class RunResult(BaseModel):
+    run_id: str
+    agent: str
+    status: Literal["completed", "limit_exceeded", "failed"]
+    response: AgentResponse | None = None
+    messages: tuple[Message, ...] = ()
+    model_calls: int = 0
+    tool_calls: int = 0
+    error: str | None = None
+
+
+class RuntimeEvent(BaseModel):
+    type: Literal[
+        "run_started",
+        "model_started",
+        "model_completed",
+        "model_event",
+        "tool_requested",
+        "tool_started",
+        "tool_completed",
+        "tool_failed",
+        "final_response",
+        "run_completed",
+        "run_failed",
+    ]
+    run_id: str
+    agent: str
+    node: str | None = None
+    model_calls: int = 0
+    tool_calls: int = 0
+    tool_call_id: str | None = None
+    tool_name: str | None = None
+    duration_seconds: float | None = None
+    error: str | None = None
+    model_event: StreamEvent | None = None
+    usage: TokenUsage | None = None
+    provisional: bool = False
+    result: RunResult | None = None
+
+
+class AgentRuntime(Protocol):
+    async def run(
+        self,
+        *,
+        config: AgentConfig,
+        backend: ExecutionBackend,
+        messages: Sequence[Message],
+        tools: Sequence[Any],
+    ) -> RunResult: ...
+    def stream(
+        self,
+        *,
+        config: AgentConfig,
+        backend: ExecutionBackend,
+        messages: Sequence[Message],
+        tools: Sequence[Any],
+    ) -> AsyncIterator[RuntimeEvent]: ...

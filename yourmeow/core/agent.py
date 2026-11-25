@@ -3,7 +3,11 @@
 from collections.abc import AsyncIterator, Sequence
 from contextlib import aclosing
 from types import TracebackType
-from typing import Self
+from typing import TYPE_CHECKING, Self
+
+if TYPE_CHECKING:
+    from ..runtime.models import AgentRuntime, RunResult, RuntimeEvent
+    from ..tools import ExecutableTool
 
 from .config import AgentConfig
 from .interfaces import ExecutionBackend
@@ -14,18 +18,30 @@ class YourMeow:
     """Caller owns the backend unless owns_backend=True. Close after active calls finish."""
 
     def __init__(
-        self, *, config: AgentConfig, backend: ExecutionBackend, owns_backend: bool = False
+        self,
+        *,
+        config: AgentConfig,
+        backend: ExecutionBackend,
+        owns_backend: bool = False,
+        runtime: "AgentRuntime | None" = None,
     ) -> None:
         self.config = config.model_copy(deep=True)
         self.backend = backend
+        self.runtime = runtime
         self._owns_backend = owns_backend
         self._closed = False
 
     def get_system_prompt(self) -> str:
         return f"You are {self.config.name}."
 
-    def get_tools(self) -> Sequence[ToolDefinition]:
+    def get_tools(self) -> "Sequence[ToolDefinition | ExecutableTool]":
         return ()
+
+    def _backend_tools(self) -> tuple[ToolDefinition, ...]:
+        return tuple(
+            entry if isinstance(entry, ToolDefinition) else entry.definition
+            for entry in self.get_tools()
+        )
 
     def _messages(self, message: str, history: Sequence[Message] = ()) -> tuple[Message, ...]:
         if self._closed:
@@ -38,21 +54,38 @@ class YourMeow:
             Message(role="user", content=message),
         )
 
-    async def run(self, message: str, *, history: Sequence[Message] = ()) -> AgentResponse:
+    async def run(
+        self, message: str, *, history: Sequence[Message] = ()
+    ) -> "AgentResponse | RunResult":
+        if self.runtime is not None:
+            return await self.runtime.run(
+                config=self.config,
+                backend=self.backend,
+                messages=self._messages(message, history),
+                tools=tuple(self.get_tools()),
+            )
         return await self.backend.run(
             config=self.config,
             messages=self._messages(message, history),
-            tools=tuple(self.get_tools()),
+            tools=self._backend_tools(),
         )
 
     async def stream(
         self, message: str, *, history: Sequence[Message] = ()
-    ) -> AsyncIterator[StreamEvent]:
-        events = self.backend.stream(
-            config=self.config,
-            messages=self._messages(message, history),
-            tools=tuple(self.get_tools()),
-        )
+    ) -> "AsyncIterator[StreamEvent | RuntimeEvent]":
+        if self.runtime is not None:
+            events = self.runtime.stream(
+                config=self.config,
+                backend=self.backend,
+                messages=self._messages(message, history),
+                tools=tuple(self.get_tools()),
+            )
+        else:
+            events = self.backend.stream(
+                config=self.config,
+                messages=self._messages(message, history),
+                tools=self._backend_tools(),
+            )
         async with aclosing(events):
             async for event in events:
                 yield event

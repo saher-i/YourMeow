@@ -147,3 +147,85 @@ Provider conventions: [LiteLLM LM Studio](https://docs.litellm.ai/docs/providers
 [LM Studio compatibility](https://lmstudio.ai/docs/developer/openai-compat).
 
 The llm extra also includes mcp>=2.3,<3: LiteLLM 1.106 tool conversion imports MCP types even for ordinary function tools. No MCP server or tool execution is started. Verified mcp 2.3.0.
+
+## M3: optional LangGraph runtime
+
+```sh
+python3.13 -m venv .venv
+source .venv/bin/activate
+pip install -e '.[llm,runtime,dev]'
+```
+
+`ExecutionBackend` still performs one model completion. An injected `AgentRuntime`
+performs a complete tool-assisted run. Without a runtime, existing `run`/`stream`
+behavior is unchanged. With a runtime, `run` returns `RunResult` and `stream` yields
+`RuntimeEvent`. The explicit return-type distinction prevents confusing model output
+with successful agent completion.
+
+```python
+from yourmeow import YourMeow, AgentConfig, ModelConfig, MockBackend
+from yourmeow.runtime.graph import LangGraphRuntime
+from yourmeow.runtime import RuntimeConfig
+from yourmeow.tools import tool
+
+
+@tool
+def add(a: float, b: float) -> dict:
+    """Add two numbers."""
+    return {"sum": a + b}
+
+
+class Calculator(YourMeow):
+    def get_tools(self):
+        return [add]
+
+
+agent = Calculator(
+    config=AgentConfig(name="Calculator", model=ModelConfig(provider="mock", name="echo")),
+    backend=MockBackend(),
+    runtime=LangGraphRuntime(RuntimeConfig(max_model_calls=5)),
+)
+# Within async code: result = await agent.run("Hello")
+# MockBackend echoes; use LiteLLMBackend for real model-selected tools.
+```
+
+Use `@tool` on annotated named-parameter sync/async functions, or explicitly construct
+`ExecutableTool(definition, function, timeout=...)`. Schemas use JSON Schema Draft
+2020-12 validation with no argument coercion; decorator schemas reject extra keys.
+Callables receive JSON-native values, including dicts for nested model annotations;
+reconstruct nested Pydantic objects explicitly if your function needs them. A plain
+ToolDefinition remains usable as a description but has no executable implementation.
+Only explicitly registered callable tools execute. Duplicate names are rejected.
+
+Tools execute sequentially and are never retried. Results must be JSON-native scalars,
+objects, arrays, or text; arbitrary objects, tuples, NaN and infinity are rejected.
+Errors become sanitized ToolResults correlated by call ID so the model can correct
+its request. Unknown tools and invalid inputs never execute. Tool failures reveal
+only categories, not implementation exception text.
+
+RuntimeConfig bounds model calls (10), total tool attempts (20), calls per turn (5),
+total duration (60 seconds), and default tool timeout (10 seconds). A turn whose whole
+tool batch exceeds available capacity is rejected before side effects. Tools are also
+not started if no model invocation remains to interpret their results. Failed attempts
+count toward limits. `RunResult.status` distinguishes completed, limit_exceeded, and
+failed; never treat a limit result's last model response as a completed task.
+
+Runtime events include run_started, model_started, model_completed (usage when present),
+model_event, tool_requested, tool_started, tool_completed/tool_failed, final_response,
+and run_completed/run_failed. Every event has a run/agent ID and execution counters;
+tool events add IDs and durations. No automatic recording or payload logging is enabled.
+`model_event` carries genuine incremental backend events, marked provisional: a streamed
+turn may later request tools. Only final_response certifies final user-facing output.
+A voice consumer must decide how to handle provisional output; no voice is implemented.
+Explicit event/result payloads may contain conversation data and must be handled privately.
+
+Cancellation raises CancelledError rather than returning a success result or emitting
+a terminal event while the iterator is being closed. Underlying model streams are closed,
+async tools are cancelled, and no further transition starts. Use contextlib.aclosing on
+abandoned streams. Sync tools run with asyncio.to_thread: timeout/cancellation cannot
+forcibly stop their underlying work. There is no rollback or automatic side-effect retry.
+Runtime itself owns no backend resources; existing backend ownership rules apply.
+
+See [runtime architecture](docs/runtime.md) and [custom graph example](examples/custom_graph.py).
+Runtime dependencies remain optional; LangGraph brings its required langchain-core
+infrastructure, but no LangChain model clients or agents are used.

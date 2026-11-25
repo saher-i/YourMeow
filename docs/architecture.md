@@ -49,3 +49,11 @@ is introduced. Exception causes are intentionally suppressed to avoid leaking pr
 payloads. LiteLLM owns its shared connection pools; backend close only closes the facade.
 M3 should compose this connector with a LangGraph backend and explicit tool execution,
 keeping provider responses and SDK types behind this boundary.
+
+## Implemented M3 runtime
+
+The previously planned graph boundary now exists as the optional LangGraphRuntime.
+See [runtime architecture](runtime.md) for native graph control flow, replacement state
+updates, tool validation/execution, limits, event semantics, cancellation and custom
+workflow/retrieval insertion. Direct ExecutionBackend calls remain available; they do
+not execute tools. Runtime results explicitly distinguish completion from failure/limits.
