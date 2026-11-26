@@ -7,7 +7,14 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from ..core.config import AgentConfig
 from ..core.interfaces import ExecutionBackend
-from ..core.models import AgentResponse, Message, StreamEvent, TokenUsage
+from ..core.models import (
+    AgentResponse,
+    Message,
+    StreamEvent,
+    TokenUsage,
+    ToolCallRequest,
+    ToolResult,
+)
 
 
 class RuntimeConfig(BaseModel):
@@ -59,6 +66,8 @@ class RuntimeEvent(BaseModel):
     tool_calls: int = 0
     tool_call_id: str | None = None
     tool_name: str | None = None
+    tool_call: ToolCallRequest | None = None
+    tool_result: ToolResult | None = None
     duration_seconds: float | None = None
     error: str | None = None
     model_event: StreamEvent | None = None

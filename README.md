@@ -229,3 +229,25 @@ Runtime itself owns no backend resources; existing backend ownership rules apply
 See [runtime architecture](docs/runtime.md) and [custom graph example](examples/custom_graph.py).
 Runtime dependencies remain optional; LangGraph brings its required langchain-core
 infrastructure, but no LangChain model clients or agents are used.
+
+## YourMeow Studio · M3.5
+
+A minimal black-and-white browser workspace for any registered YourMeow agent, with
+light/dark themes, temporary chats, model settings, actual tool cards and live run details.
+
+```sh
+pip install -e '.[llm,runtime,studio,dev]'
+cd apps/studio
+npm ci
+npm run build
+```
+
+Register an external agent using `from yourmeow.studio import Studio`; the consumer owns
+its factory, configuration, description and example prompts. Studio owns only UI/transport
+and forwards execution to the existing runtime. The built UI can be served by the Python
+host at http://127.0.0.1:8000; no Node backend, account or hosted service is required.
+
+See [startup, registration, protocol and privacy](docs/studio.md). Conversations exist
+only for the current WebSocket connection. Credentials remain server-owned. Do not expose
+this trusted local development interface publicly. Base/mock installs still need no
+Studio or frontend dependencies.

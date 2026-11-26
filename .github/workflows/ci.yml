@@ -6,7 +6,7 @@ jobs:
     strategy:
       matrix:
         python: ['3.11', '3.13']
-        extras: ['dev', 'llm,dev', 'runtime,dev', 'llm,runtime,dev']
+        extras: ['dev', 'llm,dev', 'runtime,dev', 'llm,runtime,dev', 'runtime,studio,dev', 'llm,runtime,studio,dev']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -17,3 +17,32 @@ jobs:
       - run: ruff format --check .
       - run: pytest
       - run: python -m build
+
+  studio:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/studio/package-lock.json
+      - run: python -m venv .venv
+      - run: .venv/bin/pip install -e ".[runtime,studio,dev]"
+      - run: npm ci
+        working-directory: apps/studio
+      - run: npm run format:check
+        working-directory: apps/studio
+      - run: npm test
+        working-directory: apps/studio
+      - run: npm run build
+        working-directory: apps/studio
+      - run: npx playwright install --with-deps chromium
+        working-directory: apps/studio
+      - run: npm run test:e2e
+        working-directory: apps/studio
+        env:
+          STUDIO_BROWSER: chromium

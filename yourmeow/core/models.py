@@ -54,3 +54,12 @@ class ToolDefinition(BaseModel):
     name: NonEmpty
     description: str
     input_schema: dict[str, JsonValue] = Field(default_factory=lambda: {"type": "object"})
+
+
+class ToolResult(BaseModel):
+    tool_call_id: str
+    tool_name: str
+    success: bool
+    output: JsonValue = None
+    error: str | None = None
+    duration_seconds: float = 0

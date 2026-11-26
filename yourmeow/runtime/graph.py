@@ -168,10 +168,11 @@ class LangGraphRuntime:
                 writer(
                     event(
                         "tool_requested",
-                        current,
+                        {**current, "tool_calls": count},
                         node="tools",
                         tool_call_id=call.id,
                         tool_name=call.name,
+                        tool_call=call,
                     )
                 )
                 _, invalid = executor.validate(call)
@@ -179,7 +180,7 @@ class LangGraphRuntime:
                     writer(
                         event(
                             "tool_started",
-                            current,
+                            {**current, "tool_calls": count},
                             node="tools",
                             tool_call_id=call.id,
                             tool_name=call.name,
@@ -195,6 +196,7 @@ class LangGraphRuntime:
                         node="tools",
                         tool_call_id=call.id,
                         tool_name=call.name,
+                        tool_result=result,
                         duration_seconds=result.duration_seconds,
                         error=result.error,
                     )

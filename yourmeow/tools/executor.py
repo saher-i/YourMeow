@@ -7,19 +7,9 @@ from copy import deepcopy
 from time import monotonic
 
 from jsonschema import Draft202012Validator
-from pydantic import BaseModel, JsonValue
 
-from ..core.models import ToolCallRequest
+from ..core.models import ToolCallRequest, ToolResult
 from .registry import ExecutableTool, ToolRegistry
-
-
-class ToolResult(BaseModel):
-    tool_call_id: str
-    tool_name: str
-    success: bool
-    output: JsonValue = None
-    error: str | None = None
-    duration_seconds: float = 0
 
 
 class ToolExecutor:

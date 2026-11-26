@@ -1,0 +1,648 @@
+import { useEffect, useRef, useState } from "react";
+import {
+  ArrowDown,
+  ArrowRight,
+  ArrowUp,
+  ArrowUpRight,
+  Cat,
+  Check,
+  ChevronDown,
+  ChevronRight,
+  Copy,
+  LoaderCircle,
+  MessageSquare,
+  Moon,
+  PanelLeftClose,
+  PanelLeftOpen,
+  PanelRight,
+  Plus,
+  Settings2,
+  ShieldCheck,
+  Square,
+  Sun,
+  Terminal,
+  Workflow,
+  X,
+} from "lucide-react";
+import Markdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import { useStudio } from "./useStudio";
+import { ToolCard } from "./components/ToolCard";
+import { Trace } from "./components/Trace";
+import { Settings } from "./components/Settings";
+import type { ModelSettings } from "./types";
+const errorMessages: Record<string, string> = {
+  ConfigurationError:
+    "The provider rejected these settings. Check the model identifier, parameters, and tool support.",
+  CapabilityError:
+    "This model or provider does not support a requested feature.",
+  MalformedToolArgumentsError:
+    "The model returned malformed tool arguments. Try a clearer request.",
+  InvalidResponseError:
+    "The provider returned an incomplete or invalid response.",
+  RateLimitError: "Provider rate limit reached. Try again later.",
+  LLMError: "The model request failed. Check your provider settings.",
+  stale_run: "This run has already finished.",
+  unknown_conversation: "This conversation no longer exists. Start a new chat.",
+  ConnectionError:
+    "The model connection failed. Check the local server and try again.",
+  execution_timeout:
+    "The run reached its execution time limit. Try a shorter request.",
+  cleanup_failed: "The run could not finish cleaning up its resources.",
+  execution_failed:
+    "The run could not start. Check the registered agent and model server.",
+  invalid_model_config: "Check your model settings and base URL.",
+  run_active: "This conversation already has an active run.",
+  cloud_confirmation_required:
+    "Open settings to explicitly allow cloud requests.",
+  invalid_message:
+    "The server rejected this message. Please reload and try again.",
+  ProviderUnavailableError:
+    "The model server is unavailable. Check its address and that it is running.",
+  RequestTimeoutError:
+    "The model request timed out. Check the server and loaded model.",
+  AuthenticationError:
+    "Provider authentication failed. Check credentials on the Python server.",
+};
+export function App() {
+  const { state, agents, dispatch, creating, create, send, cancel } =
+    useStudio();
+  const [collapsed, setCollapsed] = useState(false);
+  const [mobileSidebar, setMobileSidebar] = useState(false);
+  const [trace, setTrace] = useState(false);
+  const [traceTurnId, setTraceTurnId] = useState<string | null>(null);
+  const [settings, setSettings] = useState(false);
+  const [dark, setDark] = useState(
+    () => localStorage.getItem("yourmeow-theme") === "dark",
+  );
+  const [models, setModels] = useState<Record<string, ModelSettings>>({});
+  const [cloud, setCloud] = useState<Record<string, boolean>>({});
+  const [draft, setDraft] = useState("");
+  const [copied, setCopied] = useState<string | null>(null);
+  const [copyError, setCopyError] = useState(false);
+  const [bottom, setBottom] = useState(true);
+  const scroll = useRef<HTMLDivElement>(null);
+  const textarea = useRef<HTMLTextAreaElement>(null);
+  const conversation = state.activeId
+    ? state.conversations[state.activeId]
+    : undefined;
+  const agent =
+    agents.find(
+      (a) => a.id === (conversation?.agentId || state.selectedAgent),
+    ) || agents[0];
+  const model = agent ? models[agent.id] || agent.model : undefined;
+  const turns = conversation?.turns || [];
+  const last = turns.at(-1);
+  const active =
+    creating || last?.status === "running" || last?.status === "queued";
+  useEffect(() => {
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
+    localStorage.setItem("yourmeow-theme", dark ? "dark" : "light");
+  }, [dark]);
+  useEffect(() => {
+    setDraft("");
+    setTraceTurnId(null);
+    setBottom(true);
+    if (scroll.current) scroll.current.scrollTop = scroll.current.scrollHeight;
+  }, [state.activeId]);
+  useEffect(() => {
+    if (bottom && scroll.current)
+      scroll.current.scrollTop = scroll.current.scrollHeight;
+  }, [turns, bottom]);
+  useEffect(() => {
+    if (textarea.current) {
+      textarea.current.style.height = "auto";
+      textarea.current.style.height =
+        Math.min(textarea.current.scrollHeight, 160) + "px";
+    }
+  }, [draft]);
+  function submit(text = draft) {
+    if (!agent || !model || active || !state.connected || !text.trim()) return;
+    send(text.trim(), agent, model, cloud[agent.id] || false);
+    setDraft("");
+    setBottom(true);
+  }
+  async function copy(id: string, text: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(id);
+      setTimeout(() => setCopied(null), 1800);
+    } catch {
+      setCopyError(true);
+    }
+  }
+  return (
+    <div
+      className={`studio ${collapsed ? "sidebar-collapsed" : ""} ${mobileSidebar ? "mobile-sidebar-open" : ""}`}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") setMobileSidebar(false);
+      }}
+    >
+      {mobileSidebar && (
+        <button
+          className="sidebar-backdrop"
+          aria-label="Close workspace sidebar"
+          onClick={() => setMobileSidebar(false)}
+        />
+      )}
+      <aside className="sidebar">
+        <div className="brand-row">
+          <div className="brand-mark">
+            <Cat size={21} strokeWidth={1.6} />
+          </div>
+          {!collapsed && (
+            <span className="brand-name">
+              YourMeow<span>Studio</span>
+            </span>
+          )}
+          <button
+            className="icon-button collapse-control"
+            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            onClick={() => setCollapsed(!collapsed)}
+          >
+            {collapsed ? (
+              <PanelLeftOpen size={16} />
+            ) : (
+              <PanelLeftClose size={16} />
+            )}
+          </button>
+        </div>
+        {!collapsed && (
+          <div className="workspace-name">
+            <span className="tiny-dot" />
+            Local workspace
+            <ChevronDown size={12} />
+          </div>
+        )}
+        <button
+          className="new-chat"
+          aria-label="New chat"
+          disabled={!agent || !state.connected || creating}
+          onClick={() => {
+            if (agent) create(agent.id);
+            setMobileSidebar(false);
+          }}
+        >
+          <Plus size={17} />
+          {!collapsed && (
+            <>
+              New chat<span className="keycap">＋</span>
+            </>
+          )}
+        </button>
+        {!collapsed && (
+          <>
+            <div className="sidebar-section">
+              <div className="section-label">
+                AGENTS<span>{agents.length.toString().padStart(2, "0")}</span>
+              </div>
+              {agents.map((a) => (
+                <button
+                  key={a.id}
+                  className={`agent-item ${agent?.id === a.id ? "selected" : ""}`}
+                  onClick={() => {
+                    dispatch({ type: "agent", id: a.id });
+                    setMobileSidebar(false);
+                  }}
+                >
+                  <Cat size={16} />
+                  <span>{a.name}</span>
+                  {agent?.id === a.id && (
+                    <span className="agent-selected-dot" />
+                  )}
+                </button>
+              ))}
+            </div>
+            <div className="sidebar-section conversations">
+              <div className="section-label">
+                CONVERSATIONS<span>Temporary</span>
+              </div>
+              {Object.values(state.conversations)
+                .reverse()
+                .map((c) => (
+                  <button
+                    className={`conversation-item ${c.id === state.activeId ? "selected" : ""}`}
+                    key={c.id}
+                    onClick={() => {
+                      dispatch({ type: "select", id: c.id });
+                      setMobileSidebar(false);
+                    }}
+                  >
+                    <MessageSquare size={14} />
+                    <span>{c.title}</span>
+                    {c.turns.some((t) => t.status === "running") && (
+                      <LoaderCircle size={12} className="spin" />
+                    )}
+                  </button>
+                ))}
+              {Object.keys(state.conversations).length === 0 && (
+                <p className="sidebar-hint">A fresh start, every time.</p>
+              )}
+            </div>
+          </>
+        )}
+        <footer className="sidebar-footer">
+          <button
+            className="sidebar-action"
+            disabled={!agent}
+            onClick={() => setSettings(true)}
+            aria-label="Settings"
+          >
+            <Settings2 size={16} />
+            {!collapsed && <span>Settings</span>}
+          </button>
+          <button
+            className="sidebar-action"
+            onClick={() => setDark(!dark)}
+            aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
+          >
+            {dark ? <Sun size={16} /> : <Moon size={16} />}{" "}
+            {!collapsed && (
+              <span>{dark ? "Light appearance" : "Dark appearance"}</span>
+            )}
+          </button>
+          {!collapsed && (
+            <div className="local-note">
+              <ShieldCheck size={14} />
+              <span>
+                On your machine.
+                <br />
+                <strong>In your control.</strong>
+              </span>
+              <span className="version">v0.1</span>
+            </div>
+          )}
+        </footer>
+      </aside>
+      <main className="workspace">
+        <header className="topbar">
+          <button
+            className="icon-button mobile-sidebar-button"
+            aria-label="Open workspace sidebar"
+            onClick={() => {
+              setCollapsed(false);
+              setMobileSidebar(!mobileSidebar);
+            }}
+          >
+            <PanelLeftOpen size={16} />
+          </button>
+          <div className="breadcrumb">
+            <span>Workspace</span>
+            <ChevronRight size={13} />
+            <Cat size={14} />
+            {agent ? (
+              <select
+                aria-label="Active agent"
+                value={agent.id}
+                onChange={(e) =>
+                  dispatch({ type: "agent", id: e.target.value })
+                }
+              >
+                {agents.map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {a.name}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <strong>Agents</strong>
+            )}
+          </div>
+          <div className="topbar-actions">
+            <span
+              title="Connection to the local Studio server"
+              className={`connection ${state.connected ? "online" : ""}`}
+            >
+              <span className="tiny-dot" />
+              {state.connected ? "Connected" : "Disconnected"}
+            </span>
+            <button
+              className={`trace-toggle ${trace ? "selected" : ""}`}
+              onClick={() => {
+                setTraceTurnId(null);
+                setTrace(!trace);
+              }}
+              aria-label="Toggle run details"
+            >
+              <PanelRight size={15} />
+              <span>Run details</span>
+            </button>
+          </div>
+        </header>
+        {state.error && (
+          <div role="alert" className="connection-alert">
+            {errorMessages[state.error] || state.error}
+            {!state.connected ? (
+              <button onClick={() => location.reload()}>
+                Reconnect
+                <ArrowRight size={13} />
+              </button>
+            ) : (
+              <button
+                aria-label="Dismiss error"
+                onClick={() => dispatch({ type: "error", message: null })}
+              >
+                <X size={14} />
+              </button>
+            )}
+          </div>
+        )}
+        <div
+          className="conversation-scroll"
+          ref={scroll}
+          onScroll={(e) => {
+            const el = e.currentTarget;
+            setBottom(el.scrollHeight - el.scrollTop - el.clientHeight < 90);
+          }}
+        >
+          {turns.length === 0 ? (
+            <div className="empty-state">
+              <div className="agent-avatar">
+                <Cat size={36} strokeWidth={1.25} />
+                <span className="avatar-dot" />
+              </div>
+              <div className="eyebrow">YOUR SPACE TO FIGURE THINGS OUT</div>
+              <h1>{agent?.name || "Your next conversation."}</h1>
+              <p className="agent-description">
+                {agent?.description ||
+                  "Register an agent with YourMeow Studio to get started."}
+              </p>
+              {model && (
+                <button
+                  className="model-indicator"
+                  onClick={() => setSettings(true)}
+                >
+                  <span className="tiny-dot" />
+                  {model.name}
+                  <span className="provider-label">{model.provider}</span>
+                  <ChevronDown size={12} />
+                </button>
+              )}
+              {agent?.examples.length > 0 && (
+                <div className="suggestions">
+                  <div className="suggestion-caption">
+                    A few places to begin
+                  </div>
+                  {agent.examples.map((example, i) => (
+                    <button
+                      key={example}
+                      disabled={!state.connected || active}
+                      onClick={() => submit(example)}
+                    >
+                      <span className="suggestion-icon">
+                        {i % 3 === 0 ? (
+                          <ArrowUpRight size={16} />
+                        ) : i % 3 === 1 ? (
+                          <Workflow size={16} />
+                        ) : (
+                          <ShieldCheck size={16} />
+                        )}
+                      </span>
+                      <span>{example}</span>
+                      <ArrowUpRight size={14} className="suggestion-arrow" />
+                    </button>
+                  ))}
+                </div>
+              )}
+              <div className="empty-footnote">
+                <Terminal size={12} />
+                Real agents. Real tools. A little less terminal.
+              </div>
+            </div>
+          ) : (
+            <div className="messages">
+              <div className="conversation-heading">
+                <Cat size={17} />
+                <span>{agent?.name}</span>
+                <span className="heading-divider" />
+                <span>{model?.name}</span>
+              </div>
+              {turns.map((turn) => (
+                <section className="turn" key={turn.id}>
+                  <article className="message user-message">
+                    <div className="message-label">
+                      <span className="user-avatar">Y</span>You
+                    </div>
+                    <div className="user-content">{turn.user}</div>
+                  </article>
+                  <article className="message assistant-message">
+                    <div className="message-label">
+                      <span className="mini-cat">
+                        <Cat size={17} />
+                      </span>
+                      {agent?.name}
+                      <span className="message-model">
+                        {turn.model.provider}
+                      </span>
+                    </div>
+                    <div className="assistant-body">
+                      {Object.entries(turn.tools).map(([key, tool]) => (
+                        <ToolCard key={key} tool={tool} />
+                      ))}
+                      {turn.answer !== undefined && (
+                        <div className="markdown">
+                          <Markdown
+                            remarkPlugins={[remarkGfm]}
+                            skipHtml
+                            components={{
+                              img: ({ alt }) => (
+                                <span>[Image: {alt || "omitted"}]</span>
+                              ),
+                              a: ({ children, href }) => (
+                                <a
+                                  href={href}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                >
+                                  {children}
+                                </a>
+                              ),
+                            }}
+                          >
+                            {turn.answer}
+                          </Markdown>
+                        </div>
+                      )}
+                      {["queued", "running"].includes(turn.status) && (
+                        <div className="working" role="status">
+                          <span className="working-dots">
+                            <i />
+                            <i />
+                            <i />
+                          </span>
+                          {Object.values(turn.tools).some(
+                            (t) => t.status === "Running",
+                          )
+                            ? "Using tools…"
+                            : "Working on it…"}
+                          <span>Final answer follows the completed run</span>
+                        </div>
+                      )}
+                      {["cancelled", "interrupted"].includes(turn.status) && (
+                        <div className="interrupted">
+                          <Square size={12} />
+                          Run interrupted. No final response was added.
+                        </div>
+                      )}
+                      {turn.status === "failed" && (
+                        <div className="turn-error" role="alert">
+                          {errorMessages[turn.error || ""] ||
+                            turn.error ||
+                            "Run failed. Check the model server and try again."}
+                        </div>
+                      )}
+                      {turn.status === "completed" && turn.answer && (
+                        <div className="message-actions">
+                          <button
+                            aria-label="Copy assistant response"
+                            onClick={() => copy(turn.id, turn.answer!)}
+                          >
+                            {copied === turn.id ? (
+                              <Check size={13} />
+                            ) : (
+                              <Copy size={13} />
+                            )}
+                          </button>
+                          <button
+                            onClick={() => {
+                              setTraceTurnId(turn.id);
+                              setTrace(true);
+                            }}
+                          >
+                            <Workflow size={12} />
+                            {turn.modelCalls} model{" "}
+                            {turn.modelCalls === 1 ? "call" : "calls"}
+                            {turn.toolCalls > 0
+                              ? ` · ${turn.toolCalls} ${turn.toolCalls === 1 ? "tool" : "tools"}`
+                              : ""}
+                          </button>
+                          {turn.elapsed !== undefined && (
+                            <span>{turn.elapsed.toFixed(1)}s</span>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  </article>
+                </section>
+              ))}
+            </div>
+          )}
+        </div>
+        {!bottom && (
+          <button
+            className="jump-bottom"
+            aria-label="Scroll to latest message"
+            onClick={() => {
+              setBottom(true);
+              scroll.current?.scrollTo({
+                top: scroll.current.scrollHeight,
+                behavior: "smooth",
+              });
+            }}
+          >
+            <ArrowDown size={16} />
+          </button>
+        )}
+        <div className="composer-area">
+          <form
+            className={`composer ${active ? "busy" : ""}`}
+            onSubmit={(e) => {
+              e.preventDefault();
+              submit();
+            }}
+          >
+            <textarea
+              maxLength={32000}
+              ref={textarea}
+              aria-label="Message"
+              placeholder={
+                agent ? `Message ${agent.name}…` : "Register an agent to begin…"
+              }
+              value={draft}
+              disabled={!agent || !state.connected || creating}
+              rows={1}
+              onChange={(e) => setDraft(e.target.value)}
+              onKeyDown={(e) => {
+                if (
+                  e.key === "Enter" &&
+                  !e.shiftKey &&
+                  !e.nativeEvent.isComposing
+                ) {
+                  e.preventDefault();
+                  submit();
+                }
+              }}
+            />
+            <div className="composer-bottom">
+              <button
+                type="button"
+                className="composer-agent"
+                disabled={!agent}
+                onClick={() => setSettings(true)}
+              >
+                <Cat size={14} />
+                {agent?.name || "No agent"}
+                <ChevronDown size={11} />
+              </button>
+              <span className="composer-mode">
+                <Workflow size={12} />
+                Tools enabled by agent
+              </span>
+              {active ? (
+                <button
+                  type="button"
+                  className="send-button stop-button"
+                  onClick={cancel}
+                  disabled={!last?.runId}
+                  aria-label="Stop generation"
+                >
+                  <Square size={14} fill="currentColor" />
+                </button>
+              ) : (
+                <button
+                  className="send-button"
+                  type="submit"
+                  disabled={!draft.trim() || !state.connected || !agent}
+                  aria-label="Send message"
+                >
+                  <ArrowUp size={17} />
+                </button>
+              )}
+            </div>
+          </form>
+          <div className="composer-caption">
+            <span>Conversations stay here, until you leave.</span>
+            <span>
+              Enter to send <span className="caption-dot">·</span> Shift + Enter
+              for a new line
+            </span>
+          </div>
+        </div>
+      </main>
+      {trace && (
+        <Trace
+          turn={turns.find((t) => t.id === traceTurnId) || last}
+          onClose={() => setTrace(false)}
+        />
+      )}
+      {settings && agent && model && (
+        <Settings
+          agent={agent}
+          model={model}
+          allowCloud={cloud[agent.id] || false}
+          onApply={(m, c) => {
+            setModels({ ...models, [agent.id]: m });
+            setCloud({ ...cloud, [agent.id]: c });
+          }}
+          onClose={() => setSettings(false)}
+        />
+      )}
+      {copyError && (
+        <div className="copy-error" role="alert">
+          Could not copy. Select the response text to copy it.
+          <button onClick={() => setCopyError(false)}>Dismiss</button>
+        </div>
+      )}
+    </div>
+  );
+}
