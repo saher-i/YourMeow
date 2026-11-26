@@ -27,6 +27,12 @@ class Command(BaseModel):
 class Start(Command):
     type: Literal["start_conversation"]
     agent_id: str = Field(min_length=1, max_length=100)
+    recording_mode: Literal["off", "metadata", "full"] = "off"
+
+
+class Attach(Command):
+    type: Literal["attach_session"]
+    conversation_id: str = Field(min_length=1, max_length=100)
 
 
 class Send(Command):
@@ -43,7 +49,7 @@ class Cancel(Command):
     run_id: str = Field(min_length=1, max_length=100)
 
 
-client_command = TypeAdapter(Annotated[Start | Send | Cancel, Field(discriminator="type")])
+client_command = TypeAdapter(Annotated[Start | Attach | Send | Cancel, Field(discriminator="type")])
 
 
 class ServerMessage(BaseModel):
@@ -56,5 +62,8 @@ class ServerMessage(BaseModel):
     request_id: str | None = None
     run_id: str | None = None
     elapsed_seconds: float | None = Field(default=None, ge=0, allow_inf_nan=False)
+    recording_mode: str | None = None
+    recording_status: str | None = None
+    warning: str | None = None
     event: dict | None = None
     error: str | None = None

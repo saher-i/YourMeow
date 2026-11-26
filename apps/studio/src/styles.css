@@ -1686,3 +1686,93 @@ p {
     left: 235px;
   }
 }
+
+/* Recording controls reuse the monochrome workspace palette. */
+.recording-control {
+  display: grid;
+  gap: 6px;
+  padding: 4px 16px 12px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.recording-control select {
+  width: 100%;
+  background: var(--paper);
+  color: inherit;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 6px;
+  font: inherit;
+}
+.recording-control small {
+  font-size: 10px;
+  line-height: 1.4;
+}
+.saved-agent-label {
+  padding: 8px 10px 4px;
+  font-size: 11px;
+  opacity: 0.6;
+}
+.saved-session {
+  border-radius: 5px;
+  margin: 2px 0;
+}
+.saved-session.selected {
+  background: var(--hover);
+}
+.saved-session-open {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  text-align: left;
+  background: none;
+  border: 0;
+  color: inherit;
+  font-size: 12px;
+}
+.saved-session-open > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.saved-session-open small {
+  display: block;
+  font-size: 10px;
+  opacity: 0.5;
+  margin-top: 4px;
+}
+.saved-session-actions {
+  display: flex;
+  gap: 12px;
+  padding: 0 10px 6px 31px;
+}
+.saved-session-actions button,
+.saved-session-actions a {
+  color: inherit;
+  opacity: 0.5;
+  background: none;
+  border: 0;
+  padding: 2px;
+  display: inline-flex;
+}
+.saved-session-actions button:hover,
+.saved-session-actions a:hover {
+  opacity: 1;
+}
+.historical-label,
+.run-export {
+  font-size: 10px;
+  opacity: 0.55;
+  margin-bottom: 8px;
+}
+.run-export {
+  display: inline-block;
+  margin-left: 0;
+}
+.saved-conversations {
+  overflow-y: auto;
+  max-height: 38vh;
+  flex-shrink: 1;
+}

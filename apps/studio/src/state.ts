@@ -1,4 +1,4 @@
-import type { State, Turn, WireEvent, Usage } from "./types";
+import type { State, Turn, WireEvent, Usage, Conversation } from "./types";
 export const initialState: State = {
   conversations: {},
   activeId: null,
@@ -7,6 +7,8 @@ export const initialState: State = {
   connected: false,
 };
 export type Action =
+  | { type: "restore"; conversation: Conversation }
+  | { type: "remove"; id: string }
   | { type: "wire"; data: WireEvent }
   | { type: "submit"; conversationId: string; turn: Turn }
   | { type: "select"; id: string }
@@ -24,6 +26,26 @@ const addUsage = (a: Usage | undefined, b: Usage): Usage => {
   };
 };
 export function reducer(state: State, action: Action): State {
+  if (action.type === "restore")
+    return {
+      ...state,
+      activeId: action.conversation.id,
+      selectedAgent: action.conversation.agentId,
+      conversations: {
+        ...state.conversations,
+        [action.conversation.id]: action.conversation,
+      },
+      error: null,
+    };
+  if (action.type === "remove") {
+    const conversations = { ...state.conversations };
+    delete conversations[action.id];
+    return {
+      ...state,
+      conversations,
+      activeId: state.activeId === action.id ? null : state.activeId,
+    };
+  }
   if (action.type === "error") return { ...state, error: action.message };
   if (action.type === "select")
     return { ...state, activeId: action.id, error: null };
@@ -83,6 +105,12 @@ export function reducer(state: State, action: Action): State {
   if (
     data.type === "conversation_created" &&
     data.conversation_id &&
+    state.conversations[data.conversation_id]
+  )
+    return { ...state, activeId: data.conversation_id, error: null };
+  if (
+    data.type === "conversation_created" &&
+    data.conversation_id &&
     data.agent_id
   )
     return {
@@ -96,6 +124,7 @@ export function reducer(state: State, action: Action): State {
           id: data.conversation_id,
           agentId: data.agent_id,
           title: "Untitled conversation",
+          recordingMode: data.recording_mode || "off",
           turns: [],
         },
       },
@@ -130,6 +159,12 @@ export function reducer(state: State, action: Action): State {
           : state.error,
     };
   }
+  if (data.warning)
+    state = {
+      ...state,
+      error:
+        "Agent execution finished, but recording is incomplete. Inspect storage before continuing.",
+    };
   const c = data.conversation_id
     ? state.conversations[data.conversation_id]
     : undefined;

@@ -60,6 +60,9 @@ export interface WireEvent {
   run_id?: string;
   error?: string;
   elapsed_seconds?: number;
+  recording_mode?: RecordingMode;
+  recording_status?: string;
+  warning?: string;
   event?: RuntimeEvent;
 }
 export interface ToolCardState {
@@ -87,12 +90,16 @@ export interface Turn {
   elapsed?: number;
   usage?: Usage;
   usageModelCalls?: number;
+  historical?: boolean;
+  recordingStatus?: string;
 }
 export interface Conversation {
   id: string;
   agentId: string;
   title: string;
   turns: Turn[];
+  recordingMode?: RecordingMode;
+  readonly?: boolean;
 }
 export interface State {
   conversations: Record<string, Conversation>;
@@ -100,4 +107,40 @@ export interface State {
   selectedAgent: string | null;
   error: string | null;
   connected: boolean;
+}
+
+export type RecordingMode = "off" | "metadata" | "full";
+export interface SavedSession {
+  id: string;
+  agent_id: string;
+  agent_name: string;
+  title: string;
+  updated_at: string;
+  recording_mode: RecordingMode;
+  restorable: boolean;
+  status: string;
+}
+export interface SavedConversation {
+  session: SavedSession;
+  active: boolean;
+  runs: {
+    run: {
+      id: string;
+      status: string;
+      model_config_snapshot: ModelSettings;
+      duration_seconds: number | null;
+      error: string | null;
+      recording_status: string;
+      model_calls: number;
+      tool_calls: number;
+      usage: Usage | null;
+    };
+    turn: {
+      id: string;
+      user_message: string | null;
+      status: string;
+      final_response: { content: string } | null;
+    };
+    events: RuntimeEvent[];
+  }[];
 }

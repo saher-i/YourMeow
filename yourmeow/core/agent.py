@@ -6,7 +6,7 @@ from types import TracebackType
 from typing import TYPE_CHECKING, Self
 
 if TYPE_CHECKING:
-    from ..runtime.models import AgentRuntime, RunResult, RuntimeEvent
+    from ..runtime.models import AgentRuntime, ExecutionContext, RunResult, RuntimeEvent
     from ..tools import ExecutableTool
 
 from .config import AgentConfig
@@ -55,7 +55,11 @@ class YourMeow:
         )
 
     async def run(
-        self, message: str, *, history: Sequence[Message] = ()
+        self,
+        message: str,
+        *,
+        history: Sequence[Message] = (),
+        context: "ExecutionContext | None" = None,
     ) -> "AgentResponse | RunResult":
         if self.runtime is not None:
             return await self.runtime.run(
@@ -63,7 +67,10 @@ class YourMeow:
                 backend=self.backend,
                 messages=self._messages(message, history),
                 tools=tuple(self.get_tools()),
+                **({"context": context} if context is not None else {}),
             )
+        if context is not None:
+            raise ValueError("Recording requires an agent runtime")
         return await self.backend.run(
             config=self.config,
             messages=self._messages(message, history),
@@ -71,7 +78,11 @@ class YourMeow:
         )
 
     async def stream(
-        self, message: str, *, history: Sequence[Message] = ()
+        self,
+        message: str,
+        *,
+        history: Sequence[Message] = (),
+        context: "ExecutionContext | None" = None,
     ) -> "AsyncIterator[StreamEvent | RuntimeEvent]":
         if self.runtime is not None:
             events = self.runtime.stream(
@@ -79,8 +90,11 @@ class YourMeow:
                 backend=self.backend,
                 messages=self._messages(message, history),
                 tools=tuple(self.get_tools()),
+                **({"context": context} if context is not None else {}),
             )
         else:
+            if context is not None:
+                raise ValueError("Recording requires an agent runtime")
             events = self.backend.stream(
                 config=self.config,
                 messages=self._messages(message, history),

@@ -4,11 +4,11 @@ import asyncio
 import json
 from collections.abc import Callable
 from contextlib import aclosing, asynccontextmanager
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 from time import monotonic
 from typing import Any
-from uuid import uuid4
+from uuid import UUID
 
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
@@ -19,10 +19,11 @@ from pydantic import ValidationError
 
 from ..core.agent import YourMeow
 from ..core.config import ModelConfig
-from ..core.models import Message
 from ..runtime.models import RuntimeEvent
-from .protocol import Cancel, Send, ServerMessage, Start, client_command
+from ..sessions import RecordingPolicy, SessionHandle, SessionService, StorageError
+from .protocol import Attach, Cancel, Send, ServerMessage, Start, client_command
 from .registry import AgentRegistration, AgentRegistry
+from .sessions import routes
 
 LOCAL_PROVIDERS = {"mock", "ollama", "ollama_chat", "lmstudio", "lm_studio"}
 
@@ -31,7 +32,7 @@ LOCAL_PROVIDERS = {"mock", "ollama", "ollama_chat", "lmstudio", "lm_studio"}
 class Conversation:
     id: str
     agent_id: str
-    history: list[Message] = field(default_factory=list)
+    handle: SessionHandle | None = None
     task: asyncio.Task | None = None
     run_id: str | None = None
 
@@ -41,6 +42,7 @@ class Studio:
         self,
         *,
         frontend_dir: str | Path | None = None,
+        sessions: SessionService | None = None,
         allowed_origins: tuple[str, ...] = (
             "http://127.0.0.1:8000",
             "http://localhost:8000",
@@ -49,16 +51,21 @@ class Studio:
         ),
     ) -> None:
         self.registry = AgentRegistry()
+        self.sessions = sessions or SessionService()
         self.allowed_origins = allowed_origins
         self._connections: set[asyncio.Task] = set()
         self._tasks: set[asyncio.Task] = set()
 
         @asynccontextmanager
         async def lifespan(app: FastAPI):
-            yield
-            for task in [*self._tasks, *self._connections]:
-                task.cancel()
-            await asyncio.gather(*self._tasks, *self._connections, return_exceptions=True)
+            await self.sessions.start()
+            try:
+                yield
+            finally:
+                for task in [*self._tasks, *self._connections]:
+                    task.cancel()
+                await asyncio.gather(*self._tasks, *self._connections, return_exceptions=True)
+                await self.sessions.aclose()
 
         self.app = FastAPI(title="YourMeow Studio", lifespan=lifespan)
         self.app.add_middleware(
@@ -67,8 +74,8 @@ class Studio:
         self.app.add_middleware(
             CORSMiddleware,
             allow_origins=list(allowed_origins),
-            allow_methods=["GET"],
-            allow_headers=[],
+            allow_methods=["GET", "POST", "PATCH", "DELETE"],
+            allow_headers=["Content-Type"],
         )
         self.app.get("/api/health")(lambda: {"status": "ok", "service": "YourMeow Studio"})
         self.app.get("/api/agents")(lambda: [r.public() for r in self.registry.agents.values()])
@@ -80,6 +87,7 @@ class Studio:
                 raise HTTPException(404, "Unknown agent")
             return registration.public()
 
+        routes(self.app, self.sessions, self.registry, lambda: self.allowed_origins)
         self.app.websocket("/ws/chat")(self._socket)
         root = (
             Path(frontend_dir)
@@ -178,7 +186,7 @@ class Studio:
             agent = None
             run_id = None
             outcome = None
-            next_history = None
+            execution = None
             cancelled = False
 
             def frame(kind: str, **data: Any) -> dict:
@@ -197,15 +205,17 @@ class Studio:
                 agent = registration.factory(model)
                 if not isinstance(agent, YourMeow) or agent.runtime is None:
                     raise ValueError("Studio agents must have a runtime")
-                async with aclosing(
-                    agent.stream(command.message, history=conversation.history)
-                ) as events:
+                execution = self.sessions.execution(conversation.handle, agent, command.message)
+                async with aclosing(execution.stream()) as events:
                     async for event in events:
                         if not isinstance(event, RuntimeEvent):
                             raise TypeError("Studio requires runtime events")
                         run_id = event.run_id
                         conversation.run_id = run_id
-                        payload = event.model_dump(mode="json", exclude={"result"})
+                        payload = event.model_dump(
+                            mode="json",
+                            exclude={"result", "model_input", "tool_definitions", "response"},
+                        )
                         # Complete validated calls are emitted separately. Never publish raw fragments
                         # or full graph history to the browser.
                         if event.model_event and event.model_event.type == "tool_call_delta":
@@ -221,15 +231,6 @@ class Studio:
                         outgoing = frame("runtime_event", event=payload)
                         if event.type in ("run_completed", "run_failed"):
                             outcome = outgoing
-                            if event.result.status == "completed":
-                                next_history = list(event.result.messages)
-                                for index, message in enumerate(next_history):
-                                    if (
-                                        message.role == "system"
-                                        and message.content == agent.get_system_prompt()
-                                    ):
-                                        next_history.pop(index)
-                                        break
                         else:
                             await send(outgoing)
                 if outcome is None:
@@ -237,10 +238,10 @@ class Studio:
             except asyncio.CancelledError:
                 cancelled = True
                 outcome = frame("run_cancelled")
-                next_history = None
+
             except Exception:  # noqa: BLE001 - sanitize factory/provider errors
                 outcome = frame("run_failed", error="execution_failed")
-                next_history = None
+
             finally:
                 try:
                     if isinstance(agent, YourMeow):
@@ -248,15 +249,16 @@ class Studio:
                 except Exception:  # noqa: BLE001 - sanitize cleanup failures too
                     if not cancelled:
                         outcome = frame("run_failed", error="cleanup_failed")
-                        next_history = None
-                if next_history is not None:
-                    conversation.history = next_history
+
                 if conversation.task is asyncio.current_task():
                     conversation.task = None
                     conversation.run_id = None
             # Publish the terminal frame only once cleanup/history are ready for a new turn.
             if outcome is not None:
                 outcome["elapsed_seconds"] = monotonic() - started
+                if execution is not None:
+                    outcome["recording_status"] = execution.recording_status
+                    outcome["warning"] = execution.warning
                 await send(outcome)
             if cancelled:
                 raise asyncio.CancelledError()
@@ -294,23 +296,43 @@ class Studio:
                         else None,
                     )
                     continue
-                if isinstance(command, Start):
-                    if command.agent_id not in self.registry.agents:
-                        await error("unknown_agent", command.request_id)
-                        continue
-                    if len(conversations) >= 50:
-                        await error("conversation_limit", command.request_id)
-                        continue
-                    conversation = Conversation(str(uuid4()), command.agent_id)
-                    conversations[conversation.id] = conversation
-                    await send(
-                        {
-                            "type": "conversation_created",
-                            "conversation_id": conversation.id,
-                            "agent_id": conversation.agent_id,
-                            "request_id": command.request_id,
-                        }
-                    )
+                if isinstance(command, (Start, Attach)):
+                    try:
+                        if isinstance(command, Start):
+                            registration = self.registry.agents.get(command.agent_id)
+                            if registration is None:
+                                await error("unknown_agent", command.request_id)
+                                continue
+                            if len(conversations) >= 50:
+                                await error("conversation_limit", command.request_id)
+                                continue
+                            handle = await self.sessions.create(
+                                command.agent_id,
+                                registration.name,
+                                policy=RecordingPolicy(mode=command.recording_mode),
+                            )
+                        else:
+                            UUID(command.conversation_id)
+                            handle = await self.sessions.attach(command.conversation_id)
+                            if handle.session.agent_id not in self.registry.agents:
+                                raise StorageError("Unknown registered agent")
+                        conversation = conversations.get(handle.session.id)
+                        if conversation is None:
+                            conversation = Conversation(
+                                handle.session.id, handle.session.agent_id, handle
+                            )
+                            conversations[conversation.id] = conversation
+                        await send(
+                            {
+                                "type": "conversation_created",
+                                "conversation_id": conversation.id,
+                                "agent_id": conversation.agent_id,
+                                "request_id": command.request_id,
+                                "recording_mode": handle.session.recording_mode,
+                            }
+                        )
+                    except (StorageError, ValueError):
+                        await error("session_unavailable", command.request_id)
                 else:
                     conversation = conversations.get(command.conversation_id)
                     if conversation is None:

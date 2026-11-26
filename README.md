@@ -251,3 +251,16 @@ See [startup, registration, protocol and privacy](docs/studio.md). Conversations
 only for the current WebSocket connection. Credentials remain server-owned. Do not expose
 this trusted local development interface publicly. Base/mock installs still need no
 Studio or frontend dependencies.
+
+## M4 · optional sessions and execution recording
+
+Install `pip install -e '.[llm,runtime,studio,sessions,dev]'` for the complete local stack.
+Persistent recording is opt-in; the base package and existing direct/mock paths stay lightweight.
+SessionService and SessionRecorder work independently of Studio. Memory/SQLite repositories,
+full/metadata policies, structured model/tool traces, context restoration, JSON/JSONL exports,
+read-only replay and explicit deletion/retention are available. Studio keeps its monochrome
+layout and adds saved conversations, historical traces and recording controls.
+
+See [sessions architecture and API](docs/sessions.md), [actual SQL schema](docs/sessions-schema.sql),
+and the [M4 implementation and verification report](docs/m4-verification.md). Voice, persistent
+LangGraph checkpointing, automatic workflow resumption, evaluation and training remain future work.

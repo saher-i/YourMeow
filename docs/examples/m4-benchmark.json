@@ -1,0 +1,60 @@
+{
+  "non_streaming": {
+    "off": {
+      "samples": 30,
+      "warmup": 3,
+      "median_ms": 2.729,
+      "p95_ms": 2.829,
+      "events_per_run": null,
+      "database_and_wal_bytes": 0,
+      "overhead_median_ms": 0
+    },
+    "metadata": {
+      "samples": 30,
+      "warmup": 3,
+      "median_ms": 8.676,
+      "p95_ms": 9.115,
+      "events_per_run": 10,
+      "database_and_wal_bytes": 4607624,
+      "overhead_median_ms": 5.947
+    },
+    "full": {
+      "samples": 30,
+      "warmup": 3,
+      "median_ms": 9.586,
+      "p95_ms": 10.048,
+      "events_per_run": 10,
+      "database_and_wal_bytes": 4910656,
+      "overhead_median_ms": 6.857
+    }
+  },
+  "streaming": {
+    "off": {
+      "samples": 30,
+      "warmup": 3,
+      "median_ms": 3.233,
+      "p95_ms": 3.425,
+      "events_per_run": null,
+      "database_and_wal_bytes": 0,
+      "overhead_median_ms": 0
+    },
+    "metadata": {
+      "samples": 30,
+      "warmup": 3,
+      "median_ms": 20.447,
+      "p95_ms": 22.049,
+      "events_per_run": 39,
+      "database_and_wal_bytes": 5402296,
+      "overhead_median_ms": 17.214
+    },
+    "full": {
+      "samples": 30,
+      "warmup": 3,
+      "median_ms": 21.712,
+      "p95_ms": 22.192,
+      "events_per_run": 39,
+      "database_and_wal_bytes": 6024888,
+      "overhead_median_ms": 18.479
+    }
+  }
+}

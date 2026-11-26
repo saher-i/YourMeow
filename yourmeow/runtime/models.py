@@ -1,7 +1,10 @@
 """Runtime contracts without importing LangGraph."""
 
 from collections.abc import AsyncIterator, Sequence
+from dataclasses import dataclass
+from datetime import UTC, datetime
 from typing import Any, Literal, Protocol, TypedDict
+from uuid import uuid4
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -13,6 +16,7 @@ from ..core.models import (
     StreamEvent,
     TokenUsage,
     ToolCallRequest,
+    ToolDefinition,
     ToolResult,
 )
 
@@ -59,8 +63,14 @@ class RuntimeEvent(BaseModel):
         "run_completed",
         "run_failed",
     ]
+    event_id: str = Field(default_factory=lambda: str(uuid4()))
+    timestamp: datetime = Field(default_factory=lambda: datetime.now(UTC))
     run_id: str
     agent: str
+    model_input: tuple[Message, ...] | None = None
+    tool_definitions: tuple[ToolDefinition, ...] | None = None
+    response: AgentResponse | None = None
+    time_to_first_token_seconds: float | None = None
     node: str | None = None
     model_calls: int = 0
     tool_calls: int = 0
@@ -76,6 +86,18 @@ class RuntimeEvent(BaseModel):
     result: RunResult | None = None
 
 
+class ExecutionObserver(Protocol):
+    async def __call__(self, event: RuntimeEvent) -> None: ...
+
+
+@dataclass(frozen=True)
+class ExecutionContext:
+    """Optional observer and caller-assigned run identity; no storage dependencies."""
+
+    run_id: str
+    observer: ExecutionObserver
+
+
 class AgentRuntime(Protocol):
     async def run(
         self,
@@ -84,6 +106,7 @@ class AgentRuntime(Protocol):
         backend: ExecutionBackend,
         messages: Sequence[Message],
         tools: Sequence[Any],
+        context: ExecutionContext | None = None,
     ) -> RunResult: ...
     def stream(
         self,
@@ -92,4 +115,5 @@ class AgentRuntime(Protocol):
         backend: ExecutionBackend,
         messages: Sequence[Message],
         tools: Sequence[Any],
+        context: ExecutionContext | None = None,
     ) -> AsyncIterator[RuntimeEvent]: ...

@@ -3,6 +3,7 @@
 import asyncio
 from collections.abc import AsyncIterator, Sequence
 from contextlib import aclosing
+from time import monotonic
 from typing import Any
 from uuid import uuid4
 
@@ -15,7 +16,7 @@ from ..core.config import AgentConfig
 from ..core.interfaces import ExecutionBackend
 from ..core.models import Message, ToolDefinition
 from ..tools import ExecutableTool, ToolExecutor, ToolRegistry
-from .models import AgentState, RunResult, RuntimeConfig, RuntimeEvent
+from .models import AgentState, ExecutionContext, RunResult, RuntimeConfig, RuntimeEvent
 
 
 class LangGraphRuntime:
@@ -39,10 +40,16 @@ class LangGraphRuntime:
         backend: ExecutionBackend,
         messages: Sequence[Message],
         tools: Sequence[ExecutableTool | ToolDefinition],
+        context: ExecutionContext | None = None,
     ) -> RunResult:
         result = None
         async for event in self._execute(
-            streaming=False, config=config, backend=backend, messages=messages, tools=tools
+            streaming=False,
+            config=config,
+            backend=backend,
+            messages=messages,
+            tools=tools,
+            context=context,
         ):
             if event.result is not None:
                 result = event.result
@@ -56,10 +63,16 @@ class LangGraphRuntime:
         backend: ExecutionBackend,
         messages: Sequence[Message],
         tools: Sequence[ExecutableTool | ToolDefinition],
+        context: ExecutionContext | None = None,
     ) -> AsyncIterator[RuntimeEvent]:
         async with aclosing(
             self._execute(
-                streaming=True, config=config, backend=backend, messages=messages, tools=tools
+                streaming=True,
+                config=config,
+                backend=backend,
+                messages=messages,
+                tools=tools,
+                context=context,
             )
         ) as events:
             async for event in events:
@@ -72,9 +85,10 @@ class LangGraphRuntime:
         backend: ExecutionBackend,
         messages: Sequence[Message],
         tools: Sequence[ExecutableTool | ToolDefinition],
+        context: ExecutionContext | None = None,
         streaming: bool,
     ) -> AsyncIterator[RuntimeEvent]:
-        run_id = str(uuid4())
+        run_id = context.run_id if context else str(uuid4())
         registry = ToolRegistry(tools)
         executor = ToolExecutor(registry, self.config.tool_timeout_seconds)
         state: AgentState = {
@@ -97,6 +111,13 @@ class LangGraphRuntime:
                 **extra,
             )
 
+        async def publish(item: RuntimeEvent, writer: Any = None) -> RuntimeEvent:
+            if context is not None:
+                await context.observer(item)
+            if writer is not None:
+                writer(item)
+            return item
+
         async def model_node(current: AgentState) -> dict[str, Any]:
             writer = get_stream_writer()
             if current["status"] != "running":
@@ -105,7 +126,18 @@ class LangGraphRuntime:
                 return {"status": "limit_exceeded"}
             count = current["model_calls"] + 1
             progress.update(current, model_calls=count)
-            writer(event("model_started", progress, node="model"))
+            started = monotonic()
+            first_token = None
+            await publish(
+                event(
+                    "model_started",
+                    progress,
+                    node="model",
+                    model_input=tuple(current["messages"]) if context else None,
+                    tool_definitions=tuple(registry.definitions()) if context else None,
+                ),
+                writer,
+            )
             params = {
                 "config": config,
                 "messages": current["messages"],
@@ -118,20 +150,34 @@ class LangGraphRuntime:
                         if chunk.type == "completed":
                             response = chunk.response
                         else:
-                            writer(
+                            if first_token is None and chunk.type == "text_delta":
+                                first_token = monotonic() - started
+                            await publish(
                                 event(
                                     "model_event",
                                     progress,
                                     node="model",
                                     model_event=chunk,
                                     provisional=True,
-                                )
+                                ),
+                                writer,
                             )
             else:
                 response = await backend.run(**params)
             if response is None:
                 raise ValueError("Missing completed response")
-            writer(event("model_completed", progress, node="model", usage=response.usage))
+            await publish(
+                event(
+                    "model_completed",
+                    progress,
+                    node="model",
+                    usage=response.usage,
+                    response=response if context else None,
+                    duration_seconds=monotonic() - started,
+                    time_to_first_token_seconds=first_token,
+                ),
+                writer,
+            )
             updated = {
                 "response": response,
                 "model_calls": count,
@@ -165,7 +211,7 @@ class LangGraphRuntime:
             updated = list(current["messages"])
             count = current["tool_calls"]
             for call in calls:
-                writer(
+                await publish(
                     event(
                         "tool_requested",
                         {**current, "tool_calls": count},
@@ -173,23 +219,25 @@ class LangGraphRuntime:
                         tool_call_id=call.id,
                         tool_name=call.name,
                         tool_call=call,
-                    )
+                    ),
+                    writer,
                 )
                 _, invalid = executor.validate(call)
                 if invalid is None:
-                    writer(
+                    await publish(
                         event(
                             "tool_started",
                             {**current, "tool_calls": count},
                             node="tools",
                             tool_call_id=call.id,
                             tool_name=call.name,
-                        )
+                        ),
+                        writer,
                     )
                 count += 1
                 progress.update(current, tool_calls=count, messages=updated)
                 result = await executor.execute(call)
-                writer(
+                await publish(
                     event(
                         "tool_completed" if result.success else "tool_failed",
                         progress,
@@ -199,7 +247,8 @@ class LangGraphRuntime:
                         tool_result=result,
                         duration_seconds=result.duration_seconds,
                         error=result.error,
-                    )
+                    ),
+                    writer,
                 )
                 updated = [
                     *updated,
@@ -213,7 +262,7 @@ class LangGraphRuntime:
             return {"messages": updated, "tool_calls": count}
 
         graph = self.build_graph(model_node, tool_node, route).compile()
-        yield event("run_started", state)
+        yield await publish(event("run_started", state))
         error = None
         try:
             async with asyncio.timeout(self.config.max_execution_seconds):
@@ -252,10 +301,12 @@ class LangGraphRuntime:
             error=error,
         )
         if status == "completed":
-            yield event("final_response", state, result=result)
-        yield event(
-            "run_completed" if status == "completed" else "run_failed",
-            state,
-            result=result,
-            error=error,
+            yield await publish(event("final_response", state, result=result))
+        yield await publish(
+            event(
+                "run_completed" if status == "completed" else "run_failed",
+                state,
+                result=result,
+                error=error,
+            )
         )

@@ -144,3 +144,144 @@ describe("chat interactions", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("reload");
   });
 });
+
+describe("persistent conversations", () => {
+  const saved = {
+    id: "saved-id",
+    agent_id: "cat",
+    agent_name: "Notebook",
+    title: "Recorded chat",
+    recording_mode: "full",
+    restorable: true,
+    status: "active",
+    updated_at: "2026-11-25T00:00:00Z",
+  };
+  function stored(mode = "full") {
+    return {
+      session: { ...saved, recording_mode: mode, restorable: mode === "full" },
+      active: false,
+      runs: [
+        {
+          run: {
+            id: "run-old",
+            status: "completed",
+            model_config_snapshot: model,
+            duration_seconds: 0.2,
+            error: null,
+            recording_status: "complete",
+          },
+          turn: {
+            id: "turn-old",
+            user_message: mode === "full" ? "Original bill" : null,
+            final_response:
+              mode === "full" ? { content: "Saved final response" } : null,
+            status: "completed",
+          },
+          events: [
+            {
+              type: "tool_requested",
+              run_id: "run-old",
+              agent: "Notebook",
+              model_calls: 1,
+              tool_calls: 0,
+              tool_call_id: "call",
+              tool_name: "savings",
+              tool_call: {
+                id: "call",
+                name: "savings",
+                arguments: { bill: 90 },
+              },
+            },
+            {
+              type: "tool_completed",
+              run_id: "run-old",
+              agent: "Notebook",
+              model_calls: 1,
+              tool_calls: 1,
+              tool_call_id: "call",
+              tool_name: "savings",
+              tool_result: {
+                output: { savings: 25 },
+                duration_seconds: 0.01,
+                success: true,
+              },
+            },
+            {
+              type: "run_completed",
+              run_id: "run-old",
+              agent: "Notebook",
+              model_calls: 2,
+              tool_calls: 1,
+              result: { status: "completed" },
+            },
+          ],
+        },
+      ],
+    };
+  }
+  function mockedFetch(mode = "full") {
+    const fallback = fetch;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((url: string, options?: object) => {
+        if (url.startsWith("/api/sessions?"))
+          return Promise.resolve({
+            ok: true,
+            json: async () => ({
+              persistent: true,
+              items: [{ ...saved, recording_mode: mode }],
+            }),
+          });
+        if (url === "/api/sessions/saved-id")
+          return Promise.resolve({ ok: true, json: async () => stored(mode) });
+        return fallback(url, options);
+      }),
+    );
+  }
+  it("explicitly selects full recording for new conversations", async () => {
+    mockedFetch();
+    render(<App />);
+    await screen.findByRole("heading", { name: "Notebook" });
+    await waitFor(() =>
+      expect(
+        screen.getByRole("option", { name: "Full · saved locally" }),
+      ).toBeEnabled(),
+    );
+    fireEvent.change(screen.getByLabelText("New chat recording"), {
+      target: { value: "full" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "New chat" }));
+    expect(Socket.instance.sent.at(-1)?.recording_mode).toBe("full");
+  });
+  it("restores recorded output and real tool cards, then attaches without sending a model request", async () => {
+    mockedFetch();
+    localStorage.setItem("yourmeow-session", "saved-id");
+    render(<App />);
+    await screen.findByText("Saved final response");
+    expect(
+      screen.getByText("Recorded historical run · completed"),
+    ).toBeInTheDocument();
+    expect(screen.getByText("savings")).toBeInTheDocument();
+    fireEvent.click(screen.getByText("savings"));
+    expect(screen.getByText(/"savings": 25/)).toBeInTheDocument();
+    expect(Socket.instance.sent.some((x) => x.type === "attach_session")).toBe(
+      true,
+    );
+    expect(Socket.instance.sent.some((x) => x.type === "send_message")).toBe(
+      false,
+    );
+    expect(screen.getByRole("link", { name: "Export run" })).toHaveAttribute(
+      "href",
+      "/api/runs/run-old/export",
+    );
+  });
+  it("keeps metadata history view-only and permits starting a new chat", async () => {
+    mockedFetch("metadata");
+    localStorage.setItem("yourmeow-session", "saved-id");
+    render(<App />);
+    await screen.findByText(/Complete original context was not retained/);
+    expect(screen.getByRole("textbox", { name: "Message" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "New chat" })).toBeEnabled();
+    expect(screen.queryByText("Saved final response")).not.toBeInTheDocument();
+  });
+});

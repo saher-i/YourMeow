@@ -2,7 +2,9 @@ import { defineConfig } from "@playwright/test";
 const live = process.env.STUDIO_LIVE === "1";
 export default defineConfig({
   testDir: "./e2e",
-  testIgnore: live ? "**/offline.spec.ts" : "**/live.spec.ts",
+  testIgnore: live
+    ? ["**/offline.spec.ts", "**/sessions.spec.ts"]
+    : "**/live.spec.ts",
   workers: 1,
   retries: 0,
   timeout: 120000,

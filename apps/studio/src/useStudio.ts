@@ -1,12 +1,38 @@
 import { useEffect, useReducer, useRef, useState } from "react";
 import { initialState, reducer } from "./state";
-import type { Agent, ModelSettings, WireEvent } from "./types";
+import type {
+  Agent,
+  ModelSettings,
+  WireEvent,
+  RecordingMode,
+  SavedSession,
+  SavedConversation,
+  Conversation,
+} from "./types";
 const id = () => crypto.randomUUID();
 export function useStudio() {
   const [state, dispatch] = useReducer(reducer, initialState);
   const current = useRef(state);
   current.current = state;
   const [agents, setAgents] = useState<Agent[]>([]);
+  const [savedSessions, setSavedSessions] = useState<SavedSession[]>([]);
+  const [persistent, setPersistent] = useState(false);
+  const [recordingMode, setRecordingMode] = useState<RecordingMode>("off");
+  const modeRef = useRef(recordingMode);
+  modeRef.current = recordingMode;
+  async function refreshSessions() {
+    try {
+      const response = await fetch("/api/sessions?limit=1000");
+      if (!response.ok) return;
+      const data = await response.json();
+      if (Array.isArray(data.items)) {
+        setSavedSessions(data.items);
+        setPersistent(data.persistent);
+      }
+    } catch {
+      /* The base Studio can operate without a configured repository. */
+    }
+  }
   const [creating, setCreating] = useState(false);
   const socket = useRef<WebSocket | null>(null);
   const inflight = useRef(new Map<string, string>());
@@ -96,7 +122,13 @@ export function useStudio() {
       `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws/chat`,
     );
     socket.current = ws;
-    ws.onopen = () => dispatch({ type: "connection", connected: true });
+    ws.onopen = () => {
+      dispatch({ type: "connection", connected: true });
+      void refreshSessions().then(() => {
+        const previous = localStorage.getItem("yourmeow-session");
+        if (previous) void openSaved(previous);
+      });
+    };
     ws.onmessage = (e) => {
       let data: WireEvent;
       try {
@@ -116,6 +148,16 @@ export function useStudio() {
       )
         inflight.current.delete(data.conversation_id);
       dispatch({ type: "wire", data });
+      if (terminal) void refreshSessions();
+      if (
+        data.type === "conversation_created" &&
+        data.recording_mode !== "off" &&
+        data.recording_mode &&
+        data.conversation_id
+      ) {
+        localStorage.setItem("yourmeow-session", data.conversation_id);
+        void refreshSessions();
+      }
       if (
         data.type === "conversation_created" &&
         data.request_id &&
@@ -166,6 +208,7 @@ export function useStudio() {
     if (creatingRef.current || socket.current?.readyState !== WebSocket.OPEN)
       return;
     creatingRef.current = true;
+    localStorage.removeItem("yourmeow-session");
     const requestId = id();
     pending.current.set(requestId, { message, model, allowCloud });
     setCreating(true);
@@ -174,6 +217,7 @@ export function useStudio() {
         type: "start_conversation",
         agent_id: agentId,
         request_id: requestId,
+        recording_mode: modeRef.current,
       })
     )
       setCreating(false);
@@ -186,6 +230,7 @@ export function useStudio() {
   ) {
     const cid = current.current.activeId;
     const c = cid ? current.current.conversations[cid] : undefined;
+    if (c?.readonly) return;
     if (c && c.agentId === agent.id) submit(c.id, text, model, allowCloud);
     else create(agent.id, text, model, allowCloud);
   }
@@ -201,5 +246,154 @@ export function useStudio() {
         run_id: turn.runId,
       });
   }
-  return { state, agents, dispatch, creating, create, send, cancel };
+  async function openSaved(sessionId: string) {
+    try {
+      const response = await fetch(
+        `/api/sessions/${encodeURIComponent(sessionId)}`,
+      );
+      if (!response.ok) {
+        localStorage.removeItem("yourmeow-session");
+        throw new Error("Could not open saved session.");
+      }
+      const data: SavedConversation = await response.json();
+      if (data.active)
+        throw new Error(
+          "This session has an active run. Wait for it to finish or cancel it in its original tab.",
+        );
+      let restored = initialState;
+      restored = reducer(restored, {
+        type: "wire",
+        data: {
+          type: "conversation_created",
+          conversation_id: sessionId,
+          agent_id: data.session.agent_id,
+          recording_mode: data.session.recording_mode,
+        },
+      });
+      for (const item of data.runs) {
+        restored = reducer(restored, {
+          type: "submit",
+          conversationId: sessionId,
+          turn: {
+            id: item.turn.id,
+            user: item.turn.user_message ?? "Message content was not retained.",
+            status: "queued",
+            tools: {},
+            events: [],
+            model: item.run.model_config_snapshot,
+            modelCalls: 0,
+            toolCalls: 0,
+            historical: true,
+          },
+        });
+        for (const event of item.events)
+          restored = reducer(restored, {
+            type: "wire",
+            data: {
+              type:
+                event.type === "run_cancelled"
+                  ? "run_cancelled"
+                  : "runtime_event",
+              conversation_id: sessionId,
+              request_id: item.turn.id,
+              run_id: item.run.id,
+              event,
+            },
+          });
+        const turn = restored.conversations[sessionId].turns.at(-1)!;
+        turn.status =
+          item.run.status === "completed"
+            ? "completed"
+            : item.run.status === "cancelled"
+              ? "cancelled"
+              : item.run.status === "interrupted"
+                ? "interrupted"
+                : "failed";
+        turn.answer = item.turn.final_response?.content;
+        turn.runId = item.run.id;
+        turn.recordingStatus = item.run.recording_status;
+        turn.modelCalls = item.run.model_calls ?? turn.modelCalls;
+        turn.toolCalls = item.run.tool_calls ?? turn.toolCalls;
+        if (item.run.usage) {
+          turn.usage = item.run.usage;
+          turn.usageModelCalls = turn.modelCalls;
+        }
+        turn.elapsed = item.run.duration_seconds ?? undefined;
+        turn.error = item.run.error ?? undefined;
+        for (const tool of Object.values(turn.tools))
+          if (["Requested", "Running"].includes(tool.status))
+            tool.status = "Interrupted";
+      }
+      const conversation: Conversation = {
+        ...restored.conversations[sessionId],
+        title: data.session.title,
+        readonly:
+          !data.session.restorable || data.session.status === "archived",
+      };
+      dispatch({ type: "restore", conversation });
+      localStorage.setItem("yourmeow-session", sessionId);
+      request({
+        type: "attach_session",
+        conversation_id: sessionId,
+        request_id: id(),
+      });
+    } catch (e) {
+      dispatch({
+        type: "error",
+        message: e instanceof Error ? e.message : "Could not restore session.",
+      });
+    }
+  }
+  async function renameSaved(session: SavedSession) {
+    const title = window.prompt("Conversation title", session.title);
+    if (!title?.trim()) return;
+    try {
+      const response = await fetch(`/api/sessions/${session.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: title.trim() }),
+      });
+      if (!response.ok) throw new Error("Could not rename session.");
+      await refreshSessions();
+    } catch (e) {
+      dispatch({ type: "error", message: String(e) });
+    }
+  }
+  async function deleteSaved(session: SavedSession) {
+    if (
+      !window.confirm(
+        `Delete “${session.title}” and its recorded traces? This cannot be undone.`,
+      )
+    )
+      return;
+    try {
+      const response = await fetch(`/api/sessions/${session.id}`, {
+        method: "DELETE",
+      });
+      if (!response.ok)
+        throw new Error("Could not delete session. Stop any active run first.");
+      dispatch({ type: "remove", id: session.id });
+      if (localStorage.getItem("yourmeow-session") === session.id)
+        localStorage.removeItem("yourmeow-session");
+      await refreshSessions();
+    } catch (e) {
+      dispatch({ type: "error", message: String(e) });
+    }
+  }
+  return {
+    state,
+    agents,
+    dispatch,
+    creating,
+    create,
+    send,
+    cancel,
+    savedSessions,
+    persistent,
+    recordingMode,
+    setRecordingMode,
+    openSaved,
+    renameSaved,
+    deleteSaved,
+  };
 }

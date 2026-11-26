@@ -71,3 +71,13 @@ were architectural references. Its routing, computer-use services, persistence,
 application logging and global services were not adopted. No source was copied.
 Official APIs reviewed: https://docs.langchain.com/oss/python/langgraph/streaming and
 https://docs.langchain.com/oss/python/langgraph/graph-api-state.
+
+## Optional recording observer (M4)
+
+`ExecutionContext(run_id, observer)` is a backward-compatible keyword on runtime-equipped
+`agent.run/stream` and LangGraphRuntime. The observer is awaited for both paths and receives
+normalized model_started inputs/schemas, model_completed response/duration/TTFT, and existing
+tool/lifecycle events with event IDs and UTC timestamps. Private model input instrumentation
+is enabled only for an observer and excluded from ordinary Studio WebSocket projections.
+SessionService supplies the context and handles cancellation/finalization; no SQL was added
+to graph nodes, backends or ToolExecutor. See [sessions](sessions.md).

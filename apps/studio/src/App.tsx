@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowDown,
+  Download,
+  Pencil,
+  Trash2,
   ArrowRight,
   ArrowUp,
   ArrowUpRight,
@@ -65,8 +68,22 @@ const errorMessages: Record<string, string> = {
     "Provider authentication failed. Check credentials on the Python server.",
 };
 export function App() {
-  const { state, agents, dispatch, creating, create, send, cancel } =
-    useStudio();
+  const {
+    state,
+    agents,
+    dispatch,
+    creating,
+    create,
+    send,
+    cancel,
+    savedSessions,
+    persistent,
+    recordingMode,
+    setRecordingMode,
+    openSaved,
+    renameSaved,
+    deleteSaved,
+  } = useStudio();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileSidebar, setMobileSidebar] = useState(false);
   const [trace, setTrace] = useState(false);
@@ -117,7 +134,15 @@ export function App() {
     }
   }, [draft]);
   function submit(text = draft) {
-    if (!agent || !model || active || !state.connected || !text.trim()) return;
+    if (
+      !agent ||
+      !model ||
+      active ||
+      !state.connected ||
+      !text.trim() ||
+      conversation?.readonly
+    )
+      return;
     send(text.trim(), agent, model, cloud[agent.id] || false);
     setDraft("");
     setBottom(true);
@@ -192,6 +217,29 @@ export function App() {
         </button>
         {!collapsed && (
           <>
+            <label className="recording-control">
+              New chat recording
+              <select
+                aria-label="New chat recording"
+                value={recordingMode}
+                onChange={(e) =>
+                  setRecordingMode(
+                    e.target.value as "off" | "metadata" | "full",
+                  )
+                }
+              >
+                <option value="off">Off · temporary</option>
+                <option value="metadata" disabled={!persistent}>
+                  Metadata only
+                </option>
+                <option value="full" disabled={!persistent}>
+                  Full · saved locally
+                </option>
+              </select>
+              {!persistent && (
+                <small>Start with --session-db to enable saving.</small>
+              )}
+            </label>
             <div className="sidebar-section">
               <div className="section-label">
                 AGENTS<span>{agents.length.toString().padStart(2, "0")}</span>
@@ -218,6 +266,7 @@ export function App() {
                 CONVERSATIONS<span>Temporary</span>
               </div>
               {Object.values(state.conversations)
+                .filter((c) => !c.recordingMode || c.recordingMode === "off")
                 .reverse()
                 .map((c) => (
                   <button
@@ -239,6 +288,66 @@ export function App() {
                 <p className="sidebar-hint">A fresh start, every time.</p>
               )}
             </div>
+            {savedSessions.length > 0 && (
+              <div className="sidebar-section saved-conversations">
+                <div className="section-label">
+                  SAVED LOCALLY<span>{savedSessions.length}</span>
+                </div>
+                {agents.map((a) => (
+                  <div key={a.id}>
+                    {savedSessions.some((c) => c.agent_id === a.id) && (
+                      <div className="saved-agent-label">{a.name}</div>
+                    )}
+                    {savedSessions
+                      .filter((c) => c.agent_id === a.id)
+                      .map((c) => (
+                        <div
+                          className={`saved-session ${c.id === state.activeId ? "selected" : ""}`}
+                          key={c.id}
+                        >
+                          <button
+                            className="saved-session-open"
+                            onClick={() => {
+                              void openSaved(c.id);
+                              setMobileSidebar(false);
+                            }}
+                            title={c.title}
+                          >
+                            <MessageSquare size={13} />
+                            <span>
+                              {c.title}
+                              <small>
+                                {c.recording_mode} ·{" "}
+                                {new Date(c.updated_at).toLocaleDateString()}
+                              </small>
+                            </span>
+                          </button>
+                          <div className="saved-session-actions">
+                            <button
+                              aria-label={`Rename ${c.title}`}
+                              onClick={() => void renameSaved(c)}
+                            >
+                              <Pencil size={12} />
+                            </button>
+                            <a
+                              aria-label={`Export ${c.title}`}
+                              href={`/api/sessions/${c.id}/export`}
+                            >
+                              <Download size={12} />
+                            </a>
+                            <button
+                              aria-label={`Delete ${c.title}`}
+                              onClick={() => void deleteSaved(c)}
+                            >
+                              <Trash2 size={12} />
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                  </div>
+                ))}
+              </div>
+            )}
           </>
         )}
         <footer className="sidebar-footer">
@@ -329,6 +438,12 @@ export function App() {
             </button>
           </div>
         </header>
+        {conversation?.readonly && (
+          <div className="connection-alert" role="status">
+            Historical view · Complete original context was not retained, or
+            this session is archived. Start a new chat to continue.
+          </div>
+        )}
         {state.error && (
           <div role="alert" className="connection-alert">
             {errorMessages[state.error] || state.error}
@@ -436,6 +551,25 @@ export function App() {
                       </span>
                     </div>
                     <div className="assistant-body">
+                      {turn.historical && (
+                        <div className="historical-label">
+                          Recorded historical run · {turn.status}
+                          {turn.recordingStatus &&
+                          turn.recordingStatus !== "complete"
+                            ? ` · recording ${turn.recordingStatus}`
+                            : ""}
+                        </div>
+                      )}
+                      {turn.runId &&
+                        conversation?.recordingMode &&
+                        conversation.recordingMode !== "off" && (
+                          <a
+                            className="run-export"
+                            href={`/api/runs/${turn.runId}/export`}
+                          >
+                            Export run
+                          </a>
+                        )}
                       {Object.entries(turn.tools).map(([key, tool]) => (
                         <ToolCard key={key} tool={tool} />
                       ))}
@@ -491,6 +625,18 @@ export function App() {
                             "Run failed. Check the model server and try again."}
                         </div>
                       )}
+                      {turn.historical &&
+                        !(turn.status === "completed" && turn.answer) && (
+                          <button
+                            className="run-export"
+                            onClick={() => {
+                              setTraceTurnId(turn.id);
+                              setTrace(true);
+                            }}
+                          >
+                            Inspect recorded run
+                          </button>
+                        )}
                       {turn.status === "completed" && turn.answer && (
                         <div className="message-actions">
                           <button
@@ -559,7 +705,9 @@ export function App() {
                 agent ? `Message ${agent.name}…` : "Register an agent to begin…"
               }
               value={draft}
-              disabled={!agent || !state.connected || creating}
+              disabled={
+                !agent || !state.connected || creating || conversation?.readonly
+              }
               rows={1}
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={(e) => {
@@ -602,7 +750,12 @@ export function App() {
                 <button
                   className="send-button"
                   type="submit"
-                  disabled={!draft.trim() || !state.connected || !agent}
+                  disabled={
+                    !draft.trim() ||
+                    !state.connected ||
+                    !agent ||
+                    conversation?.readonly
+                  }
                   aria-label="Send message"
                 >
                   <ArrowUp size={17} />
@@ -611,7 +764,13 @@ export function App() {
             </div>
           </form>
           <div className="composer-caption">
-            <span>Conversations stay here, until you leave.</span>
+            <span>
+              {conversation?.recordingMode === "full"
+                ? "Full recording · saved locally, subject to redaction."
+                : conversation?.recordingMode === "metadata"
+                  ? "Metadata only · message content is not saved."
+                  : "Recording off · temporary conversation."}
+            </span>
             <span>
               Enter to send <span className="caption-dot">·</span> Shift + Enter
               for a new line

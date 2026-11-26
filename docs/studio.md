@@ -247,3 +247,37 @@ cd /Users/kitty333/Desktop/NegoCat
 
 The offline browser fixture is launched with Python -m from the framework repository,
 so source testing does not rely on editable-import .pth files.
+
+## M4 persistent conversations
+
+Recording remains off by default. Add SQLite support and configure a path explicitly:
+
+```sh
+# YourMeow checkout, conventional editable installation where supported:
+.venv/bin/python -m pip install -e '.[llm,runtime,studio,sessions,dev]'
+# NegoCat checkout:
+.venv/bin/python examples/studio.py --session-db ~/.yourmeow/sessions.sqlite3 --provider lmstudio --model liquid/lfm2.5-1.2b --base-url http://127.0.0.1:1234/v1
+```
+
+Select **Full · saved locally** before starting a new chat. Refresh/restart restores full
+retained context, historical tool cards and traces. Metadata mode saves metrics without
+transcripts and reopens read-only. Saved conversations are grouped by registered agent and
+support rename, confirmed delete, session export and per-run export. Mode selection applies
+to new sessions only. Temporary conversations still disappear on disconnect. The last saved
+session ID and theme are the only localStorage values. See [privacy and recovery](sessions.md).
+
+The current macOS consumer environment uses local wheels because Finder repeatedly hides
+editable .pth files. Use this stable local installation sequence instead of import-path hacks:
+
+```sh
+cd /Users/kitty333/Desktop/YourMeow
+.venv/bin/python -m build
+cd /Users/kitty333/Desktop/NegoCat
+.venv/bin/python -m pip install 'aiosqlite>=0.22,<0.23'
+.venv/bin/python -m build
+.venv/bin/python -m pip install --no-deps --force-reinstall ../YourMeow/dist/yourmeow-0.1.0-py3-none-any.whl dist/negocat-0.1.0-py3-none-any.whl
+```
+
+Frontend assets still come from the built adjacent YourMeow checkout or `--frontend-dir`;
+they are not bundled in the Python wheel. Keep existing runtime/LLM/Studio extras installed.
+The [M4 report](m4-verification.md) records actual verification and startup commands.

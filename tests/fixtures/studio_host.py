@@ -2,6 +2,8 @@
 
 import asyncio
 import json
+import tempfile
+from pathlib import Path
 from uuid import uuid4
 
 from yourmeow import AgentConfig, AgentResponse, MockBackend, ModelConfig, ToolCallRequest, YourMeow
@@ -51,7 +53,14 @@ class Notebook(YourMeow):
         return (add_numbers,)
 
 
-studio = Studio(allowed_origins=("http://127.0.0.1:8001",))
+from yourmeow.sessions import SessionService
+from yourmeow.sessions.sqlite import SQLiteRepository
+
+_verification = tempfile.TemporaryDirectory(prefix="yourmeow-browser-")
+studio = Studio(
+    allowed_origins=("http://127.0.0.1:8001",),
+    sessions=SessionService(SQLiteRepository(Path(_verification.name) / "sessions.sqlite3")),
+)
 studio.register_agent(
     agent_id="notebook",
     name="Notebook",
@@ -66,4 +75,7 @@ studio.register_agent(
     ),
 )
 if __name__ == "__main__":
-    studio.run(port=8001)
+    try:
+        studio.run(port=8001)
+    finally:
+        _verification.cleanup()

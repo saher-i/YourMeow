@@ -41,7 +41,11 @@ export function Trace({ turn, onClose }: { turn?: Turn; onClose: () => void }) {
                 ? "Running"
                 : turn.status.replace(/^./, (c) => c.toUpperCase())}
             </span>
-            <h3>Behind the conversation</h3>
+            <h3>
+              {turn.historical
+                ? "Recorded historical run"
+                : "Behind the conversation"}
+            </h3>
             <dl>
               <dt>Agent</dt>
               <dd>

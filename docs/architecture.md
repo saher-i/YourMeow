@@ -57,3 +57,13 @@ See [runtime architecture](runtime.md) for native graph control flow, replacemen
 updates, tool validation/execution, limits, event semantics, cancellation and custom
 workflow/retrieval insertion. Direct ExecutionBackend calls remain available; they do
 not execute tools. Runtime results explicitly distinguish completion from failure/limits.
+
+## M4 session boundary
+
+An optional ExecutionContext observer instruments both runtime execution paths without SQL,
+provider payloads or storage ownership in the graph. SessionRecorder applies policy before
+SessionRepository writes; SessionService manages explicit handles, execution reservation and
+successful context. Studio and CLI are adapters to this service. Data inspection/export/replay
+need neither inference nor the UI. [Sessions](sessions.md) documents the relational schema,
+privacy, failure/recovery semantics and provider-independent provenance. Existing direct and
+unrecorded runtime calls remain available unchanged.
