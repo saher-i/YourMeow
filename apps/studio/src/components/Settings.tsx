@@ -23,6 +23,59 @@ export function Settings({
   const [draft, setDraft] = useState(model);
   const [cloud, setCloud] = useState(allowCloud);
   const [error, setError] = useState<string | null>(null);
+  const [available, setAvailable] = useState<string[]>([]);
+  const [discovering, setDiscovering] = useState(false);
+  const [discoveryError, setDiscoveryError] = useState<string | null>(null);
+  const [refresh, setRefresh] = useState(0);
+  const lmStudio = ["lmstudio", "lm_studio"].includes(draft.provider);
+  useEffect(() => {
+    setAvailable([]);
+    setDiscoveryError(null);
+    setDiscovering(lmStudio);
+    if (!lmStudio) return;
+    let stale = false;
+    const abort = new AbortController();
+    const timer = setTimeout(async () => {
+      setDiscovering(true);
+      try {
+        const result = await fetch(
+          `/api/agents/${encodeURIComponent(agent.id)}/models`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              provider: draft.provider,
+              base_url: draft.base_url,
+            }),
+            signal: abort.signal,
+          },
+        );
+        const data = await result.json();
+        if (!result.ok)
+          throw Error(
+            typeof data.detail === "string"
+              ? data.detail
+              : "Could not discover models. Check the base URL.",
+          );
+        if (
+          !Array.isArray(data.models) ||
+          !data.models.every((id: unknown) => typeof id === "string")
+        )
+          throw Error("Invalid model listing from Studio.");
+        if (!stale) setAvailable(data.models);
+      } catch (error) {
+        if (!stale && !abort.signal.aborted)
+          setDiscoveryError((error as Error).message);
+      } finally {
+        if (!stale) setDiscovering(false);
+      }
+    }, 250);
+    return () => {
+      stale = true;
+      clearTimeout(timer);
+      abort.abort();
+    };
+  }, [agent.id, draft.provider, draft.base_url, lmStudio, refresh]);
   return (
     <div className="modal-backdrop" onClick={onClose}>
       <section
@@ -36,7 +89,7 @@ export function Settings({
           if (e.key === "Escape") onClose();
           if (e.key === "Tab") {
             const nodes = dialog.current?.querySelectorAll<HTMLElement>(
-              "button:not(:disabled), input:not(:disabled)",
+              "button:not(:disabled), input:not(:disabled), select:not(:disabled)",
             );
             const first = nodes?.[0],
               last = nodes?.[nodes.length - 1];
@@ -112,6 +165,45 @@ export function Settings({
               ))}
             </datalist>
           </label>
+          {lmStudio && (
+            <>
+              <label>
+                Available models
+                <select
+                  aria-label="Available LM Studio models"
+                  value={available.includes(draft.name) ? draft.name : ""}
+                  onChange={(e) => setDraft({ ...draft, name: e.target.value })}
+                >
+                  <option value="">
+                    {discovering
+                      ? "Discovering models…"
+                      : "Custom model identifier"}
+                  </option>
+                  {available.map((id) => (
+                    <option key={id} value={id}>
+                      {id}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <div className="model-discovery-status">
+                <span role="status">
+                  {discovering
+                    ? "Checking LM Studio…"
+                    : (discoveryError ??
+                      `${available.length} models available. You can also enter a custom identifier below.`)}
+                </span>
+                <button
+                  type="button"
+                  className="text-button"
+                  disabled={discovering}
+                  onClick={() => setRefresh(refresh + 1)}
+                >
+                  Refresh models
+                </button>
+              </div>
+            </>
+          )}
           <label>
             Model identifier
             <input

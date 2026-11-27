@@ -1,0 +1,11 @@
+{
+  "total_examples": 3,
+  "total_comparisons": 3,
+  "exported_strict_preferences": 1,
+  "excluded_examples": 2,
+  "excluded_comparisons": 2,
+  "exclusion_reasons": {
+    "identical_outputs": 1,
+    "skip": 1
+  }
+}

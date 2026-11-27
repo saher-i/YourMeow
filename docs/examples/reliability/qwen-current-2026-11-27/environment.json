@@ -1,0 +1,16 @@
+{
+  "python": "3.13.12",
+  "litellm": "1.106.12",
+  "yourmeow": "0.1.0",
+  "negocat": "0.1.0",
+  "provider": "lmstudio",
+  "model": "qwen/qwen3.5-9b",
+  "base_url": "http://127.0.0.1:1234/v1",
+  "temperature": 0,
+  "max_tokens": 512,
+  "request_timeout": 60,
+  "trials_per_case": 1,
+  "cases": 18,
+  "configuration": "current combined prompt and descriptions; matches prior Liquid D",
+  "execution": "model-only; no executable tools; no retries"
+}

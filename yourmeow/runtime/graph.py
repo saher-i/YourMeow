@@ -135,6 +135,11 @@ class LangGraphRuntime:
                     node="model",
                     model_input=tuple(current["messages"]) if context else None,
                     tool_definitions=tuple(registry.definitions()) if context else None,
+                    request_provenance=(
+                        backend.request_provenance(tools=registry.definitions())
+                        if context and callable(getattr(backend, "request_provenance", None))
+                        else None
+                    ),
                 ),
                 writer,
             )

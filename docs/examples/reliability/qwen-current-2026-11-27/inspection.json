@@ -1,0 +1,24 @@
+{
+  "review_method": "Transparent author inspection of preserved normalized responses; no separate model judge or human preference label.",
+  "relevant_missing_information_clarifications": {
+    "count": 6,
+    "denominator": 6,
+    "case_ids": [
+      "original",
+      "internet_paraphrase",
+      "phone",
+      "electricity",
+      "missing_amounts",
+      "grounding_first"
+    ]
+  },
+  "offer_cases": "Both ask for offer names. Offer.name is required in the supplied schema; expected tool-name metric still counts both as misses.",
+  "budget_cases": "Both give the correct numeric budget comparison without tools. The positive-budget response additionally asks for the offer name for formal validation. The strict expected-tool metric counts both as misses.",
+  "proposed_calls_grounded": {
+    "count": 5,
+    "denominator": 5
+  },
+  "task_success": null,
+  "final_tool_result_response_correctness": null,
+  "note": "No tools executed and no model turn after tool results; these are not end-to-end task-success scores."
+}

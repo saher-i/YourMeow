@@ -10,6 +10,7 @@ node_modules/
 *.tsbuildinfo
 playwright-report/
 test-results/
+docs/screenshots/
 
 # Local conversation data and exports
 *.sqlite3

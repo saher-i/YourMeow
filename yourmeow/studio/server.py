@@ -19,13 +19,15 @@ from pydantic import ValidationError
 
 from ..core.agent import YourMeow
 from ..core.config import ModelConfig
+from ..preferences import PreferenceService
 from ..runtime.models import RuntimeEvent
 from ..sessions import RecordingPolicy, SessionHandle, SessionService, StorageError
-from .protocol import Attach, Cancel, Send, ServerMessage, Start, client_command
+from .models import routes as model_routes
+from .preferences import routes as preference_routes
+from .preferences import service_for
+from .protocol import LOCAL_PROVIDERS, Attach, Cancel, Send, ServerMessage, Start, client_command
 from .registry import AgentRegistration, AgentRegistry
 from .sessions import routes
-
-LOCAL_PROVIDERS = {"mock", "ollama", "ollama_chat", "lmstudio", "lm_studio"}
 
 
 @dataclass
@@ -43,6 +45,7 @@ class Studio:
         *,
         frontend_dir: str | Path | None = None,
         sessions: SessionService | None = None,
+        preferences: PreferenceService | None = None,
         allowed_origins: tuple[str, ...] = (
             "http://127.0.0.1:8000",
             "http://localhost:8000",
@@ -52,6 +55,7 @@ class Studio:
     ) -> None:
         self.registry = AgentRegistry()
         self.sessions = sessions or SessionService()
+        self.preferences = preferences or service_for(self.sessions.repository)
         self.allowed_origins = allowed_origins
         self._connections: set[asyncio.Task] = set()
         self._tasks: set[asyncio.Task] = set()
@@ -59,12 +63,16 @@ class Studio:
         @asynccontextmanager
         async def lifespan(app: FastAPI):
             await self.sessions.start()
+            if self.preferences:
+                await self.preferences.start()
             try:
                 yield
             finally:
                 for task in [*self._tasks, *self._connections]:
                     task.cancel()
                 await asyncio.gather(*self._tasks, *self._connections, return_exceptions=True)
+                if self.preferences:
+                    await self.preferences.aclose()
                 await self.sessions.aclose()
 
         self.app = FastAPI(title="YourMeow Studio", lifespan=lifespan)
@@ -74,7 +82,7 @@ class Studio:
         self.app.add_middleware(
             CORSMiddleware,
             allow_origins=list(allowed_origins),
-            allow_methods=["GET", "POST", "PATCH", "DELETE"],
+            allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
             allow_headers=["Content-Type"],
         )
         self.app.get("/api/health")(lambda: {"status": "ok", "service": "YourMeow Studio"})
@@ -88,6 +96,8 @@ class Studio:
             return registration.public()
 
         routes(self.app, self.sessions, self.registry, lambda: self.allowed_origins)
+        model_routes(self.app, self.registry)
+        preference_routes(self.app, self.preferences, self.registry)
         self.app.websocket("/ws/chat")(self._socket)
         root = (
             Path(frontend_dir)
@@ -134,6 +144,9 @@ class Studio:
                 agent_id, name or agent_id, factory, model, description, tuple(examples)
             )
         )
+
+        if self.preferences is not None:
+            self.preferences.protect_secret(model.api_key)
 
     def run(self, *, port: int = 8000) -> None:
         import uvicorn
@@ -214,7 +227,13 @@ class Studio:
                         conversation.run_id = run_id
                         payload = event.model_dump(
                             mode="json",
-                            exclude={"result", "model_input", "tool_definitions", "response"},
+                            exclude={
+                                "result",
+                                "model_input",
+                                "tool_definitions",
+                                "response",
+                                "request_provenance",
+                            },
                         )
                         # Complete validated calls are emitted separately. Never publish raw fragments
                         # or full graph history to the browser.

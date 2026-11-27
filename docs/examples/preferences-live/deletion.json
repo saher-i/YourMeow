@@ -1,0 +1,14 @@
+{
+  "dataset_deleted_in_browser": true,
+  "source_preserved_by_dataset_deletion": true,
+  "source_deletion_cascades_derived_context": true,
+  "export_orientation_verified": true,
+  "logical_preference_rows_after_cleanup": {
+    "preference_datasets": 0,
+    "preference_examples": 0,
+    "preference_candidates": 0,
+    "preference_comparisons": 0,
+    "preference_labels": 0
+  },
+  "synthetic": true
+}

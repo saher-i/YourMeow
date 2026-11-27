@@ -11,15 +11,41 @@ from yourmeow.runtime.graph import LangGraphRuntime
 from yourmeow.studio import Studio
 from yourmeow.tools import tool
 
+TOOL_EXECUTIONS = []
+PREFERENCE_FAILURES = []
+
 
 @tool
 def add_numbers(a: float, b: float) -> dict:
     """Add two numbers."""
+    TOOL_EXECUTIONS.append((a, b))
     return {"sum": a + b}
 
 
 class BrowserBackend(MockBackend):
     async def run(self, *, config, messages, tools):
+        # Explicit deterministic Preference Lab fixtures; never production responses.
+        if config.model.name == "preference-proposal":
+            return AgentResponse(
+                content="",
+                model="fixture-proposer",
+                tool_calls=(
+                    ToolCallRequest(id="proposal", name="add_numbers", arguments={"a": 2, "b": 3}),
+                ),
+            )
+        if config.model.name == "preference-clarifier":
+            return AgentResponse(content="Which numbers should I add?", model="fixture-clarifier")
+        if config.model.name == "preference-text":
+            return AgentResponse(
+                content="I will assume the numbers are two and three.", model="fixture-assumer"
+            )
+        if config.model.name == "preference-wait":
+            await asyncio.sleep(30)
+        if config.model.name == "preference-retry":
+            PREFERENCE_FAILURES.append(True)
+            if len(PREFERENCE_FAILURES) == 1:
+                raise ConnectionError("private fixture provider details")
+            return AgentResponse(content="Explicitly regenerated fixture response.")
         if messages[-1].role == "tool":
             value = json.loads(messages[-1].content)["output"]["sum"]
             return AgentResponse(
@@ -74,6 +100,8 @@ studio.register_agent(
         owns_backend=True,
     ),
 )
+studio.app.get("/verification/tool-count")(lambda: {"count": len(TOOL_EXECUTIONS)})
+
 if __name__ == "__main__":
     try:
         studio.run(port=8001)

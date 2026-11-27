@@ -6,6 +6,8 @@ from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
 
 from ..core.config import ModelConfig
 
+LOCAL_PROVIDERS = {"mock", "ollama", "ollama_chat", "lmstudio", "lm_studio"}
+
 
 class PublicModel(BaseModel):
     model_config = ConfigDict(extra="forbid", hide_input_in_errors=True)

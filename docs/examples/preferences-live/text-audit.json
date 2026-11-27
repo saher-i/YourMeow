@@ -1,0 +1,60 @@
+{
+  "before_tool_count": 1,
+  "after_tool_count": 1,
+  "requests": [
+    {
+      "mode": "run",
+      "context_fingerprint": "942fbba3d73900ca634efe47bb95283330484910358f07aae202abaa058e9605",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are NegoCat, an AI agent that negotiates bills and services on behalf of users. Ask about their goals and constraints before proposing a negotiation strategy.",
+          "tool_calls": [],
+          "tool_call_id": null
+        },
+        {
+          "role": "user",
+          "content": "My current internet bill is $90 per month. What information would you need from me before comparing offers?",
+          "tool_calls": [],
+          "tool_call_id": null
+        }
+      ],
+      "tools": [],
+      "model": {
+        "provider": "lmstudio",
+        "name": "liquid/lfm2.5-1.2b",
+        "base_url": "http://127.0.0.1:1234/v1",
+        "temperature": 0,
+        "max_tokens": 64,
+        "request_timeout": null
+      }
+    },
+    {
+      "mode": "run",
+      "context_fingerprint": "942fbba3d73900ca634efe47bb95283330484910358f07aae202abaa058e9605",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are NegoCat, an AI agent that negotiates bills and services on behalf of users. Ask about their goals and constraints before proposing a negotiation strategy.",
+          "tool_calls": [],
+          "tool_call_id": null
+        },
+        {
+          "role": "user",
+          "content": "My current internet bill is $90 per month. What information would you need from me before comparing offers?",
+          "tool_calls": [],
+          "tool_call_id": null
+        }
+      ],
+      "tools": [],
+      "model": {
+        "provider": "lmstudio",
+        "name": "liquid/lfm2.5-1.2b",
+        "base_url": "http://127.0.0.1:1234/v1",
+        "temperature": 0.8,
+        "max_tokens": 256,
+        "request_timeout": null
+      }
+    }
+  ]
+}

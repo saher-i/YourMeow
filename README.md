@@ -247,8 +247,9 @@ its factory, configuration, description and example prompts. Studio owns only UI
 and forwards execution to the existing runtime. The built UI can be served by the Python
 host at http://127.0.0.1:8000; no Node backend, account or hosted service is required.
 
-See [startup, registration, protocol and privacy](docs/studio.md). Conversations exist
-only for the current WebSocket connection. Credentials remain server-owned. Do not expose
+See [startup, registration, protocol and privacy](docs/studio.md). Temporary conversations
+exist only for the current WebSocket connection; M4 adds opt-in saved sessions below.
+Credentials remain server-owned. Do not expose
 this trusted local development interface publicly. Base/mock installs still need no
 Studio or frontend dependencies.
 
@@ -264,3 +265,26 @@ layout and adds saved conversations, historical traces and recording controls.
 See [sessions architecture and API](docs/sessions.md), [actual SQL schema](docs/sessions-schema.sql),
 and the [M4 implementation and verification report](docs/m4-verification.md). Voice, persistent
 LangGraph checkpointing, automatic workflow resumption, evaluation and training remain future work.
+
+## M4.5 · Preference Lab
+
+Studio's **Preferences** workspace compares two model-only responses from identical recorded
+invocation inputs or custom prompts. Configure each candidate, inspect proposed tools without
+executing them, save/edit blind human preferences, and export native or eligible text-only
+DPO JSONL. Datasets share M4's SQLite connection, writer lease and safe schema migration.
+Persistent collection is explicit; metadata-only/redacted sources are ineligible. No new
+dependency extra, automated judge or training dependency is introduced.
+
+Use the existing `.[llm,runtime,studio,sessions,dev]` installation and launch Studio with
+`--session-db`. See [Preference Lab and Python API](docs/preferences.md), the independent
+[programmatic example](examples/preferences.py), and the [M4.5 verification report](docs/m45-verification.md)
+for actual tests, live model outputs, screenshots and startup instructions.
+
+Run details now groups model invocations and tool executions. Expand a model call to inspect
+retained ordered inputs, schemas, normalized outputs, correlations, observed control flow
+and metrics. Full/metadata/off privacy still applies; Raw events remains available.
+See [reliability and invocation inspection](docs/reliability-observability.md).
+
+For the reasoning behind these boundaries, observed model failures, benchmarks and interview
+questions, read the living [engineering lessons](docs/engineering-lessons.md). Future meaningful
+failures and architectural decisions should add evidence there, preserving earlier context.

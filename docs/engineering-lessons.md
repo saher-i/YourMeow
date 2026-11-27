@@ -1,0 +1,600 @@
+# YourMeow engineering lessons
+
+Living notes for developers and technical interviews. Last reviewed: 2026-11-27.
+These explain decisions and their costs, not just the features shipped.
+
+## Contents
+
+1. [Evidence and terminology](#evidence-and-terminology)
+2. [Inheritance outside, composition inside](#1-inheritance-outside-composition-inside)
+3. [A model connector is not an agent runtime](#2-a-model-connector-is-not-an-agent-runtime)
+4. [Streaming is a protocol](#3-streaming-is-a-protocol)
+5. [Ownership and optional dependencies](#4-ownership-and-optional-dependencies)
+6. [Graph state and native orchestration](#5-graph-state-and-native-orchestration)
+7. [Validation is not grounding](#6-validation-is-not-grounding-the-negocat-case-study)
+8. [Safe tool execution and bounded runs](#7-safe-tool-execution-and-bounded-runs)
+9. [Studio is a view of execution](#8-studio-is-a-view-of-execution)
+10. [Recording without coupling](#9-recording-without-coupling)
+11. [Privacy, recovery and replay](#10-privacy-recovery-and-replay)
+12. [Consistency has a latency cost](#11-consistency-has-a-latency-cost)
+13. [Preferences require valid comparisons](#12-preferences-require-valid-comparisons)
+14. [Controlled prompting experiments](#13-controlled-prompting-experiments)
+15. [Inspect invocations, not just events](#14-inspect-invocations-not-just-events)
+16. [Trade-off summary](#trade-off-summary)
+17. [Interview question bank](#interview-question-bank)
+18. [Unresolved problems](#unresolved-problems-register)
+19. [Verification jobs can share state](#15-verification-jobs-can-share-state)
+20. [Dynamic model selection](#16-switching-models-is-configuration-not-a-new-conversation)
+
+## Evidence and terminology
+
+**Observed** means a report, captured response, test or supplied incident describes it.
+**Verified cause** requires direct evidence; a plausible explanation is a **hypothesis**.
+**Preventive decision** addresses a risk without claiming that the failure happened here.
+An alternative listed below is a design option, not a claim that we implemented or benchmarked it.
+
+Reviewed sources include Git history (`9a4d1c2` foundation, `1f0367b` connector,
+`eb19259` runtime, `5b75612` Studio, `207e158` sessions), current source/tests and:
+
+- [Architecture](architecture.md), [runtime](runtime.md), [sessions](sessions.md), [preferences](preferences.md).
+- [M3 verification](m3-verification.md), [Studio verification](studio-verification.md),
+  [M4 verification](m4-verification.md), [M4.5 verification](m45-verification.md).
+- [Latest reliability/observability report](reliability-observability.md) and its preserved
+  [ablation observations](examples/reliability/). Synthetic test artifacts are not real human labels.
+
+Existing reports support historical findings; this document does not claim to have rerun
+every historical live experiment. The original run ID below was supplied by the user;
+we did not query or modify their private session database to run this investigation.
+
+## 1. Inheritance outside, composition inside
+
+- **Milestone:** M1; preventive architectural decision.
+- **Problem:** Child agents need reusable infrastructure and distinct domain behavior.
+- **Observed behavior:** NegoCat supplies prompts/tools and consumes the public package;
+  YourMeow does not import it. The facade delegates execution to injected objects.
+- **Expected behavior:** New agents should not fork framework internals or change provider code.
+- **Evidence:** [agent facade](../yourmeow/core/agent.py), [backend protocol](../yourmeow/core/interfaces.py),
+  NegoCat `negocat/agent.py`, consumer tests and architecture dependency diagram.
+- **Root cause:** This is a separation-of-responsibility problem, not a historical runtime defect.
+- **Alternatives considered:** Copy infrastructure into each agent; use an inheritance hierarchy
+  for providers; expose only a functional constructor.
+- **Decision:** Inherit the public facade for prompt/tool hooks; compose backend, runtime and
+  lifecycle dependencies internally. Dependency direction is `NegoCat → YourMeow`.
+- **Trade-offs:** Familiar subclassing and replaceable services; child hooks must still honor contracts.
+- **Verification:** Public subclass/mock tests and independent wheel-installed consumer tests.
+- **Remaining limitations:** Extensions can violate contracts; Python inheritance is not a sandbox.
+- **Interview explanation:** “Inheritance gives developers simple hooks. Composition keeps model,
+  execution and storage choices replaceable.”
+- **Potential follow-up questions:** Why not all inheritance? It couples unrelated service lifecycles.
+  Why not copy code? Fixes would diverge across consumers.
+
+## 2. A model connector is not an agent runtime
+
+- **Milestone:** M2 → M3; preventive boundary, later essential to M4.5.
+- **Problem:** Calling an LLM is different from completing a multi-step task.
+- **Observed behavior:** LiteLLMBackend returns normalized text/tool requests. LangGraphRuntime
+  validates and executes tools, appends results, and requests another completion.
+- **Expected behavior:** A direct model call must not unexpectedly execute a proposed action.
+- **Evidence:** [LiteLLMBackend](../yourmeow/backends/litellm.py),
+  [graph](../yourmeow/runtime/graph.py), [candidate generator](../yourmeow/preferences/generator.py).
+- **Root cause:** Provider connectivity and workflow control have different responsibilities.
+- **Alternatives considered:** Direct SDK per provider; LangChain model clients; one backend
+  that also runs an agent loop.
+- **Decision:** LiteLLM centralizes provider translation; ExecutionBackend exposes normalized
+  async model operations; AgentRuntime owns orchestration. Local endpoints remain explicit.
+- **Trade-offs:** Fewer SDK-specific adapters, but LiteLLM versions and provider capabilities
+  still need tests. A unified API does not make providers behaviorally identical.
+- **Verification:** Transport-boundary tests, provider resolution, local LM Studio execution,
+  and forbidden-runtime/tool tests during candidate generation.
+- **Remaining limitations:** Ollama/cloud paths have deterministic coverage but limited live
+  verification. Local requests never silently fall back to cloud; cloud credentials remain private.
+- **Interview explanation:** “LiteLLM connects models. It does not decide when our Python tools
+  execute or when a task ends.”
+- **Potential follow-up questions:** Why not direct SDKs? More duplicated normalization.
+  Why not put everything in LangGraph? Provider construction belongs behind the backend contract.
+
+## 3. Streaming is a protocol
+
+- **Milestone:** M2/M3; preventive reliability work, deterministic fragmented-call coverage.
+- **Problem:** Provider chunks can split tool IDs, names and argument JSON across interleaved calls.
+- **Observed behavior:** The connector accumulates per-index fragments, validates complete JSON
+  only at completion, and emits normalized calls. Usage-only chunks need separate handling.
+- **Expected behavior:** One logical call remains one call, with exact IDs and complete arguments.
+- **Evidence:** [stream implementation](../yourmeow/backends/litellm.py),
+  [normalization](../yourmeow/llm/normalization.py), [tests](../tests/test_llm.py).
+- **Root cause:** Transport chunk boundaries do not match semantic message boundaries.
+- **Alternatives considered:** Parse every fragment as JSON; buffer all text; restart a failed
+  stream as a non-streaming request.
+- **Decision:** Incremental text, indexed accumulation and completed-call validation. Bounded
+  transport retries stop after any observable output. CancelledError is not swallowed.
+- **Trade-offs:** More state and cleanup tests; no transparent recovery after partial delivery.
+- **Verification:** Fragmented/interleaved calls, usage-only chunks, failure before/after output,
+  timeout, cancellation and early-close tests. M2 live coverage was narrower than synthetic coverage.
+- **Remaining limitations:** Framework stream closure does not prove server-side generation stopped.
+  Abandoned async iterators require explicit closure; SDK pools are LiteLLM-owned.
+- **Interview explanation:** “Retrying after partial speech or text could duplicate output. We
+  preserve failure and cancellation instead of silently replaying a request.”
+- **Potential follow-up questions:** Why not parse chunks immediately? JSON may be incomplete.
+  Why preserve IDs? Tool-result protocol and traces depend on exact correlation.
+
+## 4. Ownership and optional dependencies
+
+- **Milestone:** M1/M2; design decision plus observed local installation issue.
+- **Problem:** Reusing a backend must not let one agent close another agent's service.
+- **Observed behavior:** Backends are borrowed by default; `owns_backend=True` transfers cleanup.
+  The macOS environment repeatedly hid editable `.pth` files, producing missing-package imports.
+- **Expected behavior:** Predictable resource cleanup and imports, including lightweight offline installs.
+- **Evidence:** [agent lifecycle](../yourmeow/core/agent.py), [packaging](../pyproject.toml),
+  [Studio installation notes](studio.md), M4/M4.5 wheel/import verification.
+- **Root cause:** Ownership needs an explicit contract. The local import failure involved hidden
+  editable-install artifacts, not framework dependency direction.
+- **Alternatives considered:** Always own injected backends; eagerly import every optional SDK;
+  patch sys.path to work around installation failures.
+- **Decision:** Explicit ownership, lazy optional imports and regular local wheels in the affected
+  consumer environment. Inspect imports from a neutral directory after reinstalling.
+- **Trade-offs:** Lightweight base/mock use; more dependency-combination tests and rebuild steps locally.
+- **Verification:** Base-isolation subprocess tests, wheel installs, pip checks and import locations.
+- **Remaining limitations:** Shutdown during active borrowed work is not universally coordinated.
+  Editable installation behavior on other environments should be checked rather than generalized.
+- **Interview explanation:** “Injection alone is not enough: ownership must say who may close a resource.”
+- **Potential follow-up questions:** Why no sys.path workaround? It hides packaging defects and stale code.
+  Why extras? CLI inspection and mock use do not need model, graph or web stacks.
+
+## 5. Graph state and native orchestration
+
+- **Milestone:** M3; preventive execution design.
+- **Problem:** Run model → tools → model with bounded, extensible transitions and isolated state.
+- **Observed behavior:** A fresh StateGraph uses per-execution closures; state contains messages,
+  response and counters, while backend/executable registry/credentials remain outside state.
+- **Expected behavior:** Concurrent runs must not mix messages, and repeated nodes must not duplicate history.
+- **Evidence:** [graph construction and state](../yourmeow/runtime/graph.py),
+  [contracts](../yourmeow/runtime/models.py), [runtime tests](../tests/test_runtime.py).
+- **Root cause:** Returning a complete message list through an append reducer would duplicate
+  existing messages. This is a prevented error, not a claimed production incident.
+- **Alternatives considered:** A conventional while loop; shared compiled graph with mutable services;
+  append reducers for every message update.
+- **Decision:** Native StateGraph nodes/conditional edges; complete lists replace state. build_graph
+  is the native custom-node/routing extension, including future retrieval nodes.
+- **Trade-offs:** Graph semantics and extension points instead of another custom loop; graph compilation
+  per execution adds unisolated overhead. No benchmark establishes that LangGraph is faster.
+- **Verification:** Multiple rounds/calls, correct protocol ordering, independent executions and custom graphs.
+- **Remaining limitations:** No durable mid-graph checkpointing or automatic workflow resumption.
+- **Interview explanation:** “We chose explicit, extensible graph control flow, while keeping state data
+  serializable and service ownership outside the graph.”
+- **Potential follow-up questions:** Why not cache compilation? Revisit with measurements and safe closures.
+  Why no credentials in state? State is observable/recordable and must not carry secrets or callables.
+
+## 6. Validation is not grounding: the NegoCat case study
+
+- **Milestone:** M4 observations; reproduced in the pre-M5 reliability investigation.
+- **Problem:** A valid model-generated argument can be unsupported by the conversation.
+- **Observed behavior:** User: “My current internet bill is $90 per month.” Original prompt:
+
+  > You are NegoCat, an AI agent that negotiates bills and services on behalf of users. Ask
+  > about their goals and constraints before proposing a negotiation strategy.
+
+  The supplied incident identifies run `883292e7-f472-41f4-92a7-a205962ef740`, model
+  `liquid/lfm2.5-1.2b`, LM Studio, temperature 0, max output 512. It requested call
+  `937675076`, `calculate_savings(current_bill=90,target_bill=0)`. Target had no schema default.
+  The actual tool returned `monthly_savings=90, annual_savings=1080`; the next model turn
+  received that result and described savings to zero.
+- **Expected behavior:** Acknowledge the bill or ask the desired outcome/target; no invented target.
+- **Evidence:** User-supplied incident metrics below; [M4 report](m4-verification.md),
+  [M4.5 actual proposals](examples/preferences-live/recorded-comparison.json), and the
+  new [baseline observations](examples/reliability/A.jsonl) independently reproduce target zero.
+
+  | Supplied incident metric | Value |
+  | --- | ---: |
+  | Model/tool calls | 2 / 1 |
+  | Model calls #1 / #2 | 848 / 706 ms |
+  | Tool duration | 0.173 ms |
+  | Total duration | 1.583 s |
+  | Prompt/output tokens | 1,622 / 101 |
+
+- **Root cause:** Confirmed: zero came from model output before execution; it was not a tool
+  fallback or arithmetic error. Schema validation checks numbers, not conversational support.
+  Tool correlation worked. Prompt wording, description quality and small-model capability
+  are contributing hypotheses; ablations do not establish a sole cause. HTTP inspection found
+  no forced tool-choice parameter; the model also generated ordinary text with tools available.
+- **Alternatives considered:** Reject every zero; parse conversation with regex; add an LLM verifier;
+  immediately fine-tune. None establishes a general, measured solution here.
+- **Decision:** Improve prompt/descriptions, measure separate ablations and expose actual invocation
+  inputs/outputs. Preserve supported zero. No new semantic verifier or special-case parser.
+- **Trade-offs:** Small measured improvement without new inference calls; no enforcement guarantee.
+- **Verification:** Four fixed 18-case model-only experiments; deterministic legitimate-zero/tool
+  tests; normal runtime execution and read-only inspection. See latest report for remaining failures.
+- **Remaining limitations:** Combined instructions still hallucinated target zero in the original case.
+  Structural execution completion is not task success.
+- **Interview explanation:** “The system executed the wrong question correctly. Arithmetic, JSON
+  validation and tool IDs were correct; user intent and argument grounding failed.”
+- **Potential follow-up questions:** Why allow zero? A confirmed free offer is legitimate.
+  Could schema solve it? It can express numeric constraints, not prove what the user established.
+
+### Separate other observed model failures
+
+| Observation | Evidence | Interpretation |
+| --- | --- | --- |
+| After earlier $90 context, model used current=65,target=0 | M4 report steps 2–4 | Grounding failure despite retained history, not missing tool protocol |
+| Correct 25/300 result followed by “$15 less each month” | Studio verification model-limitations paragraph | Final text contradicted the tool, not incorrect arithmetic |
+| Fee-related explanation invented | Same historical report | Unsupported natural-language explanation; exact full sentence is not retained in that report |
+| Both preference candidates proposed target zero with different temperatures | M4.5 actual comparison/audit | Sampling changes do not guarantee meaningful candidate diversity |
+| Checklist asked for the already supplied current bill | M4.5 text comparison | Context use failure, despite exact retained input |
+| Candidate stopped partway through a speed example | M4.5 text comparison, finish_reason=length | Output token limit, not transport silently dropping a completed response |
+
+These are preserved observations, not rewritten ideal answers. A completed invocation indicates
+infrastructure termination, not semantic correctness. Future evaluation must separately assess
+intent, selection, structural validity, grounding, execution, final explanation and task outcome.
+
+## 7. Safe tool execution and bounded runs
+
+- **Milestone:** M3; preventive controls and deterministic verification.
+- **Problem:** LLM arguments are untrusted and tools may have side effects.
+- **Observed behavior:** Exact-name registry, strict JSON Schema without coercion, named-argument
+  binding, JSON output checks, timeouts and categorized results. Calls execute sequentially.
+- **Expected behavior:** Unknown/malformed calls do not execute; valid tools can return recoverable
+  errors; runaway graphs stop before starting unbounded work.
+- **Evidence:** [registry](../yourmeow/tools/registry.py), [executor](../yourmeow/tools/executor.py),
+  [runtime limits/tests](../tests/test_runtime.py), [runtime documentation](runtime.md).
+- **Root cause:** Structural validation, resource bounds and semantic grounding are different controls.
+- **Alternatives considered:** Coerce strings to numbers; parallelize all tools; retry failures;
+  execute a prefix of an oversized batch; rely only on LangGraph recursion limits.
+- **Decision:** No coercion, sequential default, no automatic tool retries. Reject oversized batches
+  before any tool starts, including when no model-call capacity remains to consume results.
+  Explicit model/tool/time limits supplement the graph recursion ceiling.
+- **Trade-offs:** Predictable ordering and fewer duplicate side effects; lower potential parallel throughput.
+- **Verification:** Unknown/missing/wrong/extra arguments, errors/timeouts, repeated malformed calls,
+  batch/model/run limits, tool correlation, async cancellation and no automatic retry tests.
+- **Remaining limitations:** Cancelling a synchronous asyncio.to_thread wait does not stop the
+  underlying function. There is no rollback or exactly-once side-effect guarantee. The executor
+  has no injected context-aware policy today; native custom tool-node replacement exists.
+- **Interview explanation:** “A retry is not harmless when the first attempt may already have acted.”
+- **Potential follow-up questions:** How can a consumer enforce context policy? Use a custom native
+  node today; a future optional pre-execution policy hook should run after schema validation and
+  return a structured allow/deny result. It is proposed, not implemented here.
+
+## 8. Studio is a view of execution
+
+- **Milestone:** M3.5; initial connection-lifecycle limitation, later changed by M4.
+- **Problem:** Expose streaming execution without creating a second agent loop in the web server.
+- **Observed behavior:** FastAPI/WebSockets forward runtime events and cancellation. Initial temporary
+  conversations belonged to a connection and disappeared on disconnect/refresh.
+- **Expected behavior:** Chat reflects actual runtime state; persistence must retain complete protocol history.
+- **Evidence:** [server](../yourmeow/studio/server.py), [frontend reducer](../apps/studio/src/state.ts),
+  [Studio report](studio-verification.md), browser/session tests.
+- **Root cause:** Rendered assistant text omits structured tool calls/results and cannot reconstruct
+  valid model history. Connection-local maps cannot survive process/browser lifecycles.
+- **Alternatives considered:** HTTP-only polling for every token; reimplement orchestration in the
+  server; reconstruct model context from Markdown; persist all frontend display state.
+- **Decision:** WebSocket events/commands for active chat, REST for retained records. Runtime owns
+  execution; M4 SessionService owns valid history. Ignore stale run/request IDs and disable duplicates.
+- **Trade-offs:** Explicit transport/state synchronization; no durable active-run reconnect/resume.
+- **Verification:** Duplicate/stale event tests, tool cards, Markdown safety, cancellation,
+  independent sessions and browser refresh/restart tests.
+- **Remaining limitations:** Intermediate model text remains provisional. Tool-request fragments and
+  private observer inputs are not ordinary transport data. Provider IDs alone can repeat across turns.
+- **Interview explanation:** “A chat transcript is a view; model history is a structured protocol.”
+- **Potential follow-up questions:** Why HTTP for details? They are read-only records, not live control.
+  Why not speak every streamed delta? A tool-calling turn is not certified final output.
+
+## 9. Recording without coupling
+
+- **Milestone:** M4; observed loss of temporary history/traces motivated persistence.
+- **Problem:** Diagnose runs after restart and provide reusable data for later evaluation.
+- **Observed behavior:** ExecutionContext sends the same events to SessionRecorder for run and
+  stream. SessionService manages session/turn/run lifecycle; repositories own persistence.
+- **Expected behavior:** CLI and future voice use recording without depending on Studio or SQL in graphs.
+- **Evidence:** [recorder](../yourmeow/sessions/recorder.py), [service](../yourmeow/sessions/service.py),
+  [repository](../yourmeow/sessions/repository.py), [schema](sessions-schema.sql), M4 report/tests.
+- **Root cause:** Temporary runtime events were insufficient for durable failure inspection.
+- **Alternatives considered:** Persist from LiteLLM, tools or Studio only; store a single opaque session blob;
+  install an ORM/PostgreSQL immediately.
+- **Decision:** Observer → policy → repository; distinct sessions/tasks/turns/runs/invocations/tools/events.
+  SQLite is the local backend; MemoryRepository supports isolated tests. Versioned payloads coexist
+  with relational foreign keys, order indexes and transactional updates.
+- **Trade-offs:** Readable queryable records and replaceable storage; more relationships and migrations.
+- **Verification:** Both adapters, foreign-key cascades, ordered protocol, concurrency, reopen,
+  migration rollback and actual M4→M4.5 preservation tests.
+- **Remaining limitations:** Single writer process, no multi-user server, no durable graph checkpoint.
+- **Interview explanation:** “Recording is an observer of execution, not part of the graph's SQL logic.”
+- **Potential follow-up questions:** Why SQLite? Local deployment simplicity and transactions.
+  When PostgreSQL? Multi-process writers, many users or stronger operational requirements.
+
+## 10. Privacy, recovery and replay
+
+- **Milestone:** M4/M4.5; preventive privacy and recovery decisions.
+- **Problem:** Persist failures without leaking secrets or corrupting future model context.
+- **Observed behavior:** Off records nothing persistently; metadata retains counters/status, not
+  transcripts; full retains policy-cleaned protocol. Failed/cancelled runs preserve traces but do not
+  enter successful active context. Startup marks abandoned running records interrupted.
+- **Expected behavior:** Recording stays opt-in; replay never repeats real actions; privacy restrictions
+  remain true in restoration, inspection and exports.
+- **Evidence:** [policy](../yourmeow/sessions/policy.py), [replay/export](../yourmeow/sessions/export.py),
+  session privacy/recovery tests, M4/M4.5 reports.
+- **Root cause:** Execution history includes incomplete attempts; active model context requires complete
+  assistant-tool protocol sequences. These are not the same dataset.
+- **Alternatives considered:** Always record everything; append failed partial messages; restart tools
+  after a crash; treat replay as a fresh model/tool run.
+- **Decision:** Separate context from history; redaction before storage; content-completeness flags;
+  read-only event replay; no automatic resumption. Credentials excluded from snapshots/fingerprints.
+- **Trade-offs:** Redacted/metadata sessions cannot support exact restoration or model-input comparisons.
+- **Verification:** Missing-content semantics, credential/redaction checks, offline replay with no model
+  calls, cancelled/failed/interrupted records and context restoration tests.
+- **Remaining limitations:** Best-effort text redaction; a fingerprint is not anonymization. Logical
+  SQLite deletion does not guarantee forensic erasure from WAL, backups or existing exports.
+- **Interview explanation:** “A crash tells us execution was interrupted, not that an external action
+  never occurred. We preserve uncertainty and do not re-execute it.”
+- **Potential follow-up questions:** Is replay resumable execution? No, only historical viewing.
+  Can metadata train a model? Not when the required input/output content was intentionally omitted.
+
+## 11. Consistency has a latency cost
+
+- **Milestone:** M4; measured deterministic local benchmark.
+- **Problem:** Persist ordered events without silent loss or an unbounded queue.
+- **Observed behavior:** Recorder awaits storage writes; streaming emits more events and costs more.
+
+  | Execution path | Off median | Metadata median | Full median |
+  | --- | ---: | ---: | ---: |
+  | Non-streaming | 2.729 ms | 8.676 ms | 9.586 ms |
+  | Streaming | 3.233 ms | 20.447 ms | 21.712 ms |
+
+- **Expected behavior:** Ordering/finalization are reliable; overhead is measured rather than called negligible.
+- **Evidence:** [M4 benchmark methodology and raw artifact links](m4-verification.md#performance-baseline):
+  3 warmups + 30 measured runs per mode/path, synchronous arithmetic tool, 10 versus 39 events.
+- **Root cause:** Awaited async SQLite operations introduce backpressure; these measurements do not
+  isolate every individual overhead or represent production audio workloads.
+- **Alternatives considered:** Unbounded fire-and-forget tasks; bounded queue/batching with flush policy.
+- **Decision:** Await writes initially, with observable recording failure separate from agent success.
+- **Trade-offs:** Simpler ordering and shutdown consistency versus slower event delivery under I/O pressure.
+- **Verification:** Deterministic benchmark, storage failure/cancellation tests and terminal-record checks.
+- **Remaining limitations:** Rebenchmark real token rates/filesystems/concurrency during M5. Buffered
+  recording would need capacity, backpressure, terminal-event priority and explicit flush semantics.
+- **Interview explanation:** “Async I/O avoids blocking the thread, but awaiting it still adds latency
+  to the critical path. We chose consistency first and measured the cost.”
+- **Potential follow-up questions:** Why not optimize immediately? No voice deadline existed yet.
+  What does DB+WAL size mean? Aggregate page history, not per-run logical payload or transcript size.
+
+## 12. Preferences require valid comparisons
+
+- **Milestone:** M4.5; observed poor/identical candidates and preventive dataset design.
+- **Problem:** Recording a failure is not a chosen/rejected preference, nor a model improvement.
+- **Observed behavior:** Two different-temperature live candidates both proposed unsupported target zero.
+  IDs differed, but semantic outputs were identical. A separate text candidate was truncated.
+- **Expected behavior:** Same input, meaningful alternatives, explicit human decision and preserved provenance.
+- **Evidence:** [Preference Lab report](m45-verification.md), [generator](../yourmeow/preferences/generator.py),
+  [service](../yourmeow/preferences/service.py), [export](../yourmeow/preferences/export.py).
+- **Root cause:** Sampling configuration does not guarantee useful diversity. Comparing changed prompts
+  is an ablation, not an ordinary same-context DPO pair.
+- **Alternatives considered:** Full agent trajectories with live tools; label by screen position;
+  call an automated judge; flatten every tool call into text for a trainer.
+- **Decision:** Model-only sequential generation with identical canonical messages/tools. Store stable
+  UUIDs and randomized persistent order; hide provenance while labeling; atomic revisioned updates.
+  Human, future AI and synthetic verification provenance remain distinguishable. Native exports retain
+  tools; conservative DPO exports are text-only. Ties/skips/neither/incomplete/identical pairs are excluded.
+- **Trade-offs:** Safe local collection with fewer memory spikes; no trajectory-level rewards or tool-aware
+  universal trainer format. Provider chat templates may tokenize equivalent canonical input differently.
+- **Verification:** Forbidden executable/runtime tests, exact-context audits, reversed-order labels,
+  CAS edits, default synthetic exclusion, native/DPO orientation, migration and source cascade tests.
+- **Remaining limitations:** Human labels can be poor; no DPO training or quality guarantee. Source session
+  deletion removes derived records; downloaded exports remain separate copies. JudgeCat is future work.
+- **Interview explanation:** “We collect auditable preferences, not automatically valid training data.
+  A tool proposal in a candidate is data, never permission to execute.”
+- **Potential follow-up questions:** Why blind order? Reduce identity/position bias, not eliminate it.
+  Why exclude tool context from DPO? A lossy trainer representation can silently teach the wrong protocol.
+
+## 13. Controlled prompting experiments
+
+- **Milestone:** Pre-M5 reliability improvement; live observations on one 1.2B checkpoint.
+- **Problem:** Separate prompt, tool descriptions and tool-choice configuration as possible influences.
+- **Observed behavior:** 18 fixed cases × four configurations, one pass each, temperature 0/max512.
+  SDK and local HTTP bodies omitted tool_choice throughout. Text-only answers were possible.
+- **Expected behavior:** Fewer unsupported calls while preserving complete calculations and legitimate zero.
+- **Evidence:** [exact prompts/schemas/outputs](examples/reliability/), NegoCat
+  `examples/evaluate_reliability.py`, [methodology/report](reliability-observability.md).
+
+  | Experiment | Expected selection /18 | Established arguments /9 | Unnecessary calls /9 | Relevant clarification /6 | Mean input/output tokens | Median ms |
+  | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+  | A original/original | 13 | 8 | 5 | 1 | 763.9 / 39.7 | 590.4 |
+  | B prompt only | 13 | 9 | 5 | 1 | 863.9 / 51.0 | 697.1 |
+  | C descriptions only | 13 | 9 | 5 | 1 | 1112.9 / 49.9 | 620.8 |
+  | D combined | 14 | 9 | 4 | 2 | 1212.9 / 51.9 | 637.9 |
+
+  Selection checks expected tool names/count, including no-tool cases. Arguments check nine
+  fully specified action inputs. Clarification is transparent inspection of six missing-information
+  cases, not an LLM judge or human preference label. Final response/task success is unavailable for
+  model-only ablations; separate end-to-end observations do not fill those cells retroactively.
+- **Root cause:** Confirmed modest observed differences; no statistical or sole-cause claim. Baseline
+  also invented a 12-month contract in budget validation. Combined still failed the original input.
+- **Alternatives considered:** Change all variables together; few-shot patches for exact test strings;
+  immediate fine-tuning; silently force tool_choice or retry failed cases until success.
+- **Decision:** Retain D as the best measured small-set baseline, preserve all failures and exact
+  prompt/tool fingerprints. No special-case parser, semantic verifier or extra inference step.
+- **Trade-offs:** +449 mean input tokens versus A; observed +47.4 ms median. Ordered experiments,
+  local prefix caches and short outputs confound causal latency conclusions. D is not guaranteed better.
+- **Verification:** Raw rows include messages, model config, normalized response, wire allowlist,
+  finish reason, tokens and measured duration; offline scoring is reproducible without generating again.
+- **Remaining limitations:** Tiny development set, one pass/checkpoint/order; no unseen held-out live
+  confirmation or significance. Semantic guardrails and broader evaluation remain future work.
+- **Interview explanation:** “Prompting is a cheap, measurable baseline before training. Ablation showed
+  some benefit, but also proved the main hallucination remained.”
+- **Potential follow-up questions:** Why not fine-tune now? First define failure categories and valid data.
+  What next? Held-out paraphrases, repeated trials, model comparisons and explicit side-effect policies.
+
+
+### 2026-11-27 follow-up: Qwen 9B with the same combined context
+
+A separate one-pass [18-case Qwen evaluation](qwen-evaluation.md) used the exact same D
+messages/tools, temperature 0 and max512. It produced **0/9 unnecessary calls**, **0/5
+unsupported proposed calls** and relevant clarifications on all six missing-information
+cases, including the original bill statement. Strict expected-tool selection remained
+14/18: two offer-name clarifications and two direct budget answers were scored as misses.
+The five proposed calls were grounded, including the legitimate zero offer. Median request
+duration was 8019.7ms versus the prior Liquid D's 637.9ms; this is observational and not a
+controlled timing study. No tools ran, so final tool-assisted task success was not measured.
+The original Liquid failures remain historical evidence, not silently replaced by Qwen's
+results. This also shows why tool-call compliance, argument grounding and task success need
+separate metrics, and why required incidental schema fields such as offer names can trigger
+extra clarification. No prompt/schema change or scorer adjustment was made for this run.
+
+## 14. Inspect invocations, not just events
+
+- **Milestone:** Post-M4.5 observability improvement; observed diagnostic gap.
+- **Problem:** Generic “Model started/completed” events hid actual inputs, outputs and tool-result paths.
+- **Observed behavior:** M4 already retained details but the timeline required manual JSON export inspection.
+- **Expected behavior:** Expand each model call and see exactly what was retained, with IDs, roles,
+  proposals/results, metrics and observed transitions; read historical data without executing anything.
+- **Evidence:** [Trace UI](../apps/studio/src/components/Trace.tsx),
+  [grouping](../apps/studio/src/components/invocations.ts), [existing run API](../yourmeow/studio/sessions.py),
+  latest report/screenshots and new backend/frontend/browser tests.
+- **Root cause:** Presentation did not expose available recorded data; no second recording system was needed.
+- **Alternatives considered:** New trace database; send private observer input in every WebSocket event;
+  infer tool execution by parsing assistant text.
+- **Decision:** Read existing run records when opening details; poll while active; group by invocation UUID
+  and execution UUID, not provider ID alone. Inputs are exact retained messages; metadata/off stay limited.
+  Optional content-free SDK request provenance has backward-compatible defaults. Raw events remain available.
+- **Trade-offs:** Simple reuse, but full run details load when the panel opens rather than per individual
+  expansion; large traces may need finer pagination. Live temporary events cannot reveal uncaptured inputs.
+- **Verification:** Reused IDs, multiple rounds, failed/rejected tools, private/old records, stale fetches,
+  expand/copy/raw views, live model inputs, refresh and read-only audit counters.
+- **Remaining limitations:** Observed node sequence is not hidden reasoning or proof of every custom graph
+  edge. Unknown metrics/provider defaults display unavailable. Completed is not a semantic-success badge.
+- **Interview explanation:** “Observability tells us where a failure arose: model intent, provider,
+  runtime validation, tool, storage or final explanation. It does not explain the model's hidden reasoning.”
+- **Potential follow-up questions:** Why IDs beyond tool_call_id? Providers can reuse IDs across turns.
+  Can we inspect off-mode history? No, we cannot reconstruct information never retained.
+
+## 15. Verification jobs can share state
+
+- **Milestone:** Reliability/observability verification; observed local test failure.
+- **Problem:** Run frontend builds and backend checks efficiently.
+- **Observed behavior:** A Python Studio test raised missing `dist/assets` while a concurrent
+  Vite build was replacing generated assets. Serial verification passed.
+- **Expected behavior:** Verification jobs should not invalidate each other's inputs.
+- **Evidence:** The latest report records the StaticFiles directory failure and successful
+  subsequent 154-test runs on both Python versions.
+- **Root cause:** The jobs shared generated files and were not truly independent; no persistent
+  application defect was established by this transient failure.
+- **Alternatives considered:** Hide the test failure; change production asset handling solely
+  for verification; isolate each job's build output.
+- **Decision:** Order build completion before dependent Studio tests, preserving the real check.
+- **Trade-offs:** Slightly less parallelism versus reliable interpretation of results.
+- **Verification:** Completed the build, then reran both full backend suites successfully.
+- **Remaining limitations:** CI/local jobs sharing mutable output paths need the same discipline.
+- **Interview explanation:** “Parallel commands are safe only when their files and services are
+  independent. A flaky failure can come from the verification environment itself.”
+- **Potential follow-up questions:** Did we weaken the test? No; it passed against completed assets.
+  How scale CI? Isolate workspaces/outputs or express dependencies explicitly.
+
+## Trade-off summary
+
+| Decision | Alternative | Why selected | Trade-off | When to reconsider |
+| --- | --- | --- | --- | --- |
+| Public inheritance/internal composition | Deep inheritance or copied framework | Simple child hooks, replaceable services | Contract discipline | Extension friction measured |
+| LiteLLM | Direct SDKs | Shared provider normalization | Upstream compatibility/capability variance | Missing critical provider features |
+| Separate runtime | Connector-owned agent loop | Model-only safety and reusable workflows | Extra explicit interface | Preserve boundary even if implementation changes |
+| LangGraph | Custom while loop | Native graph routing/extensions | Dependency and compile cost | Profile a concrete bottleneck |
+| Fresh graph per run | Shared compiled graph | Isolated closures/state | Compilation overhead unisolated | Safe caching backed by tests/measurement |
+| Strict schema/no coercion | Convenient argument conversion | Reject malformed untrusted input | More recoverable errors | Explicit consumer normalization, not hidden coercion |
+| Sequential tools | Parallel execution | Side-effect ordering and safe default | Latency | Explicit independent tools and measured benefit |
+| No automatic tool retry | Automatic retries | Avoid duplicate side effects | Model/user recovery required | Explicit idempotency contracts |
+| SQLite | PostgreSQL | Local setup and transactions | Single writer/process | Multi-user/concurrent writers |
+| Awaited persistence | Buffered queue | Ordered writes, simple flush semantics | Measured backpressure | M5 latency budgets/token volume |
+| Off/metadata/full | Always full | Privacy and explicit content retention | Some history cannot restore | User chooses a new recording policy |
+| Offline replay | Automatic rerun | No repeated actions | No continuation | Separate controlled evaluation environment |
+| Model-only preferences | Full trajectories | No tool side effects, exact shared context | No trajectory reward comparison | Simulator/controlled environment exists |
+| Native + text-only DPO | Lossy universal export | Preserve tools and honest compatibility | Excluded tool pairs | Verified tool-aware chat templates/trainers |
+| Prompt ablation first | Immediate post-training | Cheap baseline and failure taxonomy | Limited improvement | Reliable datasets and measured held-out benefit |
+| Small local model | Larger/cloud model | Local iteration/privacy/cost control | Observed capability limits | Explicit authorization and quality/latency comparisons |
+
+## Interview question bank
+
+1. **Why LangGraph?** Explicit conditional graph flow and native extension/composition, not a claim
+   that it is faster than a loop. Model connectivity stays separate.
+2. **Why was LiteLLM insufficient?** It normalizes model calls; our runtime must validate/execute
+   tools, feed results back, bound execution and expose lifecycle events.
+3. **Most interesting failure?** A bill statement became an unsupported target-zero calculation.
+   The tool and arithmetic were correct while the task interpretation was wrong.
+4. **Why did schema validation not stop it?** Zero was a valid number. Schema has no evidence of
+   which values the conversation established.
+5. **Execution versus task success?** Completed means control flow terminated normally; task success
+   requires separate correctness/intent criteria.
+6. **How are tools correlated?** Preserve assistant/tool IDs; recording keys also include run and
+   invocation, with unique execution UUIDs to handle provider ID reuse.
+7. **Prevent infinite loops?** Explicit model/tool/batch/time limits plus a graph recursion ceiling;
+   oversized batches stop before side effects.
+8. **Why no tool retries?** A timeout can occur after an action happened. Retrying can duplicate it.
+9. **Cancellation?** Propagate task cancellation, close streams and stop transitions. Sync worker
+   threads and server inference may continue; no false immediate-stop guarantee.
+10. **Why SQLite?** Transactional local persistence without database deployment; replaceable repository.
+11. **Restore after restart?** Full retained successful structured protocol restores context;
+    metadata/redacted content may not support it. Abandoned runs become interrupted, not resumed.
+12. **Avoid side effects in replay?** Replay iterates stored events and never calls model/tools.
+13. **Failed/interrupted runs?** Retain traces/status/errors, exclude invalid partial protocol from
+    future context, never infer that no external side effect occurred.
+14. **Recording overhead?** M4 full medians were 9.586 versus 2.729 ms non-streaming and 21.712
+    versus 3.233 ms streaming in deterministic local runs, not production audio benchmarks.
+15. **Protect sensitive data?** Opt-in modes, pre-storage redaction and credential exclusion;
+    generic free-text redaction is best effort, not guaranteed anonymization.
+16. **Valid preference pairs?** Same canonical ordered messages/tools, completed distinct candidates,
+    stable chosen/rejected IDs, explicit source and label provenance.
+17. **Why no tools during preference generation?** It calls the model backend directly; tools are
+    schemas, never executable registry entries in the generation boundary.
+18. **Why blind labeling?** Reduce identity and position bias. Stable randomized order prevents
+    left/right changes from corrupting stored orientation; it is not a double-blind clinical study.
+19. **Why prompting before fine-tuning?** Establish inexpensive controlled baselines and failure
+    categories before collecting/optimizing a training objective.
+20. **Thousands of users?** Reconsider authentication, process isolation, database writers,
+    queues/limits, pagination and operational monitoring. None is claimed implemented here.
+21. **What changes with voice?** Time-to-first-token/audio deadlines, interruption semantics and
+    recording backpressure matter more. Provisional model turns must not automatically be spoken.
+22. **How evaluate reliability?** Held-out cases/paraphrases, repeated controlled trials, separate
+    selection/grounding/tool/final-task metrics, honest denominators and preserved failures.
+
+## Unresolved problems register
+
+| Problem | Severity | Current mitigation | Remaining limitation | Future milestone |
+| --- | --- | --- | --- | --- |
+| Semantic argument grounding | High | Prompt/schema descriptions, inspection, strict structure | Unsupported numeric arguments still execute | Consumer policy/evaluation before side-effecting production tools |
+| Premature tool selection | High | Combined prompt baseline | Original bill statement still triggered a tool | Broader evaluation/model comparison |
+| Incorrect final explanations | High | Actual results/traces preserved | No semantic final-answer verifier | MeowEval/JudgeCat, controlled training later |
+| Small local model capability | High | Explicit limitations, no fabricated corrections | Poor grounding despite instructions | Authorized model comparison |
+| Candidate diversity | Medium | Independent calls/configs, identical-output exclusion | Temperature can yield identical poor outputs | Preference generation experiments |
+| Best-effort redaction | High | Modes, configured fields/patterns, known-secret masking | Arbitrary text secrets may remain | Privacy hardening |
+| Server-side inference cancellation | Medium | Close stream/cancel task | Immediate server stop unverified | M5 interruption testing |
+| Sync tool cancellation | High for side effects | Timeouts, no new transitions/retries | Running thread cannot be forcibly stopped | Tool-specific cooperative cancellation/isolation |
+| Recording backpressure | Medium now, high for voice | Awaited ordered writes, baseline measurements | Voice/token-rate latency untested | M5 |
+| Single-process SQLite | Medium for scaling | Writer lease, transactions | Not a multi-user deployment | Later storage/backend operations |
+| Tool-aware DPO compatibility | Medium | Native exports, explicit DPO exclusions | No universal tool chat template | MeowTrain/verified trainer formats |
+| Real-time voice latency | Unmeasured | Small prompt baseline and measured text timings | No audio runtime implemented | M5 |
+
+## 16. Switching models is configuration, not a new conversation
+
+- **Milestone:** 2026-11-27 incremental post-M4.5 Studio improvement.
+- **Problem:** Offer local models without a hardcoded catalogue or lost conversation context.
+- **Observed behavior:** LM Studio listed both Liquid 1.2B and Qwen 9B. A live switch retained
+  the synthetic phrase, and M4 recorded the two distinct requested/reported identifiers.
+- **Expected behavior:** New settings apply to later invocations; existing context stays intact.
+- **Evidence:** [Model switching implementation/verification](model-switching.md), model API,
+  settings tests, runtime recording test and saved-conversation browser test.
+- **Root cause:** Agent metadata's default model is not the current selection; recorder snapshots
+  also contain fields that must not be echoed blindly as public browser settings.
+- **Alternatives considered:** Hardcode two IDs; clear history when switching; treat every listed
+  model as loaded; reject custom IDs missing from a discovery snapshot.
+- **Decision:** Discover `/v1/models`, preserve a custom input, retain per-run selection and filter
+  restored public settings. Reuse existing backend and recording flow.
+- **Trade-offs:** Fresh metadata requires a request and can become stale; JIT-visible models may
+  load only when inference starts, and some listed models may not support chat.
+- **Verification:** Offline routing/privacy/context tests plus actual Liquid→Qwen conversation,
+  refresh restoration and a clearly failed nonexistent model.
+- **Remaining limitations:** Discovery is not a capability or readiness guarantee. A model switch
+  can change behavior despite identical conversation history. No semantic-quality claim follows.
+- **Interview explanation:** “Model selection is per-execution configuration; conversation state
+  and provenance must remain independent of the selected checkpoint.”
+- **Potential follow-up questions:** Why not whitelist the discovery response? It may be stale and
+  custom aliases remain useful. Why preserve reported IDs? Providers can resolve requested names.
+
+## Maintaining these lessons
+
+Preserve earlier failures even when later work resolves them. Add dated evidence and status
+changes, distinguish a new observation from a causal conclusion, and update the unresolved
+register when verification changes. Keep real secrets/transcripts out of these notes. The
+repository's [AGENTS.md](../AGENTS.md) requires meaningful future lessons to be recorded here.

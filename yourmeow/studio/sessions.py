@@ -27,7 +27,7 @@ class UpdateSession(BaseModel):
 
 def public_event(record) -> dict:
     payload = dict(record.payload)
-    for key in ("model_input", "response", "tool_definitions"):
+    for key in ("model_input", "response", "tool_definitions", "request_provenance"):
         payload.pop(key, None)
     return payload
 
@@ -44,7 +44,11 @@ def routes(app: FastAPI, service: SessionService, registry: AgentRegistry, origi
     @app.middleware("http")
     async def mutation_origin(request: Request, call_next):
         origin = request.headers.get("origin")
-        if request.method in ("POST", "PATCH", "DELETE") and origin and origin not in origins():
+        if (
+            request.method in ("POST", "PUT", "PATCH", "DELETE")
+            and origin
+            and origin not in origins()
+        ):
             from fastapi.responses import JSONResponse
 
             return JSONResponse({"detail": "Origin not allowed"}, status_code=403)

@@ -6,7 +6,14 @@ from uuid import uuid4
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 
-from ..core.models import AgentResponse, Message, TokenUsage, ToolDefinition, ToolResult
+from ..core.models import (
+    AgentResponse,
+    Message,
+    RequestProvenance,
+    TokenUsage,
+    ToolDefinition,
+    ToolResult,
+)
 
 
 def now() -> datetime:
@@ -101,6 +108,7 @@ class ModelInvocation(Record):
     finish_reason: str | None = None
     prompt_fingerprint: str | None = None
     tool_fingerprints: dict[str, str] = Field(default_factory=dict)
+    request_provenance: RequestProvenance | None = None
     messages: tuple[Message, ...] | None = None
     tool_definitions: tuple[ToolDefinition, ...] | None = None
     response: AgentResponse | None = None

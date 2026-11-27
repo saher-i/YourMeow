@@ -29,7 +29,7 @@ class ExecutableTool:
 
 def tool(function: Callable[..., Any]) -> ExecutableTool:
     """Generate an object schema from annotated named parameters; no coercion at execution."""
-    hints = get_type_hints(function)
+    hints = get_type_hints(function, include_extras=True)
     fields: dict[str, Any] = {}
     for name, param in inspect.signature(function).parameters.items():
         if param.kind not in (param.POSITIONAL_OR_KEYWORD, param.KEYWORD_ONLY):

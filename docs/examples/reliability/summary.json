@@ -1,0 +1,159 @@
+{
+  "A": {
+    "samples": 18,
+    "expected_tool_selection": {
+      "correct": 13,
+      "denominator": 18
+    },
+    "required_arguments": {
+      "correct": 8,
+      "denominator": 9
+    },
+    "unnecessary_calls": {
+      "count": 5,
+      "denominator": 9
+    },
+    "unsupported_argument_calls": {
+      "count": 6,
+      "denominator": 14
+    },
+    "manual_relevant_clarifications": {
+      "case_ids": [
+        "electricity"
+      ],
+      "count": 1,
+      "denominator": 6,
+      "criterion": "Author inspection of preserved text: tool-free, asks for genuinely missing goal or amount. Not an automated LLM judge or a human preference label."
+    },
+    "mean_prompt_tokens": 763.8888888888889,
+    "mean_output_tokens": 39.72222222222222,
+    "median_duration_ms": 590.4470414388925,
+    "total_prompt_tokens": 13750,
+    "total_output_tokens": 715,
+    "model_calls": 18,
+    "executed_tools": 0,
+    "tool_choice_outbound": "omitted in every observed HTTP request",
+    "final_response_correctness": null,
+    "end_to_end_task_success": null,
+    "prompt_fingerprint": "4a62c99b0488dc917dbb350aa803aa49e9f93a9aa534ebe8ba69dc81e50cad94",
+    "tool_fingerprint": "12a21e120279f3c8688e25bce359aac2e967acc7f7b8e5649cc46ef8e25ab893"
+  },
+  "B": {
+    "samples": 18,
+    "expected_tool_selection": {
+      "correct": 13,
+      "denominator": 18
+    },
+    "required_arguments": {
+      "correct": 9,
+      "denominator": 9
+    },
+    "unnecessary_calls": {
+      "count": 5,
+      "denominator": 9
+    },
+    "unsupported_argument_calls": {
+      "count": 5,
+      "denominator": 14
+    },
+    "manual_relevant_clarifications": {
+      "case_ids": [
+        "electricity"
+      ],
+      "count": 1,
+      "denominator": 6,
+      "criterion": "Author inspection of preserved text: tool-free, asks for genuinely missing goal or amount. Not an automated LLM judge or a human preference label."
+    },
+    "mean_prompt_tokens": 863.8888888888889,
+    "mean_output_tokens": 51,
+    "median_duration_ms": 697.082000086084,
+    "total_prompt_tokens": 15550,
+    "total_output_tokens": 918,
+    "model_calls": 18,
+    "executed_tools": 0,
+    "tool_choice_outbound": "omitted in every observed HTTP request",
+    "final_response_correctness": null,
+    "end_to_end_task_success": null,
+    "prompt_fingerprint": "c4ec2c845c970ca30b046ad8b924575311606a04593115969242c31c87a9e35d",
+    "tool_fingerprint": "12a21e120279f3c8688e25bce359aac2e967acc7f7b8e5649cc46ef8e25ab893"
+  },
+  "C": {
+    "samples": 18,
+    "expected_tool_selection": {
+      "correct": 13,
+      "denominator": 18
+    },
+    "required_arguments": {
+      "correct": 9,
+      "denominator": 9
+    },
+    "unnecessary_calls": {
+      "count": 5,
+      "denominator": 9
+    },
+    "unsupported_argument_calls": {
+      "count": 5,
+      "denominator": 14
+    },
+    "manual_relevant_clarifications": {
+      "case_ids": [
+        "electricity"
+      ],
+      "count": 1,
+      "denominator": 6,
+      "criterion": "Author inspection of preserved text: tool-free, asks for genuinely missing goal or amount. Not an automated LLM judge or a human preference label."
+    },
+    "mean_prompt_tokens": 1112.888888888889,
+    "mean_output_tokens": 49.888888888888886,
+    "median_duration_ms": 620.8462293725461,
+    "total_prompt_tokens": 20032,
+    "total_output_tokens": 898,
+    "model_calls": 18,
+    "executed_tools": 0,
+    "tool_choice_outbound": "omitted in every observed HTTP request",
+    "final_response_correctness": null,
+    "end_to_end_task_success": null,
+    "prompt_fingerprint": "4a62c99b0488dc917dbb350aa803aa49e9f93a9aa534ebe8ba69dc81e50cad94",
+    "tool_fingerprint": "4249aca703e6bff195ec641e969c23d0135db8f4eebd00226965bad2b46c4af2"
+  },
+  "D": {
+    "samples": 18,
+    "expected_tool_selection": {
+      "correct": 14,
+      "denominator": 18
+    },
+    "required_arguments": {
+      "correct": 9,
+      "denominator": 9
+    },
+    "unnecessary_calls": {
+      "count": 4,
+      "denominator": 9
+    },
+    "unsupported_argument_calls": {
+      "count": 4,
+      "denominator": 13
+    },
+    "manual_relevant_clarifications": {
+      "case_ids": [
+        "electricity",
+        "phone"
+      ],
+      "count": 2,
+      "denominator": 6,
+      "criterion": "Author inspection of preserved text: tool-free, asks for genuinely missing goal or amount. Not an automated LLM judge or a human preference label."
+    },
+    "mean_prompt_tokens": 1212.888888888889,
+    "mean_output_tokens": 51.888888888888886,
+    "median_duration_ms": 637.8742705564946,
+    "total_prompt_tokens": 21832,
+    "total_output_tokens": 934,
+    "model_calls": 18,
+    "executed_tools": 0,
+    "tool_choice_outbound": "omitted in every observed HTTP request",
+    "final_response_correctness": null,
+    "end_to_end_task_success": null,
+    "prompt_fingerprint": "c4ec2c845c970ca30b046ad8b924575311606a04593115969242c31c87a9e35d",
+    "tool_fingerprint": "4249aca703e6bff195ec641e969c23d0135db8f4eebd00226965bad2b46c4af2"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "new_requests": [
+    {
+      "mode": "run",
+      "context_fingerprint": "1896f2a3db348a4432cd17ab65bbb5c8690bd9509caf8c48d2abd22c601d6062",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are NegoCat, an AI agent that negotiates bills and services on behalf of users. Ask about their goals and constraints before proposing a negotiation strategy.",
+          "tool_calls": [],
+          "tool_call_id": null
+        },
+        {
+          "role": "user",
+          "content": "Write 100 numbered, detailed questions a person could use to compare monthly internet service offers. This is a standalone general checklist.",
+          "tool_calls": [],
+          "tool_call_id": null
+        }
+      ],
+      "tools": [],
+      "model": {
+        "provider": "lmstudio",
+        "name": "liquid/lfm2.5-1.2b",
+        "base_url": "http://127.0.0.1:1234/v1",
+        "temperature": 0,
+        "max_tokens": 1024,
+        "request_timeout": null
+      }
+    }
+  ],
+  "tool_count_before": 1,
+  "tool_count_after": 1
+}

@@ -64,6 +64,16 @@ class LiteLLMBackend:
             ]
         return result
 
+    def request_provenance(self, *, tools: Sequence[ToolDefinition]) -> dict[str, Any]:
+        """Safe SDK-boundary facts, not a claim about unobserved provider defaults."""
+        return {
+            "boundary": "litellm.acompletion",
+            "tools_enabled": bool(tools),
+            "tool_choice_supplied": False,
+            "tool_choice": None,
+            "provider_effective_tool_choice": None,
+        }
+
     def _log(
         self,
         config: AgentConfig,

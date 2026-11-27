@@ -1,0 +1,46 @@
+{
+  "native_statistics": {
+    "total_examples": 3,
+    "total_comparisons": 3,
+    "exported_strict_preferences": 1,
+    "excluded_examples": 2,
+    "excluded_comparisons": 2,
+    "exclusion_reasons": {
+      "identical_outputs": 1,
+      "skip": 1
+    }
+  },
+  "dpo_statistics": {
+    "total_examples": 3,
+    "total_comparisons": 3,
+    "exported_strict_preferences": 1,
+    "excluded_examples": 2,
+    "excluded_comparisons": 2,
+    "exclusion_reasons": {
+      "identical_outputs": 1,
+      "skip": 1
+    }
+  },
+  "restored_label": {
+    "schema_version": "1.0",
+    "id": "6bfda447-aff5-4eec-9af8-f5cb0d5bb50f",
+    "comparison_id": "10a204c0-1f77-4033-bc79-510712ee1e1e",
+    "outcome": "preferred",
+    "chosen_candidate_id": "c20ec205-618d-4db7-9107-a9db99176179",
+    "rejected_candidate_id": "ac0c2119-6641-46e6-96c4-a40951c54ef0",
+    "label_source": "human",
+    "review_blind": true,
+    "synthetic": true,
+    "judge_model": null,
+    "judge_prompt_fingerprint": null,
+    "judge_version": null,
+    "reason": "Synthetic Playwright orientation verification; not a genuine human quality judgment.",
+    "tags": [],
+    "revision": 1,
+    "history": [],
+    "created_at": "2026-11-26T18:25:58.083238Z",
+    "updated_at": "2026-11-26T18:25:58.083240Z"
+  },
+  "restoration_model_requests": 0,
+  "restoration_tool_executions": 0
+}

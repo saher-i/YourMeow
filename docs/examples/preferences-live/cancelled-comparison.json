@@ -1,0 +1,143 @@
+{
+  "requires_cloud_acknowledgement": false,
+  "generation_error": null,
+  "comparison": {
+    "schema_version": "1.0",
+    "id": "a93dd9ec-1495-4cf8-acd7-31a5d1f22c8d",
+    "dataset_id": "19acd170-5db3-4136-bcdb-c1e8409ce849",
+    "example_id": "4c0d515e-182f-4e68-9b7b-07a876cdce92",
+    "display_order": [
+      "153649d3-85c4-4d3b-b766-8dc58d4dc799",
+      "6fe100ba-b2cb-4403-9f9d-9134373df6f1"
+    ],
+    "blind": true,
+    "status": "cancelled",
+    "equivalence": "canonical_inputs",
+    "created_at": "2026-11-26T18:35:46.345915Z"
+  },
+  "candidates": [
+    {
+      "id": "153649d3-85c4-4d3b-b766-8dc58d4dc799",
+      "status": "cancelled",
+      "response": null,
+      "error": "generation_cancelled",
+      "content_redacted": false,
+      "provenance": {
+        "schema_version": "1.0",
+        "id": "153649d3-85c4-4d3b-b766-8dc58d4dc799",
+        "example_id": "4c0d515e-182f-4e68-9b7b-07a876cdce92",
+        "source": "generated",
+        "requested_model": {
+          "provider": "lmstudio",
+          "name": "liquid/lfm2.5-1.2b",
+          "base_url": "http://127.0.0.1:1234/v1",
+          "temperature": 0,
+          "max_tokens": 1024,
+          "request_timeout": null
+        },
+        "source_invocation_id": null,
+        "context_fingerprint": "1896f2a3db348a4432cd17ab65bbb5c8690bd9509caf8c48d2abd22c601d6062",
+        "status": "cancelled",
+        "response": null,
+        "duration_seconds": null,
+        "error": "generation_cancelled",
+        "content_redacted": false,
+        "created_at": "2026-11-26T18:35:46.345423Z",
+        "finished_at": "2026-11-26T18:35:47.149721Z"
+      }
+    },
+    {
+      "id": "6fe100ba-b2cb-4403-9f9d-9134373df6f1",
+      "status": "cancelled",
+      "response": null,
+      "error": "generation_cancelled",
+      "content_redacted": false,
+      "provenance": {
+        "schema_version": "1.0",
+        "id": "6fe100ba-b2cb-4403-9f9d-9134373df6f1",
+        "example_id": "4c0d515e-182f-4e68-9b7b-07a876cdce92",
+        "source": "generated",
+        "requested_model": {
+          "provider": "lmstudio",
+          "name": "liquid/lfm2.5-1.2b",
+          "base_url": "http://127.0.0.1:1234/v1",
+          "temperature": 0,
+          "max_tokens": 1024,
+          "request_timeout": null
+        },
+        "source_invocation_id": null,
+        "context_fingerprint": "1896f2a3db348a4432cd17ab65bbb5c8690bd9509caf8c48d2abd22c601d6062",
+        "status": "cancelled",
+        "response": null,
+        "duration_seconds": null,
+        "error": "generation_cancelled",
+        "content_redacted": false,
+        "created_at": "2026-11-26T18:35:46.345453Z",
+        "finished_at": "2026-11-26T18:35:47.149916Z"
+      }
+    }
+  ],
+  "label": {
+    "schema_version": "1.0",
+    "id": "cd86b4a6-a317-46da-84d4-77d7ec84b334",
+    "comparison_id": "a93dd9ec-1495-4cf8-acd7-31a5d1f22c8d",
+    "outcome": "skip",
+    "chosen_candidate_id": null,
+    "rejected_candidate_id": null,
+    "label_source": "human",
+    "review_blind": true,
+    "synthetic": true,
+    "judge_model": null,
+    "judge_prompt_fingerprint": null,
+    "judge_version": null,
+    "reason": "Synthetic cancellation verification, not a human preference.",
+    "tags": [],
+    "revision": 1,
+    "history": [],
+    "created_at": "2026-11-26T18:35:47.247020Z",
+    "updated_at": "2026-11-26T18:35:47.247022Z"
+  },
+  "provenance_locked": false,
+  "example": {
+    "schema_version": "1.0",
+    "id": "4c0d515e-182f-4e68-9b7b-07a876cdce92",
+    "dataset_id": "19acd170-5db3-4136-bcdb-c1e8409ce849",
+    "agent_id": "negocat",
+    "agent_name": "NegoCat",
+    "agent_version": "0.1.0",
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are NegoCat, an AI agent that negotiates bills and services on behalf of users. Ask about their goals and constraints before proposing a negotiation strategy.",
+        "tool_calls": [],
+        "tool_call_id": null
+      },
+      {
+        "role": "user",
+        "content": "Write 100 numbered, detailed questions a person could use to compare monthly internet service offers. This is a standalone general checklist.",
+        "tool_calls": [],
+        "tool_call_id": null
+      }
+    ],
+    "tools": [],
+    "context_fingerprint": "1896f2a3db348a4432cd17ab65bbb5c8690bd9509caf8c48d2abd22c601d6062",
+    "source": "custom",
+    "source_session_id": null,
+    "source_turn_id": null,
+    "source_run_id": null,
+    "source_invocation_id": null,
+    "policy": {
+      "mode": "full",
+      "sensitive_fields": [
+        "api_key",
+        "authorization",
+        "password",
+        "secret",
+        "access_token",
+        "refresh_token"
+      ],
+      "patterns": []
+    },
+    "created_at": "2026-11-26T18:35:46.335048Z"
+  }
+}

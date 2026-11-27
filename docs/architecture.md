@@ -67,3 +67,14 @@ successful context. Studio and CLI are adapters to this service. Data inspection
 need neither inference nor the UI. [Sessions](sessions.md) documents the relational schema,
 privacy, failure/recovery semantics and provider-independent provenance. Existing direct and
 unrecorded runtime calls remain available unchanged.
+
+## M4.5 preference boundary
+
+PreferenceService reads exact M4 model invocation inputs or explicit custom context.
+CandidateGenerator calls ExecutionBackend.run directly with independent configurations and
+identical canonical messages/tools; it never enters LangGraph or ToolExecutor. Comparison
+order and candidate identities are immutable; human decisions use transactional revisions.
+Memory/SQLite preference repositories share M4 concurrency/deletion conventions. Studio
+provides blind comparison and transport only. Native exports preserve tool proposals;
+text-only DPO exports explicitly exclude unsupported tool context. See
+[preferences](preferences.md) for privacy, provenance, migration and future JudgeCat boundaries.

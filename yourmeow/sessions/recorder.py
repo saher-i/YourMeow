@@ -68,6 +68,7 @@ class SessionRecorder:
                     started_at=event.timestamp,
                     messages=event.model_input if full else None,
                     tool_definitions=event.tool_definitions if full else None,
+                    request_provenance=event.request_provenance,
                 )
                 prompts, _ = self.policy.clean(
                     [
@@ -114,7 +115,14 @@ class SessionRecorder:
                 tool.error = event.error
                 records.append(tool)
             payload = event.model_dump(
-                mode="json", exclude={"result", "model_input", "tool_definitions", "response"}
+                mode="json",
+                exclude={
+                    "result",
+                    "model_input",
+                    "tool_definitions",
+                    "response",
+                    "request_provenance",
+                },
             )
             if event.result:
                 payload["result"] = {

@@ -26,6 +26,17 @@ def config(provider="lmstudio", **kwargs):
     return AgentConfig(name="Test", model=ModelConfig(provider=provider, name="model", **kwargs))
 
 
+def test_tool_choice_provenance_matches_sdk_parameters():
+    backend = LiteLLMBackend(max_retries=0)
+    tools = [ToolDefinition(name="example", description="Example")]
+    params = backend._params(config(), [Message(role="user", content="hello")], tools)
+    provenance = backend.request_provenance(tools=tools)
+    assert "tool_choice" not in params
+    assert provenance["tool_choice_supplied"] is False
+    assert provenance["provider_effective_tool_choice"] is None
+    assert provenance["tools_enabled"] is True
+
+
 def response(content="ok", calls=None, finish="stop"):
     return {
         "model": "returned",

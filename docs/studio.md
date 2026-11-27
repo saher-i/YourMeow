@@ -264,7 +264,9 @@ retained context, historical tool cards and traces. Metadata mode saves metrics 
 transcripts and reopens read-only. Saved conversations are grouped by registered agent and
 support rename, confirmed delete, session export and per-run export. Mode selection applies
 to new sessions only. Temporary conversations still disappear on disconnect. The last saved
-session ID and theme are the only localStorage values. See [privacy and recovery](sessions.md).
+session ID and theme are retained in localStorage; M4.5 also stores the active view and
+preference dataset/comparison IDs. Transcripts and credentials are not stored there.
+See [privacy and recovery](sessions.md).
 
 The current macOS consumer environment uses local wheels because Finder repeatedly hides
 editable .pth files. Use this stable local installation sequence instead of import-path hacks:
@@ -281,3 +283,42 @@ cd /Users/kitty333/Desktop/NegoCat
 Frontend assets still come from the built adjacent YourMeow checkout or `--frontend-dir`;
 they are not bundled in the Python wheel. Keep existing runtime/LLM/Studio extras installed.
 The [M4 report](m4-verification.md) records actual verification and startup commands.
+
+## M4.5 · Preference Lab
+
+Click **Preferences** to compare model-only completions from exact saved invocations or
+custom context. Configure candidates, generate sequentially, inspect proposed tool calls
+(never executed), save a blind human decision, reopen/edit it, or export native/text-only
+DPO JSONL. Persistent preferences share the configured session database and writer lease.
+Creating examples requires explicit full-content persistence acknowledgment. Non-local
+generation additionally requires acknowledgment; API keys remain server-owned. Synthetic
+verification datasets are excluded from normal exports. See [preferences](preferences.md)
+and the [actual verification report](m45-verification.md).
+
+## Inspecting individual model calls
+
+Open Run details → **Invocations**, then expand a numbered model card. Full recordings expose
+retained Input, Tool definitions, Output, Decision and Metrics; input roles stay in actual
+order. Tool cards show execution IDs, original call IDs, the requesting model invocation and
+the next retained invocation receiving a result. Requests blocked by limits are proposals,
+not executions. **Raw events** preserves chronological inspection. The expand button widens
+the panel for reading/copying permitted JSON. Metadata/off sessions cannot reveal uncaptured
+inputs; old records show unavailable provenance/metrics. Opening history is read-only.
+See [actual verification and screenshots](reliability-observability.md).
+
+## Switching LM Studio models
+
+Open **Settings → Available models**, choose an identifier, then **Apply preferences**.
+The list is discovered through the selected LM Studio server's OpenAI-compatible `/v1/models`
+endpoint; no model catalogue is hardcoded. **Refresh models** queries it again. The editable
+Model identifier field also supports custom IDs, including when discovery is unavailable.
+Changes apply to subsequent runs in the current conversation without clearing its structured
+history. Each turn shows its requested model, and the current selection is visible above the
+conversation. A restored conversation defaults to its last requested model. Existing recorded
+invocations distinguish requested and provider-reported model identifiers.
+
+Discovery does not download/load models or invoke an agent. LM Studio may list downloaded
+models under JIT loading and load one when inference is requested; being listed is not proof
+it is already loaded or chat-capable. Unavailable identifiers and discovery/connection errors
+are shown without silently switching models. Credentials remain Python-owned and are not
+forwarded to a different endpoint. See [verification](model-switching.md).

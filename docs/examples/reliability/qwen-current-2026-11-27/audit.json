@@ -1,0 +1,16 @@
+{
+  "cases_completed": 18,
+  "requests": 18,
+  "attempts_per_case": 1,
+  "same_messages_and_tools_as_liquid_D": true,
+  "tool_choice_outbound": "omitted on all requests",
+  "no_generation_retries": true,
+  "executable_tools_run": 0,
+  "finish_reasons": {
+    "stop": 13,
+    "tool_calls": 5
+  },
+  "reported_models": {
+    "lm_studio/qwen/qwen3.5-9b": 18
+  }
+}

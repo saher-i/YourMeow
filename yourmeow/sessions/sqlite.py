@@ -62,10 +62,23 @@ class SQLiteRepository:
                 await self.connection.execute("PRAGMA journal_mode=WAL")
                 async with self.connection.execute("PRAGMA user_version") as cursor:
                     version = (await cursor.fetchone())[0]
-                if version == 0:
-                    await self.connection.executescript("BEGIN IMMEDIATE;\n" + SCHEMA + "\nCOMMIT;")
-                elif version != 1:
+                if version not in (0, 1, 2):
                     raise StorageError("Unsupported session database schema version")
+                if version < 2:
+                    # Migrations obey the same cross-process writer policy as execution.
+                    await self.acquire_writer()
+                    try:
+                        from ..preferences.schema import PREFERENCE_SCHEMA
+
+                        script = (SCHEMA if version == 0 else "") + PREFERENCE_SCHEMA
+                        await self.connection.executescript(
+                            "BEGIN IMMEDIATE;\n" + script + "\nCOMMIT;"
+                        )
+                    finally:
+                        if self._lease is not None:
+                            self._lease.close()
+                            self._lease = None
+
             except BaseException as exc:
                 if self.connection is not None:
                     await self.connection.close()

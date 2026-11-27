@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowDown,
+  Columns2,
   Download,
   Pencil,
   Trash2,
@@ -32,11 +33,12 @@ import remarkGfm from "remark-gfm";
 import { useStudio } from "./useStudio";
 import { ToolCard } from "./components/ToolCard";
 import { Trace } from "./components/Trace";
+import { PreferenceLab } from "./components/preferences/PreferenceLab";
 import { Settings } from "./components/Settings";
 import type { ModelSettings } from "./types";
 const errorMessages: Record<string, string> = {
   ConfigurationError:
-    "The provider rejected these settings. Check the model identifier, parameters, and tool support.",
+    "The model or settings were rejected. Make sure the selected model is available on your server, or check its identifier, parameters, and tool support.",
   CapabilityError:
     "This model or provider does not support a requested feature.",
   MalformedToolArgumentsError:
@@ -84,6 +86,16 @@ export function App() {
     renameSaved,
     deleteSaved,
   } = useStudio();
+  const [preferences, setPreferences] = useState(
+    () => localStorage.getItem("yourmeow-studio-view") === "preferences",
+  );
+  function preferenceView(value: boolean) {
+    setPreferences(value);
+    localStorage.setItem(
+      "yourmeow-studio-view",
+      value ? "preferences" : "chat",
+    );
+  }
   const [collapsed, setCollapsed] = useState(false);
   const [mobileSidebar, setMobileSidebar] = useState(false);
   const [trace, setTrace] = useState(false);
@@ -107,7 +119,9 @@ export function App() {
     agents.find(
       (a) => a.id === (conversation?.agentId || state.selectedAgent),
     ) || agents[0];
-  const model = agent ? models[agent.id] || agent.model : undefined;
+  const model = agent
+    ? models[agent.id] || conversation?.turns.at(-1)?.model || agent.model
+    : undefined;
   const turns = conversation?.turns || [];
   const last = turns.at(-1);
   const active =
@@ -125,14 +139,14 @@ export function App() {
   useEffect(() => {
     if (bottom && scroll.current)
       scroll.current.scrollTop = scroll.current.scrollHeight;
-  }, [turns, bottom]);
+  }, [turns, bottom, preferences]);
   useEffect(() => {
     if (textarea.current) {
       textarea.current.style.height = "auto";
       textarea.current.style.height =
         Math.min(textarea.current.scrollHeight, 160) + "px";
     }
-  }, [draft]);
+  }, [draft, preferences]);
   function submit(text = draft) {
     if (
       !agent ||
@@ -204,6 +218,7 @@ export function App() {
           aria-label="New chat"
           disabled={!agent || !state.connected || creating}
           onClick={() => {
+            preferenceView(false);
             if (agent) create(agent.id);
             setMobileSidebar(false);
           }}
@@ -249,6 +264,7 @@ export function App() {
                   key={a.id}
                   className={`agent-item ${agent?.id === a.id ? "selected" : ""}`}
                   onClick={() => {
+                    preferenceView(false);
                     dispatch({ type: "agent", id: a.id });
                     setMobileSidebar(false);
                   }}
@@ -273,6 +289,7 @@ export function App() {
                     className={`conversation-item ${c.id === state.activeId ? "selected" : ""}`}
                     key={c.id}
                     onClick={() => {
+                      preferenceView(false);
                       dispatch({ type: "select", id: c.id });
                       setMobileSidebar(false);
                     }}
@@ -308,6 +325,7 @@ export function App() {
                           <button
                             className="saved-session-open"
                             onClick={() => {
+                              preferenceView(false);
                               void openSaved(c.id);
                               setMobileSidebar(false);
                             }}
@@ -352,6 +370,17 @@ export function App() {
         )}
         <footer className="sidebar-footer">
           <button
+            className={`sidebar-action ${preferences ? "selected" : ""}`}
+            aria-label="Preferences"
+            onClick={() => {
+              preferenceView(true);
+              setMobileSidebar(false);
+            }}
+          >
+            <Columns2 size={16} />
+            {!collapsed && <span>Preferences</span>}
+          </button>
+          <button
             className="sidebar-action"
             disabled={!agent}
             onClick={() => setSettings(true)}
@@ -383,7 +412,20 @@ export function App() {
           )}
         </footer>
       </aside>
-      <main className="workspace">
+      {preferences && (
+        <PreferenceLab
+          agents={agents}
+          onClose={() => preferenceView(false)}
+          onSidebar={() => {
+            setCollapsed(false);
+            setMobileSidebar(true);
+          }}
+        />
+      )}
+      <main
+        className="workspace"
+        style={preferences ? { display: "none" } : undefined}
+      >
         <header className="topbar">
           <button
             className="icon-button mobile-sidebar-button"
@@ -547,7 +589,7 @@ export function App() {
                       </span>
                       {agent?.name}
                       <span className="message-model">
-                        {turn.model.provider}
+                        {turn.model.provider} · {turn.model.name}
                       </span>
                     </div>
                     <div className="assistant-body">
@@ -778,9 +820,10 @@ export function App() {
           </div>
         </div>
       </main>
-      {trace && (
+      {trace && !preferences && (
         <Trace
           turn={turns.find((t) => t.id === traceTurnId) || last}
+          recordingMode={conversation?.recordingMode}
           onClose={() => setTrace(false)}
         />
       )}

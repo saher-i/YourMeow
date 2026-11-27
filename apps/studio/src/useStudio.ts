@@ -280,7 +280,13 @@ export function useStudio() {
             status: "queued",
             tools: {},
             events: [],
-            model: item.run.model_config_snapshot,
+            model: {
+              provider: item.run.model_config_snapshot.provider,
+              name: item.run.model_config_snapshot.name,
+              base_url: item.run.model_config_snapshot.base_url ?? null,
+              temperature: item.run.model_config_snapshot.temperature ?? null,
+              max_tokens: item.run.model_config_snapshot.max_tokens ?? null,
+            },
             modelCalls: 0,
             toolCalls: 0,
             historical: true,
@@ -362,7 +368,7 @@ export function useStudio() {
   async function deleteSaved(session: SavedSession) {
     if (
       !window.confirm(
-        `Delete “${session.title}” and its recorded traces? This cannot be undone.`,
+        `Delete “${session.title}”, its recorded traces, and derived preference comparisons? This cannot be undone.`,
       )
     )
       return;

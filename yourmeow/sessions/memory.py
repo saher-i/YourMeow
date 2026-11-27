@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+from collections.abc import Callable
 from copy import deepcopy
 
 from ..core.models import Message
@@ -23,6 +24,7 @@ class MemoryRepository:
         self.messages: dict[str, list[Message]] = {}
         self.lock = asyncio.Lock()
         self.writer = False
+        self.delete_handlers: list[Callable[[str], None]] = []
 
     async def open(self) -> None:
         pass
@@ -140,6 +142,8 @@ class MemoryRepository:
                     and getattr(r, "run_id", None) not in runs
                 }
             self.messages.pop(session_id, None)
+            for handler in self.delete_handlers:
+                handler(session_id)
 
     async def recover(self) -> int:
         records = []

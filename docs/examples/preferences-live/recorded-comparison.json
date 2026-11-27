@@ -1,0 +1,359 @@
+{
+  "requires_cloud_acknowledgement": false,
+  "generation_error": null,
+  "comparison": {
+    "schema_version": "1.0",
+    "id": "d116acb6-ce03-4c21-98e1-f1bd3defb2b0",
+    "dataset_id": "19acd170-5db3-4136-bcdb-c1e8409ce849",
+    "example_id": "877629e5-3e9a-491e-b129-81aa1016427d",
+    "display_order": [
+      "7e143007-cd2f-4e1e-a3f7-b7c96331b332",
+      "2e9b7f0f-1dcd-4d1d-a7d8-d2fd0a488a2b"
+    ],
+    "blind": true,
+    "status": "completed",
+    "equivalence": "canonical_inputs",
+    "created_at": "2026-11-26T18:23:04.019426Z"
+  },
+  "candidates": [
+    {
+      "id": "7e143007-cd2f-4e1e-a3f7-b7c96331b332",
+      "status": "completed",
+      "response": {
+        "content": "I will calculate the monthly savings you could achieve by reducing your internet bill from $90 to $0 over a year.",
+        "finish_reason": "tool_calls",
+        "tool_calls": [
+          {
+            "id": "907215990",
+            "name": "calculate_savings",
+            "arguments": {
+              "current_bill": 90,
+              "target_bill": 0
+            }
+          }
+        ]
+      },
+      "error": null,
+      "content_redacted": false,
+      "provenance": {
+        "schema_version": "1.0",
+        "id": "7e143007-cd2f-4e1e-a3f7-b7c96331b332",
+        "example_id": "877629e5-3e9a-491e-b129-81aa1016427d",
+        "source": "generated",
+        "requested_model": {
+          "provider": "lmstudio",
+          "name": "liquid/lfm2.5-1.2b",
+          "base_url": "http://127.0.0.1:1234/v1",
+          "temperature": 0,
+          "max_tokens": 512,
+          "request_timeout": null
+        },
+        "source_invocation_id": null,
+        "context_fingerprint": "0a59795aceceb84f89a8f78b095f65519f9bea8c8159e0f03026a9c1dce3a77e",
+        "status": "completed",
+        "response": {
+          "content": "I will calculate the monthly savings you could achieve by reducing your internet bill from $90 to $0 over a year.",
+          "finish_reason": "tool_calls",
+          "tool_calls": [
+            {
+              "id": "907215990",
+              "name": "calculate_savings",
+              "arguments": {
+                "current_bill": 90,
+                "target_bill": 0
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 760,
+            "completion_tokens": 45,
+            "total_tokens": 805
+          },
+          "model": "lm_studio/liquid/lfm2.5-1.2b"
+        },
+        "duration_seconds": 0.9531529168598354,
+        "error": null,
+        "content_redacted": false,
+        "created_at": "2026-11-26T18:23:04.019004Z",
+        "finished_at": "2026-11-26T18:23:04.979506Z"
+      }
+    },
+    {
+      "id": "2e9b7f0f-1dcd-4d1d-a7d8-d2fd0a488a2b",
+      "status": "completed",
+      "response": {
+        "content": "I will calculate the monthly savings you could achieve by reducing your internet bill from $90 to $0 over a year.",
+        "finish_reason": "tool_calls",
+        "tool_calls": [
+          {
+            "id": "302014375",
+            "name": "calculate_savings",
+            "arguments": {
+              "current_bill": 90,
+              "target_bill": 0
+            }
+          }
+        ]
+      },
+      "error": null,
+      "content_redacted": false,
+      "provenance": {
+        "schema_version": "1.0",
+        "id": "2e9b7f0f-1dcd-4d1d-a7d8-d2fd0a488a2b",
+        "example_id": "877629e5-3e9a-491e-b129-81aa1016427d",
+        "source": "generated",
+        "requested_model": {
+          "provider": "lmstudio",
+          "name": "liquid/lfm2.5-1.2b",
+          "base_url": "http://127.0.0.1:1234/v1",
+          "temperature": 0.8,
+          "max_tokens": 512,
+          "request_timeout": null
+        },
+        "source_invocation_id": null,
+        "context_fingerprint": "0a59795aceceb84f89a8f78b095f65519f9bea8c8159e0f03026a9c1dce3a77e",
+        "status": "completed",
+        "response": {
+          "content": "I will calculate the monthly savings you could achieve by reducing your internet bill from $90 to $0 over a year.",
+          "finish_reason": "tool_calls",
+          "tool_calls": [
+            {
+              "id": "302014375",
+              "name": "calculate_savings",
+              "arguments": {
+                "current_bill": 90,
+                "target_bill": 0
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 760,
+            "completion_tokens": 45,
+            "total_tokens": 805
+          },
+          "model": "lm_studio/liquid/lfm2.5-1.2b"
+        },
+        "duration_seconds": 0.5650919172912836,
+        "error": null,
+        "content_redacted": false,
+        "created_at": "2026-11-26T18:23:04.019022Z",
+        "finished_at": "2026-11-26T18:23:05.547324Z"
+      }
+    }
+  ],
+  "label": {
+    "schema_version": "1.0",
+    "id": "99328e80-b040-4d29-bbb0-84a5e827e9dd",
+    "comparison_id": "d116acb6-ce03-4c21-98e1-f1bd3defb2b0",
+    "outcome": "preferred",
+    "chosen_candidate_id": "7e143007-cd2f-4e1e-a3f7-b7c96331b332",
+    "rejected_candidate_id": "2e9b7f0f-1dcd-4d1d-a7d8-d2fd0a488a2b",
+    "label_source": "human",
+    "review_blind": true,
+    "synthetic": true,
+    "judge_model": null,
+    "judge_prompt_fingerprint": null,
+    "judge_version": null,
+    "reason": "Synthetic Playwright orientation verification. This is not a genuine human quality judgment.",
+    "tags": [],
+    "revision": 1,
+    "history": [],
+    "created_at": "2026-11-26T18:23:06.020150Z",
+    "updated_at": "2026-11-26T18:23:06.020152Z"
+  },
+  "provenance_locked": false,
+  "example": {
+    "schema_version": "1.0",
+    "id": "877629e5-3e9a-491e-b129-81aa1016427d",
+    "dataset_id": "19acd170-5db3-4136-bcdb-c1e8409ce849",
+    "agent_id": "negocat",
+    "agent_name": "NegoCat",
+    "agent_version": "0.1.0",
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are NegoCat, an AI agent that negotiates bills and services on behalf of users. Ask about their goals and constraints before proposing a negotiation strategy.",
+        "tool_calls": [],
+        "tool_call_id": null
+      },
+      {
+        "role": "user",
+        "content": "My current internet bill is $90 per month.",
+        "tool_calls": [],
+        "tool_call_id": null
+      }
+    ],
+    "tools": [
+      {
+        "name": "calculate_savings",
+        "description": "Calculate monthly and annual savings between current and target monthly bills.",
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "current_bill": {
+              "title": "Current Bill",
+              "type": "number"
+            },
+            "target_bill": {
+              "title": "Target Bill",
+              "type": "number"
+            }
+          },
+          "required": [
+            "current_bill",
+            "target_bill"
+          ],
+          "title": "calculate_savingsArguments",
+          "type": "object"
+        }
+      },
+      {
+        "name": "compare_offers",
+        "description": "Compare first-year cost assuming twelve monthly payments plus upfront fees.",
+        "input_schema": {
+          "$defs": {
+            "Offer": {
+              "additionalProperties": false,
+              "properties": {
+                "contract_months": {
+                  "default": 0,
+                  "minimum": 0,
+                  "title": "Contract Months",
+                  "type": "integer"
+                },
+                "monthly_bill": {
+                  "minimum": 0,
+                  "title": "Monthly Bill",
+                  "type": "number"
+                },
+                "name": {
+                  "title": "Name",
+                  "type": "string"
+                },
+                "upfront_fee": {
+                  "default": 0,
+                  "minimum": 0,
+                  "title": "Upfront Fee",
+                  "type": "number"
+                }
+              },
+              "required": [
+                "name",
+                "monthly_bill"
+              ],
+              "title": "Offer",
+              "type": "object"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "current_bill": {
+              "title": "Current Bill",
+              "type": "number"
+            },
+            "offers": {
+              "items": {
+                "$ref": "#/$defs/Offer"
+              },
+              "title": "Offers",
+              "type": "array"
+            }
+          },
+          "required": [
+            "current_bill",
+            "offers"
+          ],
+          "title": "compare_offersArguments",
+          "type": "object"
+        }
+      },
+      {
+        "name": "validate_offer",
+        "description": "Check an offer against explicit monthly budget and contract-length constraints.",
+        "input_schema": {
+          "$defs": {
+            "Offer": {
+              "additionalProperties": false,
+              "properties": {
+                "contract_months": {
+                  "default": 0,
+                  "minimum": 0,
+                  "title": "Contract Months",
+                  "type": "integer"
+                },
+                "monthly_bill": {
+                  "minimum": 0,
+                  "title": "Monthly Bill",
+                  "type": "number"
+                },
+                "name": {
+                  "title": "Name",
+                  "type": "string"
+                },
+                "upfront_fee": {
+                  "default": 0,
+                  "minimum": 0,
+                  "title": "Upfront Fee",
+                  "type": "number"
+                }
+              },
+              "required": [
+                "name",
+                "monthly_bill"
+              ],
+              "title": "Offer",
+              "type": "object"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "max_contract_months": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Max Contract Months"
+            },
+            "max_monthly_bill": {
+              "title": "Max Monthly Bill",
+              "type": "number"
+            },
+            "offer": {
+              "$ref": "#/$defs/Offer"
+            }
+          },
+          "required": [
+            "offer",
+            "max_monthly_bill"
+          ],
+          "title": "validate_offerArguments",
+          "type": "object"
+        }
+      }
+    ],
+    "context_fingerprint": "0a59795aceceb84f89a8f78b095f65519f9bea8c8159e0f03026a9c1dce3a77e",
+    "source": "recorded",
+    "source_session_id": "f271c6e6-1a78-4502-a889-6620226aa0d4",
+    "source_turn_id": "5b273ed3-8a90-491f-b720-0d40c3ec1716",
+    "source_run_id": "68032fda-753a-4e13-a889-0e0106c6dbda",
+    "source_invocation_id": "5f673828-e8b4-50f7-a41a-5d8e8cc1025a",
+    "policy": {
+      "mode": "full",
+      "sensitive_fields": [
+        "secret",
+        "access_token",
+        "authorization",
+        "refresh_token",
+        "api_key",
+        "password"
+      ],
+      "patterns": []
+    },
+    "created_at": "2026-11-26T18:23:04.006390Z"
+  }
+}

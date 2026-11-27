@@ -13,6 +13,7 @@ from ..core.interfaces import ExecutionBackend
 from ..core.models import (
     AgentResponse,
     Message,
+    RequestProvenance,
     StreamEvent,
     TokenUsage,
     ToolCallRequest,
@@ -69,6 +70,7 @@ class RuntimeEvent(BaseModel):
     agent: str
     model_input: tuple[Message, ...] | None = None
     tool_definitions: tuple[ToolDefinition, ...] | None = None
+    request_provenance: RequestProvenance | None = None
     response: AgentResponse | None = None
     time_to_first_token_seconds: float | None = None
     node: str | None = None

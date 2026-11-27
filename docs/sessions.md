@@ -64,9 +64,11 @@ and an asyncio lock. SQLite uses parameterized SQL and an asynchronous worker co
 
 ## Records and SQL schema
 
-Schema version **1.0**, SQLite `PRAGMA user_version=1`. Initial schema creation is the
-0→1 migration, inside a transaction. Unknown schema versions are rejected. Later schema
-changes must supply an explicit migration; no destructive automatic schema replacement.
+Record schema version remains **1.0**. SQLite now uses `PRAGMA user_version=2`: initial
+M4 tables are created by 0→1, then M4.5 adds preference tables through transactional 1→2
+migration under the existing writer lease. Existing session records are preserved. Unknown
+schema versions are rejected; no destructive automatic schema replacement occurs. See
+[preferences](preferences.md) and [migration SQL](preferences-schema.sql).
 
 - `Session`: agent identity, title, policy/mode, UTC timestamps, active/archive status,
   restoration/redaction flags and metadata.

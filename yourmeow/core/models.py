@@ -20,6 +20,17 @@ class TokenUsage(BaseModel):
     total_tokens: int | None = None
 
 
+class RequestProvenance(BaseModel):
+    """Content-free request facts. Unknown provider behavior remains None."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+    boundary: Literal["litellm.acompletion", "custom_backend"]
+    tools_enabled: bool
+    tool_choice_supplied: bool
+    tool_choice: Literal["auto", "none", "required"] | None = None
+    provider_effective_tool_choice: Literal["auto", "none", "required"] | None = None
+
+
 class Message(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
     role: Literal["system", "developer", "user", "assistant", "tool"]
