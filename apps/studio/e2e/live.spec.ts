@@ -117,3 +117,64 @@ test("unreachable model endpoint produces an actionable error", async ({
   ).toBeVisible();
   await expect(page.locator(".markdown")).toHaveCount(0);
 });
+
+test("inference thinking setting and persisted metrics", async ({ page }) => {
+  test.skip(
+    process.env.STUDIO_INFERENCE !== "1",
+    "Explicit local profiling verification only",
+  );
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto("/");
+  await expect(page.getByText("Connected", { exact: true })).toBeVisible();
+  await page.getByLabel("New chat recording").selectOption("full");
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  const thinking = page.getByRole("combobox", { name: "Thinking mode" });
+  await expect(thinking).toBeVisible();
+  await thinking.selectOption("off");
+  await page.screenshot({
+    path: "../../docs/screenshots/m46-thinking-settings.png",
+  });
+  await page.getByRole("button", { name: "Apply preferences" }).click();
+  const input = page.getByRole("textbox", { name: "Message", exact: true });
+  await input.fill(
+    "Use calculate_savings with current_bill=90 and target_bill=65, then explain the actual result briefly.",
+  );
+  await input.press("Enter");
+  await expect(page.getByRole("button", { name: "Send message" })).toBeVisible({
+    timeout: 90000,
+  });
+  await expect(page.locator(".tool-card").first()).toContainText("Completed");
+  const id = await page.evaluate(() =>
+    localStorage.getItem("yourmeow-session"),
+  );
+  const saved = await (
+    await page.request.get(`/api/sessions/${id}/export`)
+  ).json();
+  const run = saved.runs[0];
+  expect(run.run.model_config_snapshot.inference.thinking).toBe("off");
+  expect(run.model_invocations.length).toBeGreaterThanOrEqual(2);
+  expect(
+    run.model_invocations[0].inference_metrics.values.reasoning_tokens.value,
+  ).toBe(0);
+  expect(
+    run.model_invocations[1].messages.some(
+      (m: { role: string; content: string }) =>
+        m.role === "tool" && m.content.includes('"monthly_savings":25'),
+    ),
+  ).toBe(true);
+  await page.getByRole("button", { name: "Toggle run details" }).click();
+  const card = page.locator(".invocation-card").first();
+  await card.locator(":scope > summary").click();
+  await card.getByText("Inference Metrics", { exact: true }).click();
+  await expect(card).toContainText("reasoning_tokens_zero");
+  await page.screenshot({
+    path: "../../docs/screenshots/m46-inference-metrics.png",
+  });
+  await page.reload();
+  await expect(page.getByText("Connected", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await expect(
+    page.getByRole("combobox", { name: "Thinking mode" }),
+  ).toHaveValue("off");
+  await page.request.delete(`/api/sessions/${id}`);
+});

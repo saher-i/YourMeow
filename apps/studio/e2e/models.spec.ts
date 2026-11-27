@@ -8,6 +8,9 @@ test("discovered and custom model settings preserve a saved conversation across 
   await page.route("**/api/agents/notebook/models", (route) =>
     route.fulfill({ json: { models: [first, second] } }),
   );
+  await page.route("**/api/agents/notebook/inference-capabilities", (route) =>
+    route.fulfill({ json: { thinking_modes: [], source: "offline fixture" } }),
+  );
   await page.goto("/");
   await expect(page.getByText("Connected", { exact: true })).toBeVisible();
   await page.getByLabel("New chat recording").selectOption("full");

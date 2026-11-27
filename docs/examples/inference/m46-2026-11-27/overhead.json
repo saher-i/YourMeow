@@ -1,0 +1,17 @@
+{
+  "direct": {
+    "samples": 1000,
+    "median_microseconds": 14.375,
+    "p95_microseconds": 17.042
+  },
+  "profile": {
+    "samples": 1000,
+    "median_microseconds": 18.833,
+    "p95_microseconds": 26.333
+  },
+  "profile-memory": {
+    "samples": 100,
+    "median_microseconds": 101.375,
+    "p95_microseconds": 122.0
+  }
+}

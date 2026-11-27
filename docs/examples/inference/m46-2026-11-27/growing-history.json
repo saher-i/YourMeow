@@ -1,0 +1,1372 @@
+{
+  "schema_version": "1.0",
+  "warmups": [
+    {
+      "schema_version": "1.0",
+      "id": "88acede5-4f49-4a43-8eb8-96ac75e2b5e9",
+      "label": "history-0",
+      "model": {
+        "provider": "lmstudio",
+        "name": "qwen/qwen3.5-9b",
+        "base_url": "http://127.0.0.1:1234/v1",
+        "temperature": 0.0,
+        "max_tokens": 128,
+        "request_timeout": null,
+        "inference": {
+          "thinking": "off"
+        }
+      },
+      "context_fingerprint": "1b85a134f52630c3c328800709038333aa0368c8c655189b7c93908182bd3961",
+      "streaming": true,
+      "status": "completed",
+      "error": null,
+      "metrics": {
+        "schema_version": "1.0",
+        "values": {
+          "first_stream_event_seconds": {
+            "value": 1.113719708751887,
+            "unit": "seconds",
+            "source": "client_measured"
+          },
+          "first_token_seconds": {
+            "value": 1.113719708751887,
+            "unit": "seconds",
+            "source": "client_measured"
+          },
+          "first_visible_text_seconds": {
+            "value": 1.113719708751887,
+            "unit": "seconds",
+            "source": "client_measured"
+          },
+          "input_tokens": {
+            "value": 26.0,
+            "unit": "tokens",
+            "source": "provider_reported"
+          },
+          "output_tokens": {
+            "value": 2.0,
+            "unit": "tokens",
+            "source": "provider_reported"
+          },
+          "reasoning_tokens": {
+            "value": 0.0,
+            "unit": "tokens",
+            "source": "provider_reported"
+          },
+          "end_to_end_seconds": {
+            "value": 1.123534208163619,
+            "unit": "seconds",
+            "source": "client_measured"
+          },
+          "client_rss_bytes": {
+            "value": 206831616.0,
+            "unit": "bytes",
+            "source": "client_measured"
+          },
+          "sampled_peak_client_rss_bytes": {
+            "value": 263405568.0,
+            "unit": "bytes",
+            "source": "client_measured"
+          },
+          "system_available_bytes": {
+            "value": 2537390080.0,
+            "unit": "bytes",
+            "source": "client_measured"
+          },
+          "minimum_system_available_bytes": {
+            "value": 2374189056.0,
+            "unit": "bytes",
+            "source": "client_measured"
+          },
+          "system_swap_used_bytes": {
+            "value": 19614269440.0,
+            "unit": "bytes",
+            "source": "client_measured"
+          }
+        },
+        "thinking_observation": "reasoning_tokens_zero"
+      },
+      "response": null
+    },
+    {
+      "schema_version": "1.0",
+      "id": "20e89df8-1b6a-4678-8493-a3322ba60d99",
+      "label": "history-4",
+      "model": {
+        "provider": "lmstudio",
+        "name": "qwen/qwen3.5-9b",
+        "base_url": "http://127.0.0.1:1234/v1",
+        "temperature": 0.0,
+        "max_tokens": 128,
+        "request_timeout": null,
+        "inference": {
+          "thinking": "off"
+        }
+      },
+      "context_fingerprint": "600055d390055eb2df0d5de4614e38c661869ce7d4907955d5294f2aa32a88aa",
+      "streaming": true,
+      "status": "completed",
+      "error": null,
+      "metrics": {
+        "schema_version": "1.0",
+        "values": {
+          "first_stream_event_seconds": {
+            "value": 0.29318762524053454,
+            "unit": "seconds",
+            "source": "client_measured"
+          },
+          "first_token_seconds": {
+            "value": 0.29318762524053454,
+            "unit": "seconds",
+            "source": "client_measured"
+          },
+          "first_visible_text_seconds": {
+            "value": 0.29318762524053454,
+            "unit": "seconds",
+            "source": "client_measured"
+          },
+          "input_tokens": {
+            "value": 122.0,
+            "unit": "tokens",
+            "source": "provider_reported"
+          },
+          "output_tokens": {
+            "value": 3.0,
+            "unit": "tokens",
+            "source": "provider_reported"
+          },
+          "reasoning_tokens": {
+            "value": 0.0,
+            "unit": "tokens",
+            "source": "provider_reported"
+          },
+          "end_to_end_seconds": {
+            "value": 0.2987760421819985,
+            "unit": "seconds",
+            "source": "client_measured"
+          },
+          "client_rss_bytes": {
+            "value": 263405568.0,
+            "unit": "bytes",
+            "source": "client_measured"
+          },
+          "sampled_peak_client_rss_bytes": {
+            "value": 263405568.0,
+            "unit": "bytes",
+            "source": "client_measured"
+          },
+          "system_available_bytes": {
+            "value": 2374647808.0,
+            "unit": "bytes",
+            "source": "client_measured"
+          },
+          "minimum_system_available_bytes": {
+            "value": 2374647808.0,
+            "unit": "bytes",
+            "source": "client_measured"
+          },
+          "system_swap_used_bytes": {
+            "value": 19614269440.0,
+            "unit": "bytes",
+            "source": "client_measured"
+          }
+        },
+        "thinking_observation": "reasoning_tokens_zero"
+      },
+      "response": null
+    },
+    {
+      "schema_version": "1.0",
+      "id": "ad931b58-a063-4250-b577-0e04dae457c2",
+      "label": "history-12",
+      "model": {
+        "provider": "lmstudio",
+        "name": "qwen/qwen3.5-9b",
+        "base_url": "http://127.0.0.1:1234/v1",
+        "temperature": 0.0,
+        "max_tokens": 128,
+        "request_timeout": null,
+        "inference": {
+          "thinking": "off"
+        }
+      },
+      "context_fingerprint": "396541396ca0cdf0ffb47489b4a73f34c21e8c073e45d64fe154e06af834c2b5",
+      "streaming": true,
+      "status": "completed",
+      "error": null,
+      "metrics": {
+        "schema_version": "1.0",
+        "values": {
+          "first_stream_event_seconds": {
+            "value": 0.6050815829075873,
+            "unit": "seconds",
+            "source": "client_measured"
+          },
+          "first_token_seconds": {
+            "value": 0.6050815829075873,
+            "unit": "seconds",
+            "source": "client_measured"
+          },
+          "first_visible_text_seconds": {
+            "value": 0.6050815829075873,
+            "unit": "seconds",
+            "source": "client_measured"
+          },
+          "input_tokens": {
+            "value": 316.0,
+            "unit": "tokens",
+            "source": "provider_reported"
+          },
+          "output_tokens": {
+            "value": 3.0,
+            "unit": "tokens",
+            "source": "provider_reported"
+          },
+          "reasoning_tokens": {
+            "value": 0.0,
+            "unit": "tokens",
+            "source": "provider_reported"
+          },
+          "end_to_end_seconds": {
+            "value": 0.6098968326114118,
+            "unit": "seconds",
+            "source": "client_measured"
+          },
+          "client_rss_bytes": {
+            "value": 222298112.0,
+            "unit": "bytes",
+            "source": "client_measured"
+          },
+          "sampled_peak_client_rss_bytes": {
+            "value": 222298112.0,
+            "unit": "bytes",
+            "source": "client_measured"
+          },
+          "system_available_bytes": {
+            "value": 2374647808.0,
+            "unit": "bytes",
+            "source": "client_measured"
+          },
+          "minimum_system_available_bytes": {
+            "value": 2374647808.0,
+            "unit": "bytes",
+            "source": "client_measured"
+          },
+          "system_swap_used_bytes": {
+            "value": 19589103616.0,
+            "unit": "bytes",
+            "source": "client_measured"
+          }
+        },
+        "thinking_observation": "reasoning_tokens_zero"
+      },
+      "response": null
+    }
+  ],
+  "samples": [
+    {
+      "schema_version": "1.0",
+      "id": "37c011ab-091d-4c68-b520-79435a37dec5",
+      "label": "history-0",
+      "model": {
+        "provider": "lmstudio",
+        "name": "qwen/qwen3.5-9b",
+        "base_url": "http://127.0.0.1:1234/v1",
+        "temperature": 0.0,
+        "max_tokens": 128,
+        "request_timeout": null,
+        "inference": {
+          "thinking": "off"
+        }
+      },
+      "context_fingerprint": "1b85a134f52630c3c328800709038333aa0368c8c655189b7c93908182bd3961",
+      "streaming": true,
+      "status": "completed",
+      "error": null,
+      "metrics": {
+        "schema_version": "1.0",
+        "values": {
+          "first_stream_event_seconds": {
+            "value": 0.18717904202640057,
+            "unit": "seconds",
+            "source": "client_measured"
+          },
+          "first_token_seconds": {
+            "value": 0.18717904202640057,
+            "unit": "seconds",
+            "source": "client_measured"
+          },
+          "first_visible_text_seconds": {
+            "value": 0.18717904202640057,
+            "unit": "seconds",
+            "source": "client_measured"
+          },
+          "input_tokens": {
+            "value": 26.0,
+            "unit": "tokens",
+            "source": "provider_reported"
+          },
+          "output_tokens": {
+            "value": 2.0,
+            "unit": "tokens",
+            "source": "provider_reported"
+          },
+          "reasoning_tokens": {
+            "value": 0.0,
+            "unit": "tokens",
+            "source": "provider_reported"
+          },
+          "end_to_end_seconds": {
+            "value": 0.1918810410425067,
+            "unit": "seconds",
+            "source": "client_measured"
+          },
+          "client_rss_bytes": {
+            "value": 216743936.0,
+            "unit": "bytes",
+            "source": "client_measured"
+          },
+          "sampled_peak_client_rss_bytes": {
+            "value": 216776704.0,
+            "unit": "bytes",
+            "source": "client_measured"
+          },
+          "system_available_bytes": {
+            "value": 2374647808.0,
+            "unit": "bytes",
+            "source": "client_measured"
+          },
+          "minimum_system_available_bytes": {
+            "value": 2262908928.0,
+            "unit": "bytes",
+            "source": "client_measured"
+          },
+          "system_swap_used_bytes": {
+            "value": 19572326400.0,
+            "unit": "bytes",
+            "source": "client_measured"
+          }
+        },
+        "thinking_observation": "reasoning_tokens_zero"
+      },
+      "response": null
+    },
+    {
+      "schema_version": "1.0",
+      "id": "3fada20c-0c91-45ac-8702-400b8aa1efed",
+      "label": "history-0",
+      "model": {
+        "provider": "lmstudio",
+        "name": "qwen/qwen3.5-9b",
+        "base_url": "http://127.0.0.1:1234/v1",
+        "temperature": 0.0,
+        "max_tokens": 128,
+        "request_timeout": null,
+        "inference": {
+          "thinking": "off"
+        }
+      },
+      "context_fingerprint": "1b85a134f52630c3c328800709038333aa0368c8c655189b7c93908182bd3961",
+      "streaming": true,
+      "status": "completed",
+      "error": null,
+      "metrics": {
+        "schema_version": "1.0",
+        "values": {
+          "first_stream_event_seconds": {
+            "value": 0.18787720799446106,
+            "unit": "seconds",
+            "source": "client_measured"
+          },
+          "first_token_seconds": {
+            "value": 0.18787720799446106,
+            "unit": "seconds",
+            "source": "client_measured"
+          },
+          "first_visible_text_seconds": {
+            "value": 0.18787720799446106,
+            "unit": "seconds",
+            "source": "client_measured"
+          },
+          "input_tokens": {
+            "value": 26.0,
+            "unit": "tokens",
+            "source": "provider_reported"
+          },
+          "output_tokens": {
+            "value": 2.0,
+            "unit": "tokens",
+            "source": "provider_reported"
+          },
+          "reasoning_tokens": {
+            "value": 0.0,
+            "unit": "tokens",
+            "source": "provider_reported"
+          },
+          "end_to_end_seconds": {
+            "value": 0.19355820817872882,
+            "unit": "seconds",
+            "source": "client_measured"
+          },
+          "client_rss_bytes": {
+            "value": 216776704.0,
+            "unit": "bytes",
+            "source": "client_measured"
+          },
+          "sampled_peak_client_rss_bytes": {
+            "value": 216825856.0,
+            "unit": "bytes",
+            "source": "client_measured"
+          },
+          "system_available_bytes": {
+            "value": 2479898624.0,
+            "unit": "bytes",
+            "source": "client_measured"
+          },
+          "minimum_system_available_bytes": {
+            "value": 2329346048.0,
+            "unit": "bytes",
+            "source": "client_measured"
+          },
+          "system_swap_used_bytes": {
+            "value": 19572326400.0,
+            "unit": "bytes",
+            "source": "client_measured"
+          }
+        },
+        "thinking_observation": "reasoning_tokens_zero"
+      },
+      "response": null
+    },
+    {
+      "schema_version": "1.0",
+      "id": "142d4eaa-562c-4390-9340-4eea125aad8a",
+      "label": "history-0",
+      "model": {
+        "provider": "lmstudio",
+        "name": "qwen/qwen3.5-9b",
+        "base_url": "http://127.0.0.1:1234/v1",
+        "temperature": 0.0,
+        "max_tokens": 128,
+        "request_timeout": null,
+        "inference": {
+          "thinking": "off"
+        }
+      },
+      "context_fingerprint": "1b85a134f52630c3c328800709038333aa0368c8c655189b7c93908182bd3961",
+      "streaming": true,
+      "status": "completed",
+      "error": null,
+      "metrics": {
+        "schema_version": "1.0",
+        "values": {
+          "first_stream_event_seconds": {
+            "value": 0.18838316667824984,
+            "unit": "seconds",
+            "source": "client_measured"
+          },
+          "first_token_seconds": {
+            "value": 0.18838316667824984,
+            "unit": "seconds",
+            "source": "client_measured"
+          },
+          "first_visible_text_seconds": {
+            "value": 0.18838316667824984,
+            "unit": "seconds",
+            "source": "client_measured"
+          },
+          "input_tokens": {
+            "value": 26.0,
+            "unit": "tokens",
+            "source": "provider_reported"
+          },
+          "output_tokens": {
+            "value": 2.0,
+            "unit": "tokens",
+            "source": "provider_reported"
+          },
+          "reasoning_tokens": {
+            "value": 0.0,
+            "unit": "tokens",
+            "source": "provider_reported"
+          },
+          "end_to_end_seconds": {
+            "value": 0.19018695829436183,
+            "unit": "seconds",
+            "source": "client_measured"
+          },
+          "client_rss_bytes": {
+            "value": 216825856.0,
+            "unit": "bytes",
+            "source": "client_measured"
+          },
+          "sampled_peak_client_rss_bytes": {
+            "value": 216875008.0,
+            "unit": "bytes",
+            "source": "client_measured"
+          },
+          "system_available_bytes": {
+            "value": 2474557440.0,
+            "unit": "bytes",
+            "source": "client_measured"
+          },
+          "minimum_system_available_bytes": {
+            "value": 2474557440.0,
+            "unit": "bytes",
+            "source": "client_measured"
+          },
+          "system_swap_used_bytes": {
+            "value": 19572326400.0,
+            "unit": "bytes",
+            "source": "client_measured"
+          }
+        },
+        "thinking_observation": "reasoning_tokens_zero"
+      },
+      "response": null
+    },
+    {
+      "schema_version": "1.0",
+      "id": "669f1fe7-6a25-45c1-8af6-b316fba274a5",
+      "label": "history-4",
+      "model": {
+        "provider": "lmstudio",
+        "name": "qwen/qwen3.5-9b",
+        "base_url": "http://127.0.0.1:1234/v1",
+        "temperature": 0.0,
+        "max_tokens": 128,
+        "request_timeout": null,
+        "inference": {
+          "thinking": "off"
+        }
+      },
+      "context_fingerprint": "600055d390055eb2df0d5de4614e38c661869ce7d4907955d5294f2aa32a88aa",
+      "streaming": true,
+      "status": "completed",
+      "error": null,
+      "metrics": {
+        "schema_version": "1.0",
+        "values": {
+          "first_stream_event_seconds": {
+            "value": 0.28535566618666053,
+            "unit": "seconds",
+            "source": "client_measured"
+          },
+          "first_token_seconds": {
+            "value": 0.28535566618666053,
+            "unit": "seconds",
+            "source": "client_measured"
+          },
+          "first_visible_text_seconds": {
+            "value": 0.28535566618666053,
+            "unit": "seconds",
+            "source": "client_measured"
+          },
+          "input_tokens": {
+            "value": 122.0,
+            "unit": "tokens",
+            "source": "provider_reported"
+          },
+          "output_tokens": {
+            "value": 3.0,
+            "unit": "tokens",
+            "source": "provider_reported"
+          },
+          "reasoning_tokens": {
+            "value": 0.0,
+            "unit": "tokens",
+            "source": "provider_reported"
+          },
+          "end_to_end_seconds": {
+            "value": 0.28999829199165106,
+            "unit": "seconds",
+            "source": "client_measured"
+          },
+          "client_rss_bytes": {
+            "value": 216875008.0,
+            "unit": "bytes",
+            "source": "client_measured"
+          },
+          "sampled_peak_client_rss_bytes": {
+            "value": 216891392.0,
+            "unit": "bytes",
+            "source": "client_measured"
+          },
+          "system_available_bytes": {
+            "value": 2474557440.0,
+            "unit": "bytes",
+            "source": "client_measured"
+          },
+          "minimum_system_available_bytes": {
+            "value": 2474557440.0,
+            "unit": "bytes",
+            "source": "client_measured"
+          },
+          "system_swap_used_bytes": {
+            "value": 19572326400.0,
+            "unit": "bytes",
+            "source": "client_measured"
+          }
+        },
+        "thinking_observation": "reasoning_tokens_zero"
+      },
+      "response": null
+    },
+    {
+      "schema_version": "1.0",
+      "id": "8c8aa3df-b45c-4d3a-8607-85ba39222aee",
+      "label": "history-4",
+      "model": {
+        "provider": "lmstudio",
+        "name": "qwen/qwen3.5-9b",
+        "base_url": "http://127.0.0.1:1234/v1",
+        "temperature": 0.0,
+        "max_tokens": 128,
+        "request_timeout": null,
+        "inference": {
+          "thinking": "off"
+        }
+      },
+      "context_fingerprint": "600055d390055eb2df0d5de4614e38c661869ce7d4907955d5294f2aa32a88aa",
+      "streaming": true,
+      "status": "completed",
+      "error": null,
+      "metrics": {
+        "schema_version": "1.0",
+        "values": {
+          "first_stream_event_seconds": {
+            "value": 0.2972630839794874,
+            "unit": "seconds",
+            "source": "client_measured"
+          },
+          "first_token_seconds": {
+            "value": 0.2972630839794874,
+            "unit": "seconds",
+            "source": "client_measured"
+          },
+          "first_visible_text_seconds": {
+            "value": 0.2972630839794874,
+            "unit": "seconds",
+            "source": "client_measured"
+          },
+          "input_tokens": {
+            "value": 122.0,
+            "unit": "tokens",
+            "source": "provider_reported"
+          },
+          "output_tokens": {
+            "value": 3.0,
+            "unit": "tokens",
+            "source": "provider_reported"
+          },
+          "reasoning_tokens": {
+            "value": 0.0,
+            "unit": "tokens",
+            "source": "provider_reported"
+          },
+          "end_to_end_seconds": {
+            "value": 0.30160308396443725,
+            "unit": "seconds",
+            "source": "client_measured"
+          },
+          "client_rss_bytes": {
+            "value": 216891392.0,
+            "unit": "bytes",
+            "source": "client_measured"
+          },
+          "sampled_peak_client_rss_bytes": {
+            "value": 216891392.0,
+            "unit": "bytes",
+            "source": "client_measured"
+          },
+          "system_available_bytes": {
+            "value": 2474557440.0,
+            "unit": "bytes",
+            "source": "client_measured"
+          },
+          "minimum_system_available_bytes": {
+            "value": 2436153344.0,
+            "unit": "bytes",
+            "source": "client_measured"
+          },
+          "system_swap_used_bytes": {
+            "value": 19538771968.0,
+            "unit": "bytes",
+            "source": "client_measured"
+          }
+        },
+        "thinking_observation": "reasoning_tokens_zero"
+      },
+      "response": null
+    },
+    {
+      "schema_version": "1.0",
+      "id": "53bfd083-f973-445f-8204-4c19ed17644e",
+      "label": "history-4",
+      "model": {
+        "provider": "lmstudio",
+        "name": "qwen/qwen3.5-9b",
+        "base_url": "http://127.0.0.1:1234/v1",
+        "temperature": 0.0,
+        "max_tokens": 128,
+        "request_timeout": null,
+        "inference": {
+          "thinking": "off"
+        }
+      },
+      "context_fingerprint": "600055d390055eb2df0d5de4614e38c661869ce7d4907955d5294f2aa32a88aa",
+      "streaming": true,
+      "status": "completed",
+      "error": null,
+      "metrics": {
+        "schema_version": "1.0",
+        "values": {
+          "first_stream_event_seconds": {
+            "value": 0.2890618327073753,
+            "unit": "seconds",
+            "source": "client_measured"
+          },
+          "first_token_seconds": {
+            "value": 0.2890618327073753,
+            "unit": "seconds",
+            "source": "client_measured"
+          },
+          "first_visible_text_seconds": {
+            "value": 0.2890618327073753,
+            "unit": "seconds",
+            "source": "client_measured"
+          },
+          "input_tokens": {
+            "value": 122.0,
+            "unit": "tokens",
+            "source": "provider_reported"
+          },
+          "output_tokens": {
+            "value": 3.0,
+            "unit": "tokens",
+            "source": "provider_reported"
+          },
+          "reasoning_tokens": {
+            "value": 0.0,
+            "unit": "tokens",
+            "source": "provider_reported"
+          },
+          "end_to_end_seconds": {
+            "value": 0.29378283303231,
+            "unit": "seconds",
+            "source": "client_measured"
+          },
+          "client_rss_bytes": {
+            "value": 216891392.0,
+            "unit": "bytes",
+            "source": "client_measured"
+          },
+          "sampled_peak_client_rss_bytes": {
+            "value": 216891392.0,
+            "unit": "bytes",
+            "source": "client_measured"
+          },
+          "system_available_bytes": {
+            "value": 2436153344.0,
+            "unit": "bytes",
+            "source": "client_measured"
+          },
+          "minimum_system_available_bytes": {
+            "value": 2161164288.0,
+            "unit": "bytes",
+            "source": "client_measured"
+          },
+          "system_swap_used_bytes": {
+            "value": 19538771968.0,
+            "unit": "bytes",
+            "source": "client_measured"
+          }
+        },
+        "thinking_observation": "reasoning_tokens_zero"
+      },
+      "response": null
+    },
+    {
+      "schema_version": "1.0",
+      "id": "78b56216-7a10-4b04-ab9b-60d0d03880dc",
+      "label": "history-12",
+      "model": {
+        "provider": "lmstudio",
+        "name": "qwen/qwen3.5-9b",
+        "base_url": "http://127.0.0.1:1234/v1",
+        "temperature": 0.0,
+        "max_tokens": 128,
+        "request_timeout": null,
+        "inference": {
+          "thinking": "off"
+        }
+      },
+      "context_fingerprint": "396541396ca0cdf0ffb47489b4a73f34c21e8c073e45d64fe154e06af834c2b5",
+      "streaming": true,
+      "status": "completed",
+      "error": null,
+      "metrics": {
+        "schema_version": "1.0",
+        "values": {
+          "first_stream_event_seconds": {
+            "value": 0.29468175023794174,
+            "unit": "seconds",
+            "source": "client_measured"
+          },
+          "first_token_seconds": {
+            "value": 0.29468175023794174,
+            "unit": "seconds",
+            "source": "client_measured"
+          },
+          "first_visible_text_seconds": {
+            "value": 0.29468175023794174,
+            "unit": "seconds",
+            "source": "client_measured"
+          },
+          "input_tokens": {
+            "value": 316.0,
+            "unit": "tokens",
+            "source": "provider_reported"
+          },
+          "output_tokens": {
+            "value": 3.0,
+            "unit": "tokens",
+            "source": "provider_reported"
+          },
+          "reasoning_tokens": {
+            "value": 0.0,
+            "unit": "tokens",
+            "source": "provider_reported"
+          },
+          "end_to_end_seconds": {
+            "value": 0.2985989158041775,
+            "unit": "seconds",
+            "source": "client_measured"
+          },
+          "client_rss_bytes": {
+            "value": 216891392.0,
+            "unit": "bytes",
+            "source": "client_measured"
+          },
+          "sampled_peak_client_rss_bytes": {
+            "value": 216891392.0,
+            "unit": "bytes",
+            "source": "client_measured"
+          },
+          "system_available_bytes": {
+            "value": 2437971968.0,
+            "unit": "bytes",
+            "source": "client_measured"
+          },
+          "minimum_system_available_bytes": {
+            "value": 2437971968.0,
+            "unit": "bytes",
+            "source": "client_measured"
+          },
+          "system_swap_used_bytes": {
+            "value": 19521994752.0,
+            "unit": "bytes",
+            "source": "client_measured"
+          }
+        },
+        "thinking_observation": "reasoning_tokens_zero"
+      },
+      "response": null
+    },
+    {
+      "schema_version": "1.0",
+      "id": "0cceef8a-b739-4964-8589-24677dd71253",
+      "label": "history-12",
+      "model": {
+        "provider": "lmstudio",
+        "name": "qwen/qwen3.5-9b",
+        "base_url": "http://127.0.0.1:1234/v1",
+        "temperature": 0.0,
+        "max_tokens": 128,
+        "request_timeout": null,
+        "inference": {
+          "thinking": "off"
+        }
+      },
+      "context_fingerprint": "396541396ca0cdf0ffb47489b4a73f34c21e8c073e45d64fe154e06af834c2b5",
+      "streaming": true,
+      "status": "completed",
+      "error": null,
+      "metrics": {
+        "schema_version": "1.0",
+        "values": {
+          "first_stream_event_seconds": {
+            "value": 0.2937434995546937,
+            "unit": "seconds",
+            "source": "client_measured"
+          },
+          "first_token_seconds": {
+            "value": 0.2937434995546937,
+            "unit": "seconds",
+            "source": "client_measured"
+          },
+          "first_visible_text_seconds": {
+            "value": 0.2937434995546937,
+            "unit": "seconds",
+            "source": "client_measured"
+          },
+          "input_tokens": {
+            "value": 316.0,
+            "unit": "tokens",
+            "source": "provider_reported"
+          },
+          "output_tokens": {
+            "value": 3.0,
+            "unit": "tokens",
+            "source": "provider_reported"
+          },
+          "reasoning_tokens": {
+            "value": 0.0,
+            "unit": "tokens",
+            "source": "provider_reported"
+          },
+          "end_to_end_seconds": {
+            "value": 0.2992573752999306,
+            "unit": "seconds",
+            "source": "client_measured"
+          },
+          "client_rss_bytes": {
+            "value": 216891392.0,
+            "unit": "bytes",
+            "source": "client_measured"
+          },
+          "sampled_peak_client_rss_bytes": {
+            "value": 216907776.0,
+            "unit": "bytes",
+            "source": "client_measured"
+          },
+          "system_available_bytes": {
+            "value": 2437971968.0,
+            "unit": "bytes",
+            "source": "client_measured"
+          },
+          "minimum_system_available_bytes": {
+            "value": 2437971968.0,
+            "unit": "bytes",
+            "source": "client_measured"
+          },
+          "system_swap_used_bytes": {
+            "value": 19521994752.0,
+            "unit": "bytes",
+            "source": "client_measured"
+          }
+        },
+        "thinking_observation": "reasoning_tokens_zero"
+      },
+      "response": null
+    },
+    {
+      "schema_version": "1.0",
+      "id": "354f6e5d-d621-4877-a451-08ab33c3bbe8",
+      "label": "history-12",
+      "model": {
+        "provider": "lmstudio",
+        "name": "qwen/qwen3.5-9b",
+        "base_url": "http://127.0.0.1:1234/v1",
+        "temperature": 0.0,
+        "max_tokens": 128,
+        "request_timeout": null,
+        "inference": {
+          "thinking": "off"
+        }
+      },
+      "context_fingerprint": "396541396ca0cdf0ffb47489b4a73f34c21e8c073e45d64fe154e06af834c2b5",
+      "streaming": true,
+      "status": "completed",
+      "error": null,
+      "metrics": {
+        "schema_version": "1.0",
+        "values": {
+          "first_stream_event_seconds": {
+            "value": 0.29129625018686056,
+            "unit": "seconds",
+            "source": "client_measured"
+          },
+          "first_token_seconds": {
+            "value": 0.29129625018686056,
+            "unit": "seconds",
+            "source": "client_measured"
+          },
+          "first_visible_text_seconds": {
+            "value": 0.29129625018686056,
+            "unit": "seconds",
+            "source": "client_measured"
+          },
+          "input_tokens": {
+            "value": 316.0,
+            "unit": "tokens",
+            "source": "provider_reported"
+          },
+          "output_tokens": {
+            "value": 3.0,
+            "unit": "tokens",
+            "source": "provider_reported"
+          },
+          "reasoning_tokens": {
+            "value": 0.0,
+            "unit": "tokens",
+            "source": "provider_reported"
+          },
+          "end_to_end_seconds": {
+            "value": 0.2968050832860172,
+            "unit": "seconds",
+            "source": "client_measured"
+          },
+          "client_rss_bytes": {
+            "value": 216907776.0,
+            "unit": "bytes",
+            "source": "client_measured"
+          },
+          "sampled_peak_client_rss_bytes": {
+            "value": 216940544.0,
+            "unit": "bytes",
+            "source": "client_measured"
+          },
+          "system_available_bytes": {
+            "value": 2437971968.0,
+            "unit": "bytes",
+            "source": "client_measured"
+          },
+          "minimum_system_available_bytes": {
+            "value": 2174730240.0,
+            "unit": "bytes",
+            "source": "client_measured"
+          },
+          "system_swap_used_bytes": {
+            "value": 19521994752.0,
+            "unit": "bytes",
+            "source": "client_measured"
+          }
+        },
+        "thinking_observation": "reasoning_tokens_zero"
+      },
+      "response": null
+    }
+  ],
+  "groups": {
+    "history-0": {
+      "schema_version": "1.0",
+      "samples": 3,
+      "completed": 3,
+      "failed": 0,
+      "percentile_method": "nearest_rank",
+      "metrics": {
+        "client_rss_bytes:client_measured": {
+          "count": 3,
+          "unit": "bytes",
+          "source": "client_measured",
+          "p50": 216776704.0,
+          "p95": 216825856.0,
+          "p99": 216825856.0
+        },
+        "end_to_end_seconds:client_measured": {
+          "count": 3,
+          "unit": "seconds",
+          "source": "client_measured",
+          "p50": 0.1918810410425067,
+          "p95": 0.19355820817872882,
+          "p99": 0.19355820817872882
+        },
+        "first_stream_event_seconds:client_measured": {
+          "count": 3,
+          "unit": "seconds",
+          "source": "client_measured",
+          "p50": 0.18787720799446106,
+          "p95": 0.18838316667824984,
+          "p99": 0.18838316667824984
+        },
+        "first_token_seconds:client_measured": {
+          "count": 3,
+          "unit": "seconds",
+          "source": "client_measured",
+          "p50": 0.18787720799446106,
+          "p95": 0.18838316667824984,
+          "p99": 0.18838316667824984
+        },
+        "first_visible_text_seconds:client_measured": {
+          "count": 3,
+          "unit": "seconds",
+          "source": "client_measured",
+          "p50": 0.18787720799446106,
+          "p95": 0.18838316667824984,
+          "p99": 0.18838316667824984
+        },
+        "input_tokens:provider_reported": {
+          "count": 3,
+          "unit": "tokens",
+          "source": "provider_reported",
+          "p50": 26.0,
+          "p95": 26.0,
+          "p99": 26.0
+        },
+        "minimum_system_available_bytes:client_measured": {
+          "count": 3,
+          "unit": "bytes",
+          "source": "client_measured",
+          "p50": 2329346048.0,
+          "p95": 2474557440.0,
+          "p99": 2474557440.0
+        },
+        "output_tokens:provider_reported": {
+          "count": 3,
+          "unit": "tokens",
+          "source": "provider_reported",
+          "p50": 2.0,
+          "p95": 2.0,
+          "p99": 2.0
+        },
+        "reasoning_tokens:provider_reported": {
+          "count": 3,
+          "unit": "tokens",
+          "source": "provider_reported",
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0
+        },
+        "sampled_peak_client_rss_bytes:client_measured": {
+          "count": 3,
+          "unit": "bytes",
+          "source": "client_measured",
+          "p50": 216825856.0,
+          "p95": 216875008.0,
+          "p99": 216875008.0
+        },
+        "system_available_bytes:client_measured": {
+          "count": 3,
+          "unit": "bytes",
+          "source": "client_measured",
+          "p50": 2474557440.0,
+          "p95": 2479898624.0,
+          "p99": 2479898624.0
+        },
+        "system_swap_used_bytes:client_measured": {
+          "count": 3,
+          "unit": "bytes",
+          "source": "client_measured",
+          "p50": 19572326400.0,
+          "p95": 19572326400.0,
+          "p99": 19572326400.0
+        }
+      }
+    },
+    "history-4": {
+      "schema_version": "1.0",
+      "samples": 3,
+      "completed": 3,
+      "failed": 0,
+      "percentile_method": "nearest_rank",
+      "metrics": {
+        "client_rss_bytes:client_measured": {
+          "count": 3,
+          "unit": "bytes",
+          "source": "client_measured",
+          "p50": 216891392.0,
+          "p95": 216891392.0,
+          "p99": 216891392.0
+        },
+        "end_to_end_seconds:client_measured": {
+          "count": 3,
+          "unit": "seconds",
+          "source": "client_measured",
+          "p50": 0.29378283303231,
+          "p95": 0.30160308396443725,
+          "p99": 0.30160308396443725
+        },
+        "first_stream_event_seconds:client_measured": {
+          "count": 3,
+          "unit": "seconds",
+          "source": "client_measured",
+          "p50": 0.2890618327073753,
+          "p95": 0.2972630839794874,
+          "p99": 0.2972630839794874
+        },
+        "first_token_seconds:client_measured": {
+          "count": 3,
+          "unit": "seconds",
+          "source": "client_measured",
+          "p50": 0.2890618327073753,
+          "p95": 0.2972630839794874,
+          "p99": 0.2972630839794874
+        },
+        "first_visible_text_seconds:client_measured": {
+          "count": 3,
+          "unit": "seconds",
+          "source": "client_measured",
+          "p50": 0.2890618327073753,
+          "p95": 0.2972630839794874,
+          "p99": 0.2972630839794874
+        },
+        "input_tokens:provider_reported": {
+          "count": 3,
+          "unit": "tokens",
+          "source": "provider_reported",
+          "p50": 122.0,
+          "p95": 122.0,
+          "p99": 122.0
+        },
+        "minimum_system_available_bytes:client_measured": {
+          "count": 3,
+          "unit": "bytes",
+          "source": "client_measured",
+          "p50": 2436153344.0,
+          "p95": 2474557440.0,
+          "p99": 2474557440.0
+        },
+        "output_tokens:provider_reported": {
+          "count": 3,
+          "unit": "tokens",
+          "source": "provider_reported",
+          "p50": 3.0,
+          "p95": 3.0,
+          "p99": 3.0
+        },
+        "reasoning_tokens:provider_reported": {
+          "count": 3,
+          "unit": "tokens",
+          "source": "provider_reported",
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0
+        },
+        "sampled_peak_client_rss_bytes:client_measured": {
+          "count": 3,
+          "unit": "bytes",
+          "source": "client_measured",
+          "p50": 216891392.0,
+          "p95": 216891392.0,
+          "p99": 216891392.0
+        },
+        "system_available_bytes:client_measured": {
+          "count": 3,
+          "unit": "bytes",
+          "source": "client_measured",
+          "p50": 2474557440.0,
+          "p95": 2474557440.0,
+          "p99": 2474557440.0
+        },
+        "system_swap_used_bytes:client_measured": {
+          "count": 3,
+          "unit": "bytes",
+          "source": "client_measured",
+          "p50": 19538771968.0,
+          "p95": 19572326400.0,
+          "p99": 19572326400.0
+        }
+      }
+    },
+    "history-12": {
+      "schema_version": "1.0",
+      "samples": 3,
+      "completed": 3,
+      "failed": 0,
+      "percentile_method": "nearest_rank",
+      "metrics": {
+        "client_rss_bytes:client_measured": {
+          "count": 3,
+          "unit": "bytes",
+          "source": "client_measured",
+          "p50": 216891392.0,
+          "p95": 216907776.0,
+          "p99": 216907776.0
+        },
+        "end_to_end_seconds:client_measured": {
+          "count": 3,
+          "unit": "seconds",
+          "source": "client_measured",
+          "p50": 0.2985989158041775,
+          "p95": 0.2992573752999306,
+          "p99": 0.2992573752999306
+        },
+        "first_stream_event_seconds:client_measured": {
+          "count": 3,
+          "unit": "seconds",
+          "source": "client_measured",
+          "p50": 0.2937434995546937,
+          "p95": 0.29468175023794174,
+          "p99": 0.29468175023794174
+        },
+        "first_token_seconds:client_measured": {
+          "count": 3,
+          "unit": "seconds",
+          "source": "client_measured",
+          "p50": 0.2937434995546937,
+          "p95": 0.29468175023794174,
+          "p99": 0.29468175023794174
+        },
+        "first_visible_text_seconds:client_measured": {
+          "count": 3,
+          "unit": "seconds",
+          "source": "client_measured",
+          "p50": 0.2937434995546937,
+          "p95": 0.29468175023794174,
+          "p99": 0.29468175023794174
+        },
+        "input_tokens:provider_reported": {
+          "count": 3,
+          "unit": "tokens",
+          "source": "provider_reported",
+          "p50": 316.0,
+          "p95": 316.0,
+          "p99": 316.0
+        },
+        "minimum_system_available_bytes:client_measured": {
+          "count": 3,
+          "unit": "bytes",
+          "source": "client_measured",
+          "p50": 2437971968.0,
+          "p95": 2437971968.0,
+          "p99": 2437971968.0
+        },
+        "output_tokens:provider_reported": {
+          "count": 3,
+          "unit": "tokens",
+          "source": "provider_reported",
+          "p50": 3.0,
+          "p95": 3.0,
+          "p99": 3.0
+        },
+        "reasoning_tokens:provider_reported": {
+          "count": 3,
+          "unit": "tokens",
+          "source": "provider_reported",
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0
+        },
+        "sampled_peak_client_rss_bytes:client_measured": {
+          "count": 3,
+          "unit": "bytes",
+          "source": "client_measured",
+          "p50": 216907776.0,
+          "p95": 216940544.0,
+          "p99": 216940544.0
+        },
+        "system_available_bytes:client_measured": {
+          "count": 3,
+          "unit": "bytes",
+          "source": "client_measured",
+          "p50": 2437971968.0,
+          "p95": 2437971968.0,
+          "p99": 2437971968.0
+        },
+        "system_swap_used_bytes:client_measured": {
+          "count": 3,
+          "unit": "bytes",
+          "source": "client_measured",
+          "p50": 19521994752.0,
+          "p95": 19521994752.0,
+          "p99": 19521994752.0
+        }
+      }
+    }
+  },
+  "concurrency": 1,
+  "batch_wall_seconds": 2.370595958083868,
+  "completed_requests_per_second": 3.7965136864886166,
+  "aggregate_output_tokens_per_second": 10.124036497302978
+}

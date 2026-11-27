@@ -7,6 +7,8 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from ..core.config import ModelConfig
+from ..inference.capabilities import CapabilityResolver
+from ..llm.errors import CapabilityError
 from ..llm.providers import LOCAL
 from .registry import AgentRegistry
 
@@ -19,11 +21,36 @@ class DiscoveryRequest(BaseModel):
     base_url: str | None = Field(default=None, max_length=1000)
 
 
+class CapabilityRequest(DiscoveryRequest):
+    name: str = Field(min_length=1, max_length=300)
+
+
 def endpoint(model: ModelConfig) -> str:
     return (str(model.base_url) if model.base_url else LOCAL[model.provider][1]).rstrip("/")
 
 
 def routes(app: FastAPI, registry: AgentRegistry) -> None:
+    resolver = CapabilityResolver()
+
+    @app.post("/api/agents/{agent_id}/inference-capabilities")
+    async def inference_capabilities(agent_id: str, command: CapabilityRequest) -> dict:
+        registration = registry.agents.get(agent_id)
+        if registration is None:
+            raise HTTPException(404, "Unknown registered agent")
+        try:
+            model = ModelConfig(
+                provider=command.provider, name=command.name, base_url=command.base_url
+            )
+            if registration.model.provider in LM_STUDIO and endpoint(
+                registration.model
+            ) == endpoint(model):
+                model = model.model_copy(update={"api_key": registration.model.api_key})
+            return (await resolver.resolve(model)).model_dump(mode="json")
+        except ValidationError:
+            raise HTTPException(422, "Invalid model capability settings") from None
+        except CapabilityError:
+            return {"thinking_modes": [], "thinking_default": None, "source": "unavailable"}
+
     @app.post("/api/agents/{agent_id}/models")
     async def discover(agent_id: str, command: DiscoveryRequest) -> dict:
         registration = registry.agents.get(agent_id)

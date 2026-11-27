@@ -288,3 +288,7 @@ See [reliability and invocation inspection](docs/reliability-observability.md).
 For the reasoning behind these boundaries, observed model failures, benchmarks and interview
 questions, read the living [engineering lessons](docs/engineering-lessons.md). Future meaningful
 failures and architectural decisions should add evidence there, preserving earlier context.
+
+### Inference profiling (M4.6)
+
+See [profiling API and controls](docs/inference-optimization.md) and the [measured benchmark report](docs/inference-benchmark-report.md). Memory sampling is optional: `pip install ".[llm,inference]"`. Studio exposes supported thinking controls without changing provider defaults.

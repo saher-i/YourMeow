@@ -1,0 +1,29 @@
+{
+  "liquid-baseline": {
+    "samples": 18,
+    "errors": 0,
+    "median_ms": 582.4148126412183,
+    "mean_input": 1212.888888888889,
+    "mean_output": 51.888888888888886,
+    "reported_reasoning_samples": 18,
+    "mean_reasoning": 0.0
+  },
+  "qwen-baseline": {
+    "samples": 18,
+    "errors": 0,
+    "median_ms": 7897.319645388052,
+    "mean_input": 1309.0555555555557,
+    "mean_output": 221.72222222222223,
+    "reported_reasoning_samples": 18,
+    "mean_reasoning": 150.88888888888889
+  },
+  "qwen-off-verified": {
+    "samples": 18,
+    "errors": 0,
+    "median_ms": 2331.7470205947757,
+    "mean_input": 1311.0555555555557,
+    "mean_output": 61.94444444444444,
+    "reported_reasoning_samples": 18,
+    "mean_reasoning": 0.0
+  }
+}

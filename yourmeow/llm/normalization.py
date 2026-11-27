@@ -6,6 +6,7 @@ from typing import Any
 from pydantic import ValidationError
 
 from ..core.models import AgentResponse, Message, TokenUsage, ToolCallRequest
+from ..inference.normalization import provider_metrics
 from .errors import InvalidResponseError, MalformedToolArgumentsError
 
 
@@ -49,6 +50,7 @@ def normalize(raw: Any) -> AgentResponse:
             finish_reason=get(choice, "finish_reason") or "unknown",
             usage=usage(get(raw, "usage")),
             model=get(raw, "model"),
+            inference_metrics=provider_metrics(raw),
         )
     except (ValidationError, TypeError, AttributeError):
         raise InvalidResponseError("Invalid normalized provider response.") from None

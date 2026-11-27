@@ -548,3 +548,28 @@ async def test_cancellation_during_terminal_persistence_keeps_actual_completion(
     assert (await repo.history(handle.session.id))[-1].role == "assistant"
     repo.save = original
     await service.aclose()
+
+
+@pytest.mark.parametrize("mode", ["full", "metadata", "off"])
+async def test_inference_measurements_record_without_content_leak(repo, mode):
+    from yourmeow.inference import ProfilingBackend
+    from yourmeow.inference.normalization import provider_metrics
+
+    metrics = provider_metrics(
+        {"usage": {"completion_tokens": 2, "completion_tokens_details": {"reasoning_tokens": 0}}}
+    )
+    backend = ProfilingBackend(
+        Script([AgentResponse(content="private output", inference_metrics=metrics)])
+    )
+    service = SessionService(repo)
+    handle = await service.create("notebook", "Notebook", policy=RecordingPolicy(mode=mode))
+    result = await service.execution(handle, agent(backend), "private input").run()
+    assert result.status == "completed"
+    if mode == "off":
+        assert await repo.list("sessions") == []
+    else:
+        saved = await export_session(repo, handle.session.id)
+        invocation = saved["runs"][0]["model_invocations"][0]
+        assert invocation["inference_metrics"]["values"]["reasoning_tokens"]["value"] == 0
+        assert ("private output" in json_export(saved)) == (mode == "full")
+    await service.aclose()

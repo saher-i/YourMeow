@@ -1,0 +1,578 @@
+[
+  {
+    "resident_before_pair": true,
+    "schema_version": "1.0",
+    "id": "674b6271-51aa-4d6f-bd6c-8ed2afd59c16",
+    "label": "first-request",
+    "model": {
+      "provider": "lmstudio",
+      "name": "liquid/lfm2.5-1.2b",
+      "base_url": "http://127.0.0.1:1234/v1",
+      "temperature": 0.0,
+      "max_tokens": 128,
+      "request_timeout": null,
+      "inference": null
+    },
+    "context_fingerprint": "aba44fd7d2e5dd0875ac71edff1d613e871e12596dd5656de424773b7b64ea2a",
+    "streaming": false,
+    "status": "completed",
+    "error": null,
+    "metrics": {
+      "schema_version": "1.0",
+      "values": {
+        "input_tokens": {
+          "value": 16.0,
+          "unit": "tokens",
+          "source": "provider_reported"
+        },
+        "output_tokens": {
+          "value": 2.0,
+          "unit": "tokens",
+          "source": "provider_reported"
+        },
+        "reasoning_tokens": {
+          "value": 0.0,
+          "unit": "tokens",
+          "source": "provider_reported"
+        },
+        "end_to_end_seconds": {
+          "value": 4.917168875224888,
+          "unit": "seconds",
+          "source": "client_measured"
+        },
+        "client_rss_bytes": {
+          "value": 207880192.0,
+          "unit": "bytes",
+          "source": "client_measured"
+        },
+        "sampled_peak_client_rss_bytes": {
+          "value": 228589568.0,
+          "unit": "bytes",
+          "source": "client_measured"
+        },
+        "system_available_bytes": {
+          "value": 2514960384.0,
+          "unit": "bytes",
+          "source": "client_measured"
+        },
+        "minimum_system_available_bytes": {
+          "value": 2262106112.0,
+          "unit": "bytes",
+          "source": "client_measured"
+        },
+        "system_swap_used_bytes": {
+          "value": 19691798528.0,
+          "unit": "bytes",
+          "source": "client_measured"
+        }
+      },
+      "thinking_observation": "reasoning_tokens_zero"
+    },
+    "response": null
+  },
+  {
+    "resident_before_pair": true,
+    "schema_version": "1.0",
+    "id": "4736f445-5d6e-46b9-bbf5-734516f14fad",
+    "label": "immediate-repeat",
+    "model": {
+      "provider": "lmstudio",
+      "name": "liquid/lfm2.5-1.2b",
+      "base_url": "http://127.0.0.1:1234/v1",
+      "temperature": 0.0,
+      "max_tokens": 128,
+      "request_timeout": null,
+      "inference": null
+    },
+    "context_fingerprint": "aba44fd7d2e5dd0875ac71edff1d613e871e12596dd5656de424773b7b64ea2a",
+    "streaming": false,
+    "status": "completed",
+    "error": null,
+    "metrics": {
+      "schema_version": "1.0",
+      "values": {
+        "input_tokens": {
+          "value": 16.0,
+          "unit": "tokens",
+          "source": "provider_reported"
+        },
+        "output_tokens": {
+          "value": 2.0,
+          "unit": "tokens",
+          "source": "provider_reported"
+        },
+        "reasoning_tokens": {
+          "value": 0.0,
+          "unit": "tokens",
+          "source": "provider_reported"
+        },
+        "end_to_end_seconds": {
+          "value": 0.05212416686117649,
+          "unit": "seconds",
+          "source": "client_measured"
+        },
+        "client_rss_bytes": {
+          "value": 211599360.0,
+          "unit": "bytes",
+          "source": "client_measured"
+        },
+        "sampled_peak_client_rss_bytes": {
+          "value": 211746816.0,
+          "unit": "bytes",
+          "source": "client_measured"
+        },
+        "system_available_bytes": {
+          "value": 2272083968.0,
+          "unit": "bytes",
+          "source": "client_measured"
+        },
+        "minimum_system_available_bytes": {
+          "value": 2272083968.0,
+          "unit": "bytes",
+          "source": "client_measured"
+        },
+        "system_swap_used_bytes": {
+          "value": 19661062144.0,
+          "unit": "bytes",
+          "source": "client_measured"
+        }
+      },
+      "thinking_observation": "reasoning_tokens_zero"
+    },
+    "response": null
+  },
+  {
+    "resident_before_pair": true,
+    "schema_version": "1.0",
+    "id": "e243186b-67e9-4456-b665-934202f90c81",
+    "label": "first-request",
+    "model": {
+      "provider": "lmstudio",
+      "name": "qwen/qwen3.5-9b",
+      "base_url": "http://127.0.0.1:1234/v1",
+      "temperature": 0.0,
+      "max_tokens": 128,
+      "request_timeout": null,
+      "inference": {
+        "thinking": "off"
+      }
+    },
+    "context_fingerprint": "aba44fd7d2e5dd0875ac71edff1d613e871e12596dd5656de424773b7b64ea2a",
+    "streaming": false,
+    "status": "completed",
+    "error": null,
+    "metrics": {
+      "schema_version": "1.0",
+      "values": {
+        "input_tokens": {
+          "value": 19.0,
+          "unit": "tokens",
+          "source": "provider_reported"
+        },
+        "output_tokens": {
+          "value": 2.0,
+          "unit": "tokens",
+          "source": "provider_reported"
+        },
+        "reasoning_tokens": {
+          "value": 0.0,
+          "unit": "tokens",
+          "source": "provider_reported"
+        },
+        "end_to_end_seconds": {
+          "value": 13.189709917176515,
+          "unit": "seconds",
+          "source": "client_measured"
+        },
+        "client_rss_bytes": {
+          "value": 211763200.0,
+          "unit": "bytes",
+          "source": "client_measured"
+        },
+        "sampled_peak_client_rss_bytes": {
+          "value": 213188608.0,
+          "unit": "bytes",
+          "source": "client_measured"
+        },
+        "system_available_bytes": {
+          "value": 2272083968.0,
+          "unit": "bytes",
+          "source": "client_measured"
+        },
+        "minimum_system_available_bytes": {
+          "value": 1697628160.0,
+          "unit": "bytes",
+          "source": "client_measured"
+        },
+        "system_swap_used_bytes": {
+          "value": 18919129088.0,
+          "unit": "bytes",
+          "source": "client_measured"
+        }
+      },
+      "thinking_observation": "reasoning_tokens_zero"
+    },
+    "response": null
+  },
+  {
+    "resident_before_pair": true,
+    "schema_version": "1.0",
+    "id": "18b336a2-3998-444e-b70a-0430898aec11",
+    "label": "immediate-repeat",
+    "model": {
+      "provider": "lmstudio",
+      "name": "qwen/qwen3.5-9b",
+      "base_url": "http://127.0.0.1:1234/v1",
+      "temperature": 0.0,
+      "max_tokens": 128,
+      "request_timeout": null,
+      "inference": {
+        "thinking": "off"
+      }
+    },
+    "context_fingerprint": "aba44fd7d2e5dd0875ac71edff1d613e871e12596dd5656de424773b7b64ea2a",
+    "streaming": false,
+    "status": "completed",
+    "error": null,
+    "metrics": {
+      "schema_version": "1.0",
+      "values": {
+        "input_tokens": {
+          "value": 19.0,
+          "unit": "tokens",
+          "source": "provider_reported"
+        },
+        "output_tokens": {
+          "value": 2.0,
+          "unit": "tokens",
+          "source": "provider_reported"
+        },
+        "reasoning_tokens": {
+          "value": 0.0,
+          "unit": "tokens",
+          "source": "provider_reported"
+        },
+        "end_to_end_seconds": {
+          "value": 0.3438095832243562,
+          "unit": "seconds",
+          "source": "client_measured"
+        },
+        "client_rss_bytes": {
+          "value": 59424768.0,
+          "unit": "bytes",
+          "source": "client_measured"
+        },
+        "sampled_peak_client_rss_bytes": {
+          "value": 71073792.0,
+          "unit": "bytes",
+          "source": "client_measured"
+        },
+        "system_available_bytes": {
+          "value": 1697660928.0,
+          "unit": "bytes",
+          "source": "client_measured"
+        },
+        "minimum_system_available_bytes": {
+          "value": 1575649280.0,
+          "unit": "bytes",
+          "source": "client_measured"
+        },
+        "system_swap_used_bytes": {
+          "value": 18784845824.0,
+          "unit": "bytes",
+          "source": "client_measured"
+        }
+      },
+      "thinking_observation": "reasoning_tokens_zero"
+    },
+    "response": null
+  },
+  {
+    "resident_before_pair": true,
+    "schema_version": "1.0",
+    "id": "72f9b181-0736-497c-92c6-baf2b2b23444",
+    "label": "first-request",
+    "model": {
+      "provider": "lmstudio",
+      "name": "liquid/lfm2.5-1.2b",
+      "base_url": "http://127.0.0.1:1234/v1",
+      "temperature": 0.0,
+      "max_tokens": 128,
+      "request_timeout": null,
+      "inference": null
+    },
+    "context_fingerprint": "aba44fd7d2e5dd0875ac71edff1d613e871e12596dd5656de424773b7b64ea2a",
+    "streaming": false,
+    "status": "completed",
+    "error": null,
+    "metrics": {
+      "schema_version": "1.0",
+      "values": {
+        "input_tokens": {
+          "value": 16.0,
+          "unit": "tokens",
+          "source": "provider_reported"
+        },
+        "output_tokens": {
+          "value": 2.0,
+          "unit": "tokens",
+          "source": "provider_reported"
+        },
+        "reasoning_tokens": {
+          "value": 0.0,
+          "unit": "tokens",
+          "source": "provider_reported"
+        },
+        "end_to_end_seconds": {
+          "value": 0.24293208308517933,
+          "unit": "seconds",
+          "source": "client_measured"
+        },
+        "client_rss_bytes": {
+          "value": 72269824.0,
+          "unit": "bytes",
+          "source": "client_measured"
+        },
+        "sampled_peak_client_rss_bytes": {
+          "value": 72433664.0,
+          "unit": "bytes",
+          "source": "client_measured"
+        },
+        "system_available_bytes": {
+          "value": 1582825472.0,
+          "unit": "bytes",
+          "source": "client_measured"
+        },
+        "minimum_system_available_bytes": {
+          "value": 1490026496.0,
+          "unit": "bytes",
+          "source": "client_measured"
+        },
+        "system_swap_used_bytes": {
+          "value": 18726125568.0,
+          "unit": "bytes",
+          "source": "client_measured"
+        }
+      },
+      "thinking_observation": "reasoning_tokens_zero"
+    },
+    "response": null
+  },
+  {
+    "resident_before_pair": true,
+    "schema_version": "1.0",
+    "id": "1a0c7ca9-be50-4b11-bb2f-7412b016be8d",
+    "label": "immediate-repeat",
+    "model": {
+      "provider": "lmstudio",
+      "name": "liquid/lfm2.5-1.2b",
+      "base_url": "http://127.0.0.1:1234/v1",
+      "temperature": 0.0,
+      "max_tokens": 128,
+      "request_timeout": null,
+      "inference": null
+    },
+    "context_fingerprint": "aba44fd7d2e5dd0875ac71edff1d613e871e12596dd5656de424773b7b64ea2a",
+    "streaming": false,
+    "status": "completed",
+    "error": null,
+    "metrics": {
+      "schema_version": "1.0",
+      "values": {
+        "input_tokens": {
+          "value": 16.0,
+          "unit": "tokens",
+          "source": "provider_reported"
+        },
+        "output_tokens": {
+          "value": 2.0,
+          "unit": "tokens",
+          "source": "provider_reported"
+        },
+        "reasoning_tokens": {
+          "value": 0.0,
+          "unit": "tokens",
+          "source": "provider_reported"
+        },
+        "end_to_end_seconds": {
+          "value": 0.05366037506610155,
+          "unit": "seconds",
+          "source": "client_measured"
+        },
+        "client_rss_bytes": {
+          "value": 72433664.0,
+          "unit": "bytes",
+          "source": "client_measured"
+        },
+        "sampled_peak_client_rss_bytes": {
+          "value": 74842112.0,
+          "unit": "bytes",
+          "source": "client_measured"
+        },
+        "system_available_bytes": {
+          "value": 1490436096.0,
+          "unit": "bytes",
+          "source": "client_measured"
+        },
+        "minimum_system_available_bytes": {
+          "value": 1490436096.0,
+          "unit": "bytes",
+          "source": "client_measured"
+        },
+        "system_swap_used_bytes": {
+          "value": 18726125568.0,
+          "unit": "bytes",
+          "source": "client_measured"
+        }
+      },
+      "thinking_observation": "reasoning_tokens_zero"
+    },
+    "response": null
+  },
+  {
+    "resident_before_pair": true,
+    "schema_version": "1.0",
+    "id": "a7823c7f-10cc-4a01-aa92-4f73a4f190b3",
+    "label": "first-request",
+    "model": {
+      "provider": "lmstudio",
+      "name": "qwen/qwen3.5-9b",
+      "base_url": "http://127.0.0.1:1234/v1",
+      "temperature": 0.0,
+      "max_tokens": 128,
+      "request_timeout": null,
+      "inference": {
+        "thinking": "off"
+      }
+    },
+    "context_fingerprint": "aba44fd7d2e5dd0875ac71edff1d613e871e12596dd5656de424773b7b64ea2a",
+    "streaming": false,
+    "status": "completed",
+    "error": null,
+    "metrics": {
+      "schema_version": "1.0",
+      "values": {
+        "input_tokens": {
+          "value": 19.0,
+          "unit": "tokens",
+          "source": "provider_reported"
+        },
+        "output_tokens": {
+          "value": 2.0,
+          "unit": "tokens",
+          "source": "provider_reported"
+        },
+        "reasoning_tokens": {
+          "value": 0.0,
+          "unit": "tokens",
+          "source": "provider_reported"
+        },
+        "end_to_end_seconds": {
+          "value": 0.1917872498743236,
+          "unit": "seconds",
+          "source": "client_measured"
+        },
+        "client_rss_bytes": {
+          "value": 74874880.0,
+          "unit": "bytes",
+          "source": "client_measured"
+        },
+        "sampled_peak_client_rss_bytes": {
+          "value": 74874880.0,
+          "unit": "bytes",
+          "source": "client_measured"
+        },
+        "system_available_bytes": {
+          "value": 1490436096.0,
+          "unit": "bytes",
+          "source": "client_measured"
+        },
+        "minimum_system_available_bytes": {
+          "value": 1490436096.0,
+          "unit": "bytes",
+          "source": "client_measured"
+        },
+        "system_swap_used_bytes": {
+          "value": 18684182528.0,
+          "unit": "bytes",
+          "source": "client_measured"
+        }
+      },
+      "thinking_observation": "reasoning_tokens_zero"
+    },
+    "response": null
+  },
+  {
+    "resident_before_pair": true,
+    "schema_version": "1.0",
+    "id": "c0d6a4ad-a4b9-406d-bb76-53d9dcbba636",
+    "label": "immediate-repeat",
+    "model": {
+      "provider": "lmstudio",
+      "name": "qwen/qwen3.5-9b",
+      "base_url": "http://127.0.0.1:1234/v1",
+      "temperature": 0.0,
+      "max_tokens": 128,
+      "request_timeout": null,
+      "inference": {
+        "thinking": "off"
+      }
+    },
+    "context_fingerprint": "aba44fd7d2e5dd0875ac71edff1d613e871e12596dd5656de424773b7b64ea2a",
+    "streaming": false,
+    "status": "completed",
+    "error": null,
+    "metrics": {
+      "schema_version": "1.0",
+      "values": {
+        "input_tokens": {
+          "value": 19.0,
+          "unit": "tokens",
+          "source": "provider_reported"
+        },
+        "output_tokens": {
+          "value": 2.0,
+          "unit": "tokens",
+          "source": "provider_reported"
+        },
+        "reasoning_tokens": {
+          "value": 0.0,
+          "unit": "tokens",
+          "source": "provider_reported"
+        },
+        "end_to_end_seconds": {
+          "value": 0.19060104107484221,
+          "unit": "seconds",
+          "source": "client_measured"
+        },
+        "client_rss_bytes": {
+          "value": 74842112.0,
+          "unit": "bytes",
+          "source": "client_measured"
+        },
+        "sampled_peak_client_rss_bytes": {
+          "value": 74842112.0,
+          "unit": "bytes",
+          "source": "client_measured"
+        },
+        "system_available_bytes": {
+          "value": 1490436096.0,
+          "unit": "bytes",
+          "source": "client_measured"
+        },
+        "minimum_system_available_bytes": {
+          "value": 1490436096.0,
+          "unit": "bytes",
+          "source": "client_measured"
+        },
+        "system_swap_used_bytes": {
+          "value": 18650628096.0,
+          "unit": "bytes",
+          "source": "client_measured"
+        }
+      },
+      "thinking_observation": "reasoning_tokens_zero"
+    },
+    "response": null
+  }
+]

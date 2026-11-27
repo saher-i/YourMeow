@@ -207,3 +207,42 @@ def test_switching_models_preserves_history_and_records_each_actual_model(tmp_pa
             invocation = saved["model_invocations"][0]
             assert invocation["requested_model"] == expected
             assert invocation["actual_model"] == f"reported-lm_studio/{expected}"
+
+
+def test_inference_capabilities_are_metadata_only_and_credential_safe(monkeypatch):
+    requests = []
+
+    def handler(request):
+        requests.append(request)
+        return httpx.Response(
+            200,
+            json={
+                "models": [
+                    {
+                        "key": "original",
+                        "format": "mlx",
+                        "capabilities": {
+                            "reasoning": {"allowed_options": ["off", "on"], "default": "on"}
+                        },
+                        "authorization": "never return",
+                    }
+                ]
+            },
+        )
+
+    studio, _ = setup(monkeypatch, handler)
+    with TestClient(studio.app) as client:
+        result = client.post(
+            "/api/agents/agent/inference-capabilities",
+            json={"provider": "lmstudio", "name": "original"},
+        )
+        assert result.status_code == 200
+        assert result.json()["thinking_modes"] == ["off", "on"]
+        assert str(requests[0].url) == "http://localhost:1234/api/v1/models"
+        assert requests[0].headers["authorization"] == "Bearer server-secret"
+        assert "secret" not in result.text and "never return" not in result.text
+        missing = client.post(
+            "/api/agents/agent/inference-capabilities",
+            json={"provider": "lmstudio", "name": "missing"},
+        )
+        assert missing.json()["source"] == "unavailable"

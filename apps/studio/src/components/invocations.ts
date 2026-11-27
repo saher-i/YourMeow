@@ -4,6 +4,7 @@ import type {
   ToolResult,
   Usage,
   ModelSettings,
+  InferenceMetrics,
 } from "../types";
 
 export interface InputMessage {
@@ -32,6 +33,7 @@ export interface Invocation {
   time_to_first_token_seconds?: number | null;
   prompt_fingerprint?: string | null;
   request_provenance?: Record<string, unknown> | null;
+  inference_metrics?: InferenceMetrics | null;
   error?: string | null;
 }
 export interface Execution {
@@ -114,6 +116,7 @@ export function invocationGroups(
                   : "running",
             duration_seconds: done?.duration_seconds,
             usage: done?.usage,
+            inference_metrics: done?.inference_metrics,
             response: calls.length
               ? { content: "", tool_calls: calls, finish_reason: "unavailable" }
               : null,

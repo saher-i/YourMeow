@@ -6,7 +6,7 @@ jobs:
     strategy:
       matrix:
         python: ['3.11', '3.13']
-        extras: ['dev', 'llm,dev', 'runtime,dev', 'llm,runtime,dev', 'runtime,studio,dev', 'llm,runtime,studio,dev', 'sessions,dev', 'runtime,sessions,dev', 'studio,sessions,dev', 'llm,runtime,studio,sessions,dev']
+        extras: ['dev', 'llm,dev', 'runtime,dev', 'llm,runtime,dev', 'runtime,studio,dev', 'llm,runtime,studio,dev', 'sessions,dev', 'runtime,sessions,dev', 'studio,sessions,dev', 'llm,runtime,studio,sessions,dev', 'inference,dev', 'llm,runtime,studio,sessions,inference,dev']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

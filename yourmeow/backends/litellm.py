@@ -9,6 +9,9 @@ from typing import Any
 
 from ..core.config import AgentConfig
 from ..core.models import AgentResponse, Message, StreamEvent, ToolDefinition
+from ..inference.capabilities import CapabilityResolver
+from ..inference.models import InferenceMetrics
+from ..inference.normalization import client_metrics, provider_metrics
 from ..llm.errors import (
     InvalidResponseError,
     LLMError,
@@ -42,6 +45,7 @@ class LiteLLMBackend:
         self._retry_delay = retry_delay
         self._logger = logger
         self._closed = False
+        self._capabilities = CapabilityResolver()
 
     def _params(
         self, config: AgentConfig, messages: Sequence[Message], tools: Sequence[ToolDefinition]
@@ -110,13 +114,18 @@ class LiteLLMBackend:
     async def run(
         self, *, config: AgentConfig, messages: Sequence[Message], tools: Sequence[ToolDefinition]
     ) -> AgentResponse:
-        params = self._params(config, messages, tools)
         started = monotonic()
+        await self._capabilities.validate(config.model)
+        params = self._params(config, messages, tools)
         for attempt in range(self._max_retries + 1):
             error = None
             try:
                 raw = await self._llm.acompletion(**params)
                 response = normalize(raw)
+                metrics = (response.inference_metrics or InferenceMetrics()).merged(
+                    client_metrics(end_to_end_seconds=monotonic() - started)
+                )
+                response = response.model_copy(update={"inference_metrics": metrics})
                 self._log(config, started, None, response)
                 return response
             except LLMError:
@@ -132,11 +141,13 @@ class LiteLLMBackend:
     async def stream(
         self, *, config: AgentConfig, messages: Sequence[Message], tools: Sequence[ToolDefinition]
     ) -> AsyncIterator[StreamEvent]:
+        started = monotonic()
+        await self._capabilities.validate(config.model)
         params = self._params(config, messages, tools)
         params.update(stream=True, stream_options={"include_usage": True})
-        started = monotonic()
         emitted = False
         first = None
+        first_event = first_token = first_visible = first_tool = None
         for attempt in range(self._max_retries + 1):
             provider_stream = None
             text: list[str] = []
@@ -145,9 +156,18 @@ class LiteLLMBackend:
             tokens = None
             model = None
             error = None
+            metrics = InferenceMetrics()
             try:
                 provider_stream = await self._llm.acompletion(**params)
                 async for chunk in provider_stream:
+                    now = monotonic() - started
+                    first_event = now if first_event is None else first_event
+                    if (
+                        get(chunk, "usage") is not None
+                        or get(chunk, "stats")
+                        or get(chunk, "eval_duration") is not None
+                    ):
+                        metrics = metrics.merged(provider_metrics(chunk))
                     model = get(chunk, "model") or model
                     raw_usage = get(chunk, "usage")
                     if raw_usage is not None:
@@ -161,12 +181,26 @@ class LiteLLMBackend:
                     finish = get(choice, "finish_reason") or finish
                     delta = get(choice, "delta") or {}
                     content = get(delta, "content")
+                    if first_token is None and (
+                        content
+                        or get(delta, "reasoning_content")
+                        or get(delta, "reasoning")
+                        or any(
+                            get(get(part, "function") or {}, "name")
+                            or get(get(part, "function") or {}, "arguments")
+                            for part in get(delta, "tool_calls") or []
+                        )
+                    ):
+                        first_token = now
                     if content:
                         text.append(content)
                         first = first if first is not None else monotonic() - started
+                        if first_visible is None and content.strip():
+                            first_visible = now
                         emitted = True
                         yield StreamEvent(type="text_delta", delta=content)
                     for part in get(delta, "tool_calls") or []:
+                        first_tool = now if first_tool is None else first_tool
                         index = get(part, "index")
                         if not isinstance(index, int) or index < 0:
                             raise InvalidResponseError("Stream tool call has no valid index.")
@@ -202,6 +236,15 @@ class LiteLLMBackend:
                     finish_reason=finish,
                     usage=tokens,
                     model=model,
+                    inference_metrics=metrics.merged(
+                        client_metrics(
+                            end_to_end_seconds=monotonic() - started,
+                            first_stream_event_seconds=first_event,
+                            first_token_seconds=first_token,
+                            first_visible_text_seconds=first_visible,
+                            first_tool_delta_seconds=first_tool,
+                        )
+                    ),
                 )
                 self._log(config, started, first, response)
                 yield StreamEvent(type="completed", response=response)

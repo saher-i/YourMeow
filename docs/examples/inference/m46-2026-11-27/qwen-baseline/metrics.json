@@ -1,0 +1,22 @@
+{
+  "D": {
+    "samples": 18,
+    "errors": 0,
+    "selection_correct": 14,
+    "selection_denominator": 18,
+    "arguments_correct": 5,
+    "arguments_denominator": 9,
+    "unnecessary_calls": 0,
+    "unnecessary_denominator": 9,
+    "unsupported_calls": 0,
+    "requested_calls": 5,
+    "mean_prompt_tokens": 1309.0555555555557,
+    "mean_output_tokens": 221.72222222222223,
+    "median_duration_ms": 7897.319645388052,
+    "model_calls": 18,
+    "executed_tools": 0,
+    "final_response_correctness": null,
+    "task_success": null,
+    "clarification_review": "Requires transparent inspection; not inferred automatically"
+  }
+}

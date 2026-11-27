@@ -1,6 +1,6 @@
 from .backends.mock import MockBackend
 from .core.agent import YourMeow
-from .core.config import AgentConfig, ModelConfig
+from .core.config import AgentConfig, InferenceOptions, ModelConfig
 from .core.interfaces import ExecutionBackend
 from .core.models import AgentResponse, Message, StreamEvent, ToolDefinition
 
@@ -9,6 +9,7 @@ __all__ = [
     "AgentConfig",
     "AgentResponse",
     "ExecutionBackend",
+    "InferenceOptions",
     "Message",
     "MockBackend",
     "ModelConfig",

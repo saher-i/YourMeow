@@ -21,6 +21,12 @@ LOCAL = {
 
 def resolve(config: ModelConfig) -> dict[str, Any]:
     provider = config.provider
+    if (
+        config.inference
+        and config.inference.thinking is not None
+        and provider not in ("lmstudio", "lm_studio")
+    ):
+        raise ConfigurationError("Thinking options are not verified for this provider")
     if not provider.replace("_", "").isalnum():
         raise ConfigurationError("Provider must be a LiteLLM provider identifier.")
     name = config.name
@@ -61,4 +67,8 @@ def resolve(config: ModelConfig) -> dict[str, Any]:
         value = getattr(config, field)
         if value is not None:
             result[param] = value
+    if config.inference and config.inference.thinking:
+        result["extra_body"] = {
+            "reasoning_effort": "none" if config.inference.thinking == "off" else "high"
+        }
     return result

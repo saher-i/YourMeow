@@ -4,7 +4,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
 
-from ..core.config import ModelConfig
+from ..core.config import InferenceOptions, ModelConfig
 
 LOCAL_PROVIDERS = {"mock", "ollama", "ollama_chat", "lmstudio", "lm_studio"}
 
@@ -16,6 +16,7 @@ class PublicModel(BaseModel):
     base_url: str | None = Field(default=None, max_length=1000)
     temperature: float | None = Field(default=None, ge=0, allow_inf_nan=False)
     max_tokens: int | None = Field(default=None, gt=0)
+    inference: InferenceOptions | None = None
 
     def validated(self) -> ModelConfig:
         return ModelConfig(**self.model_dump())

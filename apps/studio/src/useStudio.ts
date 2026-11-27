@@ -286,6 +286,7 @@ export function useStudio() {
               base_url: item.run.model_config_snapshot.base_url ?? null,
               temperature: item.run.model_config_snapshot.temperature ?? null,
               max_tokens: item.run.model_config_snapshot.max_tokens ?? null,
+              inference: item.run.model_config_snapshot.inference ?? null,
             },
             modelCalls: 0,
             toolCalls: 0,

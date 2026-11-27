@@ -598,3 +598,27 @@ Preserve earlier failures even when later work resolves them. Add dated evidence
 changes, distinguish a new observation from a causal conclusion, and update the unresolved
 register when verification changes. Keep real secrets/transcripts out of these notes. The
 repository's [AGENTS.md](../AGENTS.md) requires meaningful future lessons to be recorded here.
+
+## M4.6 — Measure the observable boundary before tuning the engine
+
+**Milestone:** M4.6, 2026-11-27. **Problem:** Qwen's reliable clarifications were much slower than Liquid, and a client total did not explain why. **Observed behavior:** fresh 18-case medians were 7897.3ms for Qwen default, 2331.7ms with explicit thinking off and 582.4ms for Liquid. Qwen reported mean reasoning tokens falling from 150.9 to zero. Liquid still invented unsupported amounts. **Expected behavior:** reduce unnecessary inference work without concealing quality failures.
+
+**Evidence:** [benchmark report](inference-benchmark-report.md), [raw observations](examples/inference/m46-2026-11-27), [profiling tests](../tests/test_inference.py). **Root cause:** reported reasoning work is a supported contributor, not a complete explanation for every latency spike. Both models reported resident yet first-use requests reached 4.9s/13.2s; paging/cache/other contention remain hypotheses. `chat_template_kwargs.enable_thinking=false` was accepted but ignored. An accepted parameter is not evidence that an engine honored it.
+
+**Alternatives considered:** automatically disable thinking everywhere, expose arbitrary engine kwargs, change prompts, add a request scheduler, or infer prefill time from total latency. **Decision:** optional provider-validated thinking controls, numeric source-labeled metrics, a backend wrapper and reproducible finite workloads. No defaults or prompts changed. **Trade-offs:** capability discovery adds an initial metadata request; a bounded per-backend cache reduces repeats, but fresh Studio agents may each discover once. Strict support checks reject unknown controls. Client timing cannot identify all engine internals.
+
+**Verification:** unchanged 18-case inputs/tools/scorer, separate generation-cap microbenchmarks, Python/Studio regression tests and an actual persisted tool loop in the UI. The optimized evaluation proxy initially failed catalogue GETs; those failures were preserved and the harness fixed, rather than discarding bad model outputs. **Remaining limitations:** small development set, nonrandomized blocks, missing server cache/queue/prefill details, ambient memory pressure, no controlled true-cold unload and no verified alternative quantization/draft.
+
+**Interview explanation:** “I separated client measurements from provider claims. Disabling thinking reduced Qwen's measured median by about 70% on our small regression set without introducing unsupported calls. I did not claim that total latency was prefill or that a setting worked merely because HTTP accepted it.”
+
+**Potential follow-up questions:**
+
+- **What are prefill and decode?** Prefill processes the input context; decode generates successive output tokens. Client total includes other work, so we need explicit engine timings to separate them.
+- **Does prefix caching cache an answer?** No. KV reuse can avoid recomputing a shared input prefix while still generating a new response. Response caching returns a prior completion; ours remains disabled.
+- **Why not increase concurrency?** In four short requests, concurrency 2 doubled median per-request latency and did not improve aggregate throughput. That is a throughput experiment, not an optimization for single-user voice latency.
+- **What does quantization buy?** Smaller weight/cache representations may reduce memory bandwidth and residency costs but can affect quality. We only had one installed quantization per model and did not claim a controlled comparison.
+- **Why not speculative decoding?** It needs a compatible draft and engine support. Its benefit depends on acceptance and verification costs; neither was established locally.
+- **What is the profiling overhead?** A deterministic local mock measured about 4.46µs added median without memory sampling, roughly 87µs with boundary samples. These are not production voice measurements.
+- **Can a zero reasoning count prove thinking is disabled internally?** It is provider-reported evidence, not inspection of private computation. We retain the requested setting and observed count separately and never store hidden reasoning text.
+
+Reconsider recording backpressure, model residency and time to first *visible* output during M5. The live optimized UI still showed a 15.6s first-use run; warm medians must not conceal it.

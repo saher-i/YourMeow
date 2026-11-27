@@ -20,6 +20,7 @@ from ..core.models import (
     ToolDefinition,
     ToolResult,
 )
+from ..inference.models import InferenceMetrics
 
 
 class RuntimeConfig(BaseModel):
@@ -72,6 +73,7 @@ class RuntimeEvent(BaseModel):
     tool_definitions: tuple[ToolDefinition, ...] | None = None
     request_provenance: RequestProvenance | None = None
     response: AgentResponse | None = None
+    inference_metrics: InferenceMetrics | None = None
     time_to_first_token_seconds: float | None = None
     node: str | None = None
     model_calls: int = 0

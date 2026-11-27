@@ -1,6 +1,6 @@
 """Validated, provider-neutral configuration. Extend through subclassing."""
 
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import (
     BaseModel,
@@ -15,6 +15,13 @@ from pydantic import (
 NonEmpty = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 
 
+class InferenceOptions(BaseModel):
+    """Explicit opt-in settings; support is checked at the provider boundary."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+    thinking: Literal["off", "on"] | None = None
+
+
 class ModelConfig(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid", hide_input_in_errors=True)
     api_key: SecretStr | None = Field(default=None, exclude=True, repr=False)
@@ -24,6 +31,7 @@ class ModelConfig(BaseModel):
     temperature: float | None = Field(default=None, ge=0, allow_inf_nan=False)
     max_tokens: int | None = Field(default=None, gt=0)
     request_timeout: float | None = Field(default=None, gt=0, allow_inf_nan=False)
+    inference: InferenceOptions | None = None
 
     @model_validator(mode="after")
     def safe_endpoint(self) -> "ModelConfig":

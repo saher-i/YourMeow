@@ -14,6 +14,7 @@ from ..core.models import (
     ToolDefinition,
     ToolResult,
 )
+from ..inference.models import InferenceMetrics
 
 
 def now() -> datetime:
@@ -109,6 +110,7 @@ class ModelInvocation(Record):
     prompt_fingerprint: str | None = None
     tool_fingerprints: dict[str, str] = Field(default_factory=dict)
     request_provenance: RequestProvenance | None = None
+    inference_metrics: InferenceMetrics | None = None
     messages: tuple[Message, ...] | None = None
     tool_definitions: tuple[ToolDefinition, ...] | None = None
     response: AgentResponse | None = None

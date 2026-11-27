@@ -90,6 +90,7 @@ class SessionRecorder:
                 invocation.duration_seconds = event.duration_seconds
                 invocation.time_to_first_token_seconds = event.time_to_first_token_seconds
                 invocation.usage = event.usage
+                invocation.inference_metrics = event.inference_metrics
                 invocation.actual_model = event.response.model if event.response else None
                 invocation.finish_reason = event.response.finish_reason if event.response else None
                 invocation.response = event.response if full else None
@@ -144,6 +145,7 @@ class SessionRecorder:
                         "tool_calls",
                         "duration_seconds",
                         "usage",
+                        "inference_metrics",
                         "error",
                         "tool_call_id",
                         "tool_name",

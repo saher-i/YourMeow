@@ -144,3 +144,35 @@ describe("discovered LM Studio models", () => {
     ).toHaveValue(model.name);
   });
 });
+
+it("only offers thinking modes advertised for the selected model", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string) => ({
+      ok: true,
+      json: async () =>
+        url.endsWith("inference-capabilities")
+          ? { thinking_modes: ["off", "on"], thinking_default: "on" }
+          : { models: list },
+    })),
+  );
+  const apply = vi.fn();
+  render(
+    <Settings
+      agent={agent}
+      model={model}
+      allowCloud={false}
+      onApply={apply}
+      onClose={() => {}}
+    />,
+  );
+  const thinking = await screen.findByRole("combobox", {
+    name: "Thinking mode",
+  });
+  fireEvent.change(thinking, { target: { value: "off" } });
+  fireEvent.click(screen.getByRole("button", { name: "Apply preferences" }));
+  expect(apply).toHaveBeenCalledWith(
+    { ...model, inference: { thinking: "off" } },
+    false,
+  );
+});

@@ -4,6 +4,13 @@ export interface ModelSettings {
   base_url: string | null;
   temperature: number | null;
   max_tokens: number | null;
+  inference?: { thinking: "on" | "off" | null } | null;
+}
+
+export interface InferenceMetrics {
+  schema_version: string;
+  values: Record<string, { value: number; unit: string; source: string }>;
+  thinking_observation: string;
 }
 export interface Agent {
   id: string;
@@ -44,6 +51,7 @@ export interface RuntimeEvent {
   duration_seconds?: number | null;
   error?: string;
   usage?: Usage;
+  inference_metrics?: InferenceMetrics | null;
   model_event?: { type: string; delta?: string; tool_call?: ToolCall };
   result?: { status: string; error?: string; response?: { content: string } };
 }

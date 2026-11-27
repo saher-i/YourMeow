@@ -2,6 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import { X, SlidersHorizontal, ArrowUpRight } from "lucide-react";
 import type { Agent, ModelSettings } from "../types";
 import { isLocal, validateSettings } from "../state";
+function withoutInference(model: ModelSettings): ModelSettings {
+  const { inference, ...rest } = model;
+  void inference;
+  return rest;
+}
+
 export function Settings({
   agent,
   model,
@@ -28,6 +34,48 @@ export function Settings({
   const [discoveryError, setDiscoveryError] = useState<string | null>(null);
   const [refresh, setRefresh] = useState(0);
   const lmStudio = ["lmstudio", "lm_studio"].includes(draft.provider);
+  const [thinkingModes, setThinkingModes] = useState<string[]>([]);
+  const [thinkingDefault, setThinkingDefault] = useState<string | null>(null);
+  useEffect(() => {
+    setThinkingModes([]);
+    setThinkingDefault(null);
+    if (!lmStudio || !draft.name.trim()) return;
+    let stale = false;
+    const abort = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const result = await fetch(
+          `/api/agents/${encodeURIComponent(agent.id)}/inference-capabilities`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              provider: draft.provider,
+              name: draft.name,
+              base_url: draft.base_url,
+            }),
+            signal: abort.signal,
+          },
+        );
+        const data = await result.json();
+        if (!stale && result.ok && Array.isArray(data.thinking_modes)) {
+          setThinkingModes(
+            data.thinking_modes.filter((v: string) =>
+              ["on", "off"].includes(v),
+            ),
+          );
+          setThinkingDefault(data.thinking_default ?? null);
+        }
+      } catch {
+        /* Unsupported discovery never invents a capability. */
+      }
+    }, 300);
+    return () => {
+      stale = true;
+      clearTimeout(timer);
+      abort.abort();
+    };
+  }, [agent.id, draft.provider, draft.name, draft.base_url, lmStudio]);
   useEffect(() => {
     setAvailable([]);
     setDiscoveryError(null);
@@ -145,7 +193,7 @@ export function Settings({
               value={draft.provider}
               onChange={(e) => {
                 setDraft({
-                  ...draft,
+                  ...withoutInference(draft),
                   provider: e.target.value,
                   base_url: null,
                 });
@@ -172,7 +220,12 @@ export function Settings({
                 <select
                   aria-label="Available LM Studio models"
                   value={available.includes(draft.name) ? draft.name : ""}
-                  onChange={(e) => setDraft({ ...draft, name: e.target.value })}
+                  onChange={(e) =>
+                    setDraft({
+                      ...withoutInference(draft),
+                      name: e.target.value,
+                    })
+                  }
                 >
                   <option value="">
                     {discovering
@@ -208,7 +261,9 @@ export function Settings({
             Model identifier
             <input
               value={draft.name}
-              onChange={(e) => setDraft({ ...draft, name: e.target.value })}
+              onChange={(e) =>
+                setDraft({ ...withoutInference(draft), name: e.target.value })
+              }
               placeholder="Your loaded model ID"
             />
           </label>
@@ -217,7 +272,10 @@ export function Settings({
             <input
               value={draft.base_url || ""}
               onChange={(e) =>
-                setDraft({ ...draft, base_url: e.target.value || null })
+                setDraft({
+                  ...withoutInference(draft),
+                  base_url: e.target.value || null,
+                })
               }
               placeholder="Provider default"
             />
@@ -258,6 +316,46 @@ export function Settings({
               />
             </label>
           </div>
+          {(thinkingModes.length > 0 || draft.inference?.thinking) && (
+            <label>
+              Thinking mode
+              <select
+                aria-label="Thinking mode"
+                value={draft.inference?.thinking ?? ""}
+                onChange={(e) =>
+                  setDraft({
+                    ...draft,
+                    inference: e.target.value
+                      ? { thinking: e.target.value as "on" | "off" }
+                      : null,
+                  })
+                }
+              >
+                <option value="">
+                  Provider default
+                  {thinkingDefault ? ` (${thinkingDefault})` : ""}
+                </option>
+                {thinkingModes.map((mode) => (
+                  <option key={mode} value={mode}>
+                    {mode === "off"
+                      ? "Off · explicit request"
+                      : "On · explicit request"}
+                  </option>
+                ))}
+                {draft.inference?.thinking &&
+                  !thinkingModes.includes(draft.inference.thinking) && (
+                    <option value={draft.inference.thinking}>
+                      Unavailable · {draft.inference.thinking}
+                    </option>
+                  )}
+              </select>
+              <span className="settings-note">
+                Support is advertised by the server. Actual reasoning-token
+                observations appear in run details; accepted parameters alone do
+                not prove effectiveness.
+              </span>
+            </label>
+          )}
           {!isLocal(draft.provider) && (
             <label className="checkbox-label">
               <input

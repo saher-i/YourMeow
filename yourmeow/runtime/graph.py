@@ -178,6 +178,7 @@ class LangGraphRuntime:
                     node="model",
                     usage=response.usage,
                     response=response if context else None,
+                    inference_metrics=response.inference_metrics,
                     duration_seconds=monotonic() - started,
                     time_to_first_token_seconds=first_token,
                 ),

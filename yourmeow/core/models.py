@@ -4,6 +4,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, JsonValue
 
+from ..inference.models import InferenceMetrics
 from .config import NonEmpty
 
 
@@ -46,6 +47,7 @@ class AgentResponse(BaseModel):
     tool_calls: tuple[ToolCallRequest, ...] = ()
     usage: TokenUsage | None = None
     model: str | None = None
+    inference_metrics: InferenceMetrics | None = None
 
 
 class StreamEvent(BaseModel):
@@ -58,6 +60,7 @@ class StreamEvent(BaseModel):
     tool_call: ToolCallRequest | None = None
     usage: TokenUsage | None = None
     response: AgentResponse | None = None
+    inference_metrics: InferenceMetrics | None = None
 
 
 class ToolDefinition(BaseModel):

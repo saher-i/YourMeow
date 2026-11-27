@@ -1,0 +1,52 @@
+[
+  {
+    "variant": "explicit_on",
+    "duration": 5.187615584116429,
+    "reasoning_present": true,
+    "usage": {
+      "prompt_tokens": 17,
+      "completion_tokens": 117,
+      "total_tokens": 134,
+      "completion_tokens_details": {
+        "reasoning_tokens": 113
+      }
+    },
+    "stats": {},
+    "runtime": null,
+    "model_info": null,
+    "visible": "\n\nready"
+  },
+  {
+    "variant": "native_stats",
+    "duration": 0.18771070800721645,
+    "reasoning_present": false,
+    "usage": {
+      "prompt_tokens": 19,
+      "completion_tokens": 2,
+      "total_tokens": 21,
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "stats": {
+      "tokens_per_second": 51.02876021748866,
+      "time_to_first_token": 0.137,
+      "generation_time": 0.04,
+      "stop_reason": "eosFound"
+    },
+    "runtime": {
+      "name": "mlx-llm-mac-arm64-apple-metal-nax-advsimd",
+      "version": "1.15.2",
+      "supported_formats": [
+        "safetensors"
+      ]
+    },
+    "model_info": {
+      "arch": "qwen3_5",
+      "quant": "4bit",
+      "format": "mlx",
+      "context_length": 8192
+    },
+    "visible": "Ready"
+  }
+]

@@ -7,6 +7,7 @@ import {
   Copy,
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { InferenceMetrics } from "./InferenceMetrics";
 import type { Turn, RecordingMode } from "../types";
 import {
   invocationGroups,
@@ -168,6 +169,7 @@ function InvocationCard({
               tools may be rejected or prevented by run limits.
             </p>
           </details>
+          <InferenceMetrics metrics={i.inference_metrics} />
           <details>
             <summary>Metrics</summary>
             <dl className="invocation-metrics">
