@@ -11,7 +11,9 @@ test("named-route setting, selected route and read-only restoration", async ({
   await page.getByRole("button", { name: "Settings", exact: true }).click();
   await page.getByLabel("Enable PlanCat").uncheck();
   await page.getByLabel("Enable Reasoning Router").check();
-  await page.getByLabel("Router output format").selectOption("named_routes");
+  await expect(
+    page.getByText("Router output format: named routes."),
+  ).toBeVisible();
   await expect(page.getByLabel("Router implementation")).toHaveCount(0);
   await page.getByRole("button", { name: "Apply preferences" }).click();
   await page.getByLabel("New chat recording").selectOption("full");

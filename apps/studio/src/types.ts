@@ -14,7 +14,7 @@ export interface InferenceMetrics {
   thinking_observation: string;
 }
 export interface RouterSettings {
-  route_format?: "boolean" | "named_routes";
+  route_format?: "named_routes";
   thinking_on_description?: string;
   thinking_off_description?: string;
   enabled: boolean;

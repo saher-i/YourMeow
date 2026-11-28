@@ -29,7 +29,7 @@ class NamedRouteDecision(BaseModel):
 
 
 class RouterConfig(BaseModel):
-    route_format: Literal["boolean", "named_routes"] = "boolean"
+    route_format: Literal["named_routes"] = "named_routes"
     thinking_on_description: Brief = (
         "Requests where additional deliberation is likely to improve correctness: interacting "
         "constraints, dependent calculations, evaluating trade-offs or coordinating multiple steps."

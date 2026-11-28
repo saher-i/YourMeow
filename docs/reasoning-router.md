@@ -1,3 +1,5 @@
+> Historical guide: Liquid-era boolean-output inference has been retired; see [current named-route guide](arch-router.md).
+
 > Current update: NegoCat uses [Arch-Router through LM Studio](arch-router.md).
 > The standalone Transformers classifier has been removed. Earlier generative-router measurements
 > remain historical evidence; see [current verification](arch-router-verification.md).

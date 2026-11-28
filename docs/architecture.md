@@ -106,8 +106,8 @@ path remains. NegoCat now defaults to router ON / PlanCat OFF. See
 
 ## LM Studio named-route reasoning (Arch-Router)
 
-ReasoningRouter uses the existing model-only ExecutionBackend. RouterConfig selects the compatible
-boolean contract or a named-route contract. Named routes describe thinking_on/thinking_off; strict
+ReasoningRouter uses the existing model-only ExecutionBackend. RouterConfig uses the named-route contract; the Liquid-era boolean-output inference path has been
+retired. Named routes describe thinking_on/thinking_off; strict
 validation normalizes them to the same RouterDecision used by the unchanged LangGraph loop.
 There is no local Torch classifier, worker, dispatcher or model cache in YourMeow. LM Studio owns
 Arch-Router loading/inference. One request-scoped decision precedes the executor loop; optional

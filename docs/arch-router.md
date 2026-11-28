@@ -56,15 +56,14 @@ python examples/studio.py --router-model YOUR_LOADED_ID --router-base-url http:/
 python examples/chat.py --runtime
 ```
 
-An alternative router ID must use its matching output format; NegoCat recognizes its verified default
-Arch identifier as named routes. For other aliases, set `route_format='named_routes'` in Python or
-choose **Named routes** in Studio. Arbitrary models are not silently assumed to follow Arch's format.
+Alternative model IDs and aliases must support the same named-route JSON contract. No model-specific
+format inference or legacy boolean fallback remains.
 No fallback model is selected if the configured model is unavailable.
 
 ## Public configuration
 
-The generic framework remains model-agnostic. Its default boolean contract remains compatible with
-existing generative consumers; named routes are an optional format on the same ReasoningRouter.
+The generic framework remains model-agnostic. Active routers now use the named-route contract;
+the retired Liquid-era boolean-output prompt is no longer executable. Historical traces remain readable.
 
 ```python
 from yourmeow import ModelConfig
@@ -128,8 +127,8 @@ silent truncation was introduced for Arch-Router. Keep long inputs within the lo
 
 ## Studio and recording
 
-Settings retain the existing enable toggle and loaded/custom model selection. **Router output
-format → Named routes** selects this protocol; Boolean remains for compatible alternative models.
+Settings retain the existing enable toggle and loaded/custom model selection. The output format
+is fixed to **named routes**; the obsolete Boolean selector has been removed.
 Executor availability and optional planner settings remain separate. CPU/MPS/confidence controls
 from the removed local classifier are gone.
 

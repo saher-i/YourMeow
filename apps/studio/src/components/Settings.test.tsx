@@ -393,9 +393,7 @@ it("retains the named-route contract without classifier implementation controls"
       onClose={() => {}}
     />,
   );
-  expect(screen.getByLabelText("Router output format")).toHaveValue(
-    "named_routes",
-  );
+  expect(screen.getByText("Router output format: named routes.")).toBeVisible();
   expect(
     screen.queryByLabelText("Router implementation"),
   ).not.toBeInTheDocument();

@@ -872,3 +872,22 @@ voice, batching, caching and speculative decoding remain unimplemented here.
 
 This supersedes the classifier as an active development default, not its historical measurements.
 The current integration adds no new cache, speculative decoding, batching, trained policy or voice work.
+
+
+## Retiring the Liquid-era routing protocol
+
+- **Problem / milestone:** After adopting Arch-Router, the previous Liquid-oriented boolean prompt
+  and its verification CLI remained active alongside named routes.
+- **Observed behavior:** Code inspection found two executable output contracts despite Arch being
+  the selected default; this was redundant maintenance, not a new live-model failure.
+- **Decision and alternatives:** Remove the old prompt/branch and Boolean settings option rather
+  than retain a compatibility execution mode. Normalize named output into the same internal boolean
+  decision. Keep the historical trace parser and archived source/results, and leave independent
+  Liquid PlanCat support unchanged. No model-name blocklist was added to the generic backend.
+- **Trade-off:** Existing clients explicitly requesting `route_format="boolean"` must migrate;
+  historical executions can still be inspected without retaining their old inference path.
+- **Verification / limitations:** Tests reject retired active configurations, accept old trace
+  metadata and preserve named-route failure, override, cancellation, recording and browser flows.
+  This cleanup does not change Arch's decision quality or fix semantic grounding.
+- **Interview explanation:** “I separated data compatibility from executable compatibility: old
+  records remain readable, but redundant inference code and UI choices are retired.”

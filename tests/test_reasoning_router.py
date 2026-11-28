@@ -26,7 +26,12 @@ def routed(
 ):
     agent, planner, executor = setup(plans=plans, responses=responses)
     router = Script(
-        [response or AgentResponse(content=json.dumps({"requires_thinking": requires}))]
+        [
+            response
+            or AgentResponse(
+                content=json.dumps({"route": "thinking_on" if requires else "thinking_off"})
+            )
+        ]
     )
     agent.runtime.router = ReasoningRouter(router)
     options = PlanningConfig(
@@ -66,9 +71,13 @@ async def test_router_alone_controls_thinking_not_planning(streaming, requires):
     assert result.planning.applied_thinking == ("on" if requires else "off")
     request = router.requests[0]
     assert request["tools"] == ()
-    payload = json.loads(request["messages"][-1].content)
-    assert [m["role"] for m in payload["conversation"]] == ["user", "user"]
-    assert payload["conversation"][-1]["content"] == "latest"
+    payload = json.loads(
+        request["messages"][-1]
+        .content.split("<conversation>\n", 1)[1]
+        .split("\n</conversation>", 1)[0]
+    )
+    assert [m["role"] for m in payload] == ["user", "user"]
+    assert payload[-1]["content"] == "latest"
     assert "available_tools" not in payload
 
 
@@ -280,9 +289,17 @@ async def test_concurrent_requests_have_independent_decisions():
     class Router(Script):
         async def run(self, **request):
             self.requests.append(request)
-            text = json.loads(request["messages"][-1].content)["conversation"][-1]["content"]
+            text = json.loads(
+                request["messages"][-1]
+                .content.split("<conversation>\n", 1)[1]
+                .split("\n</conversation>", 1)[0]
+            )[-1]["content"]
             await asyncio.sleep(0.01)
-            return AgentResponse(content=json.dumps({"requires_thinking": text == "complex"}))
+            return AgentResponse(
+                content=json.dumps(
+                    {"route": "thinking_on" if text == "complex" else "thinking_off"}
+                )
+            )
 
     router = Router([])
     agent.runtime.router = ReasoningRouter(router)
@@ -358,7 +375,7 @@ async def test_native_schema_is_binary_and_failed_request_keeps_requested_format
 
     async def structured(**request):
         requests.append(request)
-        assert set(request["schema"]["properties"]) == {"requires_thinking"}
+        assert set(request["schema"]["properties"]) == {"route"}
         assert request["schema"]["additionalProperties"] is False
         assert "tools" not in request
         raise TimeoutError()
@@ -383,7 +400,7 @@ async def test_existing_profiler_preserves_native_router_schema_boundary():
 
     async def structured(**request):
         requests.append(request)
-        return AgentResponse(content='{"requires_thinking":false}')
+        return AgentResponse(content='{"route":"thinking_off"}')
 
     inner.run_structured = structured
     agent.runtime.router = ReasoningRouter(ProfilingBackend(inner))

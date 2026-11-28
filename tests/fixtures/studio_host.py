@@ -125,11 +125,8 @@ class BrowserRouter(MockBackend):
     async def run(self, **kwargs):
         assert not kwargs["tools"]
         content = kwargs["messages"][-1].content
-        named = "<conversation>" in content
-        conversation = (
-            json.loads(content.split("<conversation>\n", 1)[1].split("\n</conversation>", 1)[0])
-            if named
-            else json.loads(content)["conversation"]
+        conversation = json.loads(
+            content.split("<conversation>\n", 1)[1].split("\n</conversation>", 1)[0]
         )
         latest = conversation[-1]["content"]
         if latest == "slow route":
@@ -137,11 +134,7 @@ class BrowserRouter(MockBackend):
         if latest == "fail route":
             raise RuntimeError("private router fixture failure")
         return AgentResponse(
-            content=json.dumps(
-                {"route": "thinking_off" if latest == "hello" else "thinking_on"}
-                if named
-                else {"requires_thinking": latest != "hello"}
-            )
+            content=json.dumps({"route": "thinking_off" if latest == "hello" else "thinking_on"})
         )
 
 

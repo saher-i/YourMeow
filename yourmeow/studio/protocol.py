@@ -23,7 +23,7 @@ class PublicModel(BaseModel):
 
 
 class PublicRouter(BaseModel):
-    route_format: Literal["boolean", "named_routes"] = "boolean"
+    route_format: Literal["named_routes"] = "named_routes"
     thinking_on_description: str | None = Field(default=None, min_length=1, max_length=300)
     thinking_off_description: str | None = Field(default=None, min_length=1, max_length=300)
     model_config = ConfigDict(extra="forbid", hide_input_in_errors=True)

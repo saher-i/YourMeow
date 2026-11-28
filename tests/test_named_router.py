@@ -162,3 +162,24 @@ def test_legacy_classifier_metadata_is_readable_but_not_emitted_for_new_routes()
     )
     assert "classifier_config_snapshot" not in current.model_dump()
     assert current.model_dump()["selected_route"] == "thinking_off"
+
+
+def test_retired_boolean_format_cannot_be_enabled():
+    from pydantic import ValidationError
+
+    from yourmeow import ModelConfig
+    from yourmeow.planning import RouterConfig
+
+    model = ModelConfig(provider="mock", name="any-named-router")
+    assert RouterConfig(model=model).route_format == "named_routes"
+    with pytest.raises(ValidationError):
+        RouterConfig(model=model, route_format="boolean")
+
+
+def test_historical_boolean_trace_metadata_remains_readable():
+    from yourmeow.planning import RoutingTrace
+
+    historical = RoutingTrace(
+        status="completed", provider="lmstudio", model="historical-router", route_format="boolean"
+    )
+    assert historical.route_format == "boolean"

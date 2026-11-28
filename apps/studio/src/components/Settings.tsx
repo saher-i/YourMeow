@@ -559,28 +559,9 @@ export function Settings({
                     Binary decision only. Adaptive uses its thinking decision;
                     failures request ON. Explicit ON/OFF skips this call.
                   </p>
-                  <label>
-                    Router output format
-                    <select
-                      aria-label="Router output format"
-                      value={planning.router.route_format ?? "boolean"}
-                      onChange={(e) =>
-                        setPlanning({
-                          ...planning,
-                          router: {
-                            ...planning.router!,
-                            route_format: e.target.value as
-                              "boolean" | "named_routes",
-                          },
-                        })
-                      }
-                    >
-                      <option value="named_routes">Named routes</option>
-                      <option value="boolean">
-                        Boolean · generic generative router
-                      </option>
-                    </select>
-                  </label>
+                  <p className="settings-note">
+                    Router output format: named routes.
+                  </p>
                   <label>
                     Router model
                     <select

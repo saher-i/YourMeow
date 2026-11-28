@@ -1,3 +1,8 @@
+> Follow-up cleanup: the Liquid-era boolean-output prompt path and active verification example
+> have since been retired. The results and implementation description below are historical evidence
+> from the Arch integration. See [current configuration](arch-router.md) and
+> [retirement note](liquid-router-retirement.md).
+
 # Arch-Router integration and old-classifier cleanup
 
 ## Implemented outcome
