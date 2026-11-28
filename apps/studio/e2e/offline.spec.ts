@@ -124,7 +124,10 @@ test("mobile workspace drawer exposes registered agents and temporary conversati
   await expect(page.getByRole("heading", { name: "Notebook" })).toBeVisible();
   await page.getByRole("button", { name: "Open workspace sidebar" }).click();
   await expect(page.locator(".sidebar .brand-name")).toBeVisible();
-  await expect(page.locator(".sidebar .agent-item")).toHaveText("Notebook");
+  await expect(page.locator(".sidebar .agent-item")).toHaveText([
+    "Notebook",
+    "Plan notebook",
+  ]);
   await page.getByRole("button", { name: "New chat", exact: true }).click();
   await expect(page.locator(".sidebar-backdrop")).not.toBeVisible();
   await expect(page.getByRole("textbox", { name: "Message" })).toBeEnabled();

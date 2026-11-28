@@ -83,6 +83,8 @@ export function InferenceMetrics({ metrics }: { metrics?: Metrics | null }) {
         </section>
       ))}
       <p className="inspection-note">
+        Requested thinking:{" "}
+        {metrics?.requested_thinking ?? "unavailable / provider default"}.
         Thinking observation: {metrics?.thinking_observation ?? "unverified"}.
         Zero reported reasoning tokens is an observation, not proof of every
         internal engine setting. Hidden reasoning is never displayed.

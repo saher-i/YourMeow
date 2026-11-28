@@ -21,6 +21,7 @@ from ..core.models import (
     ToolResult,
 )
 from ..inference.models import InferenceMetrics
+from ..planning.models import PlanningTrace
 
 
 class RuntimeConfig(BaseModel):
@@ -41,6 +42,7 @@ class AgentState(TypedDict, total=False):
 
 
 class RunResult(BaseModel):
+    planning: PlanningTrace | None = None
     run_id: str
     agent: str
     status: Literal["completed", "limit_exceeded", "failed"]
@@ -54,6 +56,11 @@ class RunResult(BaseModel):
 class RuntimeEvent(BaseModel):
     type: Literal[
         "run_started",
+        "router_started",
+        "router_completed",
+        "planning_disabled",
+        "planner_started",
+        "planner_completed",
         "model_started",
         "model_completed",
         "model_event",
@@ -65,6 +72,8 @@ class RuntimeEvent(BaseModel):
         "run_completed",
         "run_failed",
     ]
+    planning: PlanningTrace | None = None
+    model_config_snapshot: dict | None = None
     event_id: str = Field(default_factory=lambda: str(uuid4()))
     timestamp: datetime = Field(default_factory=lambda: datetime.now(UTC))
     run_id: str

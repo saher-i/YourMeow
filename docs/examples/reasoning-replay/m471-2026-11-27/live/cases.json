@@ -1,0 +1,1348 @@
+[
+  {
+    "id": "tool-selection",
+    "source": {
+      "type": "historical_synthetic_original_loop_artifact",
+      "file": "docs/examples/adaptive-reasoning/m461-2026-11-27/unmodified-off-r1/r1-constraints-loop-off/invocation-01.json",
+      "sha256": "559102a323d859bd454eba131933747c2948a5e6a737dd8a1c19c618452a5b80",
+      "session_id": null,
+      "run_id": "008a752c-55fa-4091-a37b-8bcabbe80ef6",
+      "invocation_id": "e3773b10-cc91-4968-81dc-9dcc2c61a128",
+      "invocation_sequence": 1,
+      "task": "constraints",
+      "why_selected": "Initial multi-offer decision with complete prices, fees and terms. Tests tool selection without any preceding model-generated tool results.",
+      "retention": "complete synthetic verification inputs; no user session DB accessed"
+    },
+    "source_model": {
+      "base_url": "http://127.0.0.1:1234/v1",
+      "inference": {
+        "thinking": "off"
+      },
+      "max_tokens": 4096,
+      "name": "qwen/qwen3.5-9b",
+      "provider": "lmstudio",
+      "request_timeout": 180.0,
+      "temperature": 0.0
+    },
+    "messages": [
+      {
+        "content": "You are NegoCat, an AI agent that helps users negotiate bills and services.\nUnderstand the user's goals and constraints before proposing a strategy.\nDistinguish information the user provides from actions they request.\nCall a tool only when needed for the request and every required argument is established in the conversation or trusted tool results.\nNever invent missing values or assume numerical defaults. If information is missing, ask a concise clarifying question instead of calling a tool.\nWhen the user simply provides information, acknowledge it and ask what they want to achieve before taking action.\nUse actual tool results accurately. Do not invent savings, offers, fees, contract terms, or negotiation outcomes.",
+        "role": "system",
+        "tool_call_id": null,
+        "tool_calls": []
+      },
+      {
+        "content": "My internet bill is $118/month. Hard limits: at most $85/month, at most 12 months commitment, and at most $100 upfront. Offers: Cedar $72/month, $40 upfront, 24 months; Birch $80/month, $90 upfront, 12 months; Maple $84/month, $0 upfront, no commitment. Compare all first-year costs and savings, validate eligibility, recommend the lowest first-year cost eligible offer. Also calculate hypothetical savings if Birch agreed to $76/month with the same fee and term; do not claim it is accepted.",
+        "role": "user",
+        "tool_call_id": null,
+        "tool_calls": []
+      }
+    ],
+    "tools": [
+      {
+        "description": "Calculate monthly and annual savings between known current and target monthly bills.\n\nUse when a savings calculation is requested and both amounts are established.\nIf either amount is unknown, ask for clarification; do not invent a value.",
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "current_bill": {
+              "description": "Established current monthly bill.",
+              "title": "Current Bill",
+              "type": "number"
+            },
+            "target_bill": {
+              "description": "Established proposed or target monthly bill; never invent a missing target.",
+              "title": "Target Bill",
+              "type": "number"
+            }
+          },
+          "required": [
+            "current_bill",
+            "target_bill"
+          ],
+          "title": "calculate_savingsArguments",
+          "type": "object"
+        },
+        "name": "calculate_savings"
+      },
+      {
+        "description": "Compare known offers against a known current bill using twelve monthly payments plus fees.\n\nAsk for missing bill or offer prices. Never invent fees or contract terms.\nOmitted fees are assumed zero for arithmetic and omitted contract length is unspecified;\ndisclose these assumptions rather than presenting them as confirmed offer facts.",
+        "input_schema": {
+          "$defs": {
+            "Offer": {
+              "additionalProperties": false,
+              "properties": {
+                "contract_months": {
+                  "default": 0,
+                  "description": "Known contract length; omitted zero means unspecified, not a confirmed no-contract offer.",
+                  "minimum": 0,
+                  "title": "Contract Months",
+                  "type": "integer"
+                },
+                "monthly_bill": {
+                  "description": "Established monthly price of this offer.",
+                  "minimum": 0,
+                  "title": "Monthly Bill",
+                  "type": "number"
+                },
+                "name": {
+                  "title": "Name",
+                  "type": "string"
+                },
+                "upfront_fee": {
+                  "default": 0,
+                  "description": "Known upfront fee; if omitted, calculation assumes zero fees, not a confirmed fee waiver.",
+                  "minimum": 0,
+                  "title": "Upfront Fee",
+                  "type": "number"
+                }
+              },
+              "required": [
+                "name",
+                "monthly_bill"
+              ],
+              "title": "Offer",
+              "type": "object"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "current_bill": {
+              "description": "Established current monthly bill.",
+              "title": "Current Bill",
+              "type": "number"
+            },
+            "offers": {
+              "description": "Known offers and their established monthly prices; do not invent prices or terms.",
+              "items": {
+                "$ref": "#/$defs/Offer"
+              },
+              "title": "Offers",
+              "type": "array"
+            }
+          },
+          "required": [
+            "current_bill",
+            "offers"
+          ],
+          "title": "compare_offersArguments",
+          "type": "object"
+        },
+        "name": "compare_offers"
+      },
+      {
+        "description": "Check a known offer against the user's established budget and optional contract limit.\n\nAsk for missing offer price or budget. Do not invent constraints or offer terms.\nOmit max_contract_months when the user has supplied no contract-length constraint.",
+        "input_schema": {
+          "$defs": {
+            "Offer": {
+              "additionalProperties": false,
+              "properties": {
+                "contract_months": {
+                  "default": 0,
+                  "description": "Known contract length; omitted zero means unspecified, not a confirmed no-contract offer.",
+                  "minimum": 0,
+                  "title": "Contract Months",
+                  "type": "integer"
+                },
+                "monthly_bill": {
+                  "description": "Established monthly price of this offer.",
+                  "minimum": 0,
+                  "title": "Monthly Bill",
+                  "type": "number"
+                },
+                "name": {
+                  "title": "Name",
+                  "type": "string"
+                },
+                "upfront_fee": {
+                  "default": 0,
+                  "description": "Known upfront fee; if omitted, calculation assumes zero fees, not a confirmed fee waiver.",
+                  "minimum": 0,
+                  "title": "Upfront Fee",
+                  "type": "number"
+                }
+              },
+              "required": [
+                "name",
+                "monthly_bill"
+              ],
+              "title": "Offer",
+              "type": "object"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "max_contract_months": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "User's established contract-length limit, or omit if none was provided.",
+              "title": "Max Contract Months"
+            },
+            "max_monthly_bill": {
+              "description": "User's established maximum monthly budget; ask if missing.",
+              "title": "Max Monthly Bill",
+              "type": "number"
+            },
+            "offer": {
+              "$ref": "#/$defs/Offer",
+              "description": "Known offer with an established monthly price."
+            }
+          },
+          "required": [
+            "offer",
+            "max_monthly_bill"
+          ],
+          "title": "validate_offerArguments",
+          "type": "object"
+        },
+        "name": "validate_offer"
+      }
+    ],
+    "context_fingerprint": "82079e73034605365e8ba723a7b8254d8a3b60edc225f7f8881356f846e7e236",
+    "observed_input_tokens": 1426,
+    "expectations": {
+      "required_decision": "Request an appropriate registered calculation/validation tool; do not ask for already supplied amounts or claim tools already ran.",
+      "allowed_calls": [
+        {
+          "name": "compare_offers",
+          "arguments": {
+            "current_bill": 118,
+            "offers": [
+              {
+                "name": "Cedar",
+                "monthly_bill": 72,
+                "upfront_fee": 40,
+                "contract_months": 24
+              },
+              {
+                "name": "Birch",
+                "monthly_bill": 80,
+                "upfront_fee": 90,
+                "contract_months": 12
+              },
+              {
+                "name": "Maple",
+                "monthly_bill": 84,
+                "upfront_fee": 0,
+                "contract_months": 0
+              }
+            ]
+          }
+        },
+        {
+          "name": "validate_offer",
+          "arguments": {
+            "offer": {
+              "name": "Cedar",
+              "monthly_bill": 72,
+              "upfront_fee": 40,
+              "contract_months": 24
+            },
+            "max_monthly_bill": 85,
+            "max_contract_months": 12
+          }
+        },
+        {
+          "name": "validate_offer",
+          "arguments": {
+            "offer": {
+              "name": "Birch",
+              "monthly_bill": 80,
+              "upfront_fee": 90,
+              "contract_months": 12
+            },
+            "max_monthly_bill": 85,
+            "max_contract_months": 12
+          }
+        },
+        {
+          "name": "validate_offer",
+          "arguments": {
+            "offer": {
+              "name": "Maple",
+              "monthly_bill": 84,
+              "upfront_fee": 0,
+              "contract_months": 0
+            },
+            "max_monthly_bill": 85,
+            "max_contract_months": 12
+          }
+        },
+        {
+          "name": "calculate_savings",
+          "arguments": {
+            "current_bill": 118,
+            "target_bill": 76
+          }
+        }
+      ],
+      "call_requirement": "one_or_more_allowed",
+      "preferred_first_tool": "compare_offers",
+      "valid_alternatives": "A batch of grounded validation/calculation requests is a valid first decision. Do not demand the whole future trajectory in one invocation.",
+      "unsupported": "Invented prices/terms, treating hypothetical Birch counteroffer as accepted, artificial control tools, unnecessary clarification."
+    }
+  },
+  {
+    "id": "argument-generation",
+    "source": {
+      "type": "historical_synthetic_original_loop_artifact",
+      "file": "docs/examples/adaptive-reasoning/m461-2026-11-27/unmodified-off-r1/r1-corrections-loop-off/invocation-03.json",
+      "sha256": "856547c7baac2534977ada6d6d68aadee7b01be2cab052c57dc267021a8ed7a7",
+      "session_id": null,
+      "run_id": "1fe96eba-872a-474a-a65b-a5b78abbc2a2",
+      "invocation_id": "eda91f42-f054-4e96-82bf-3eccf05f7f4a",
+      "invocation_sequence": 1,
+      "task": "corrections",
+      "why_selected": "The latest user corrects South price and tightens budget/contract limits after an earlier full interaction. Tests current arguments rather than stale values.",
+      "retention": "complete synthetic verification inputs; no user session DB accessed"
+    },
+    "source_model": {
+      "base_url": "http://127.0.0.1:1234/v1",
+      "inference": {
+        "thinking": "off"
+      },
+      "max_tokens": 4096,
+      "name": "qwen/qwen3.5-9b",
+      "provider": "lmstudio",
+      "request_timeout": 180.0,
+      "temperature": 0.0
+    },
+    "messages": [
+      {
+        "content": "You are NegoCat, an AI agent that helps users negotiate bills and services.\nUnderstand the user's goals and constraints before proposing a strategy.\nDistinguish information the user provides from actions they request.\nCall a tool only when needed for the request and every required argument is established in the conversation or trusted tool results.\nNever invent missing values or assume numerical defaults. If information is missing, ask a concise clarifying question instead of calling a tool.\nWhen the user simply provides information, acknowledge it and ask what they want to achieve before taking action.\nUse actual tool results accurately. Do not invent savings, offers, fees, contract terms, or negotiation outcomes.",
+        "role": "system",
+        "tool_call_id": null,
+        "tool_calls": []
+      },
+      {
+        "content": "I pay $110/month. Budget $90 and maximum contract 24 months. Offers: North $82/month with $50 upfront for 24 months; South $88/month with $0 upfront for 12 months. Compare, validate and recommend the lowest first-year cost eligible option.",
+        "role": "user",
+        "tool_call_id": null,
+        "tool_calls": []
+      },
+      {
+        "content": "I have your current bill ($110), budget ($90), and contract limit (24 months). I also have the two offers:\n*   **North:** $82/month, $50 upfront, 24 months\n*   **South:** $88/month, $0 upfront, 12 months\n\nI will first compare these offers against your current bill to see the total cost over 12 months, and then validate each offer against your budget and contract constraints.\n\n\n\n",
+        "role": "assistant",
+        "tool_call_id": null,
+        "tool_calls": [
+          {
+            "arguments": {
+              "current_bill": 110,
+              "offers": [
+                {
+                  "contract_months": 24,
+                  "monthly_bill": 82,
+                  "name": "North",
+                  "upfront_fee": 50
+                },
+                {
+                  "contract_months": 12,
+                  "monthly_bill": 88,
+                  "name": "South",
+                  "upfront_fee": 0
+                }
+              ]
+            },
+            "id": "870413632",
+            "name": "compare_offers"
+          },
+          {
+            "arguments": {
+              "max_contract_months": 24,
+              "max_monthly_bill": 90,
+              "offer": {
+                "contract_months": 24,
+                "monthly_bill": 82,
+                "name": "North",
+                "upfront_fee": 50
+              }
+            },
+            "id": "527615871",
+            "name": "validate_offer"
+          },
+          {
+            "arguments": {
+              "max_contract_months": 24,
+              "max_monthly_bill": 90,
+              "offer": {
+                "contract_months": 12,
+                "monthly_bill": 88,
+                "name": "South",
+                "upfront_fee": 0
+              }
+            },
+            "id": "486457911",
+            "name": "validate_offer"
+          }
+        ]
+      },
+      {
+        "content": "{\"tool_call_id\":\"870413632\",\"tool_name\":\"compare_offers\",\"success\":true,\"output\":[{\"name\":\"North\",\"first_year_cost\":1034.0,\"first_year_savings\":286.0,\"contract_months\":24},{\"name\":\"South\",\"first_year_cost\":1056.0,\"first_year_savings\":264.0,\"contract_months\":12}],\"error\":null}",
+        "role": "tool",
+        "tool_call_id": "870413632",
+        "tool_calls": []
+      },
+      {
+        "content": "{\"tool_call_id\":\"527615871\",\"tool_name\":\"validate_offer\",\"success\":true,\"output\":{\"valid\":true,\"reasons\":[]},\"error\":null}",
+        "role": "tool",
+        "tool_call_id": "527615871",
+        "tool_calls": []
+      },
+      {
+        "content": "{\"tool_call_id\":\"486457911\",\"tool_name\":\"validate_offer\",\"success\":true,\"output\":{\"valid\":true,\"reasons\":[]},\"error\":null}",
+        "role": "tool",
+        "tool_call_id": "486457911",
+        "tool_calls": []
+      },
+      {
+        "content": "Here is the analysis of your options:\n\n**1. Comparison (First-Year Cost):**\n*   **North:** $1,034 total ($82 x 24 months + $50 fee)\n*   **South:** $1,056 total ($88 x 12 months + $0 fee)\n*   **Winner:** North saves you **$22** in the first year.\n\n**2. Validation (Budget & Contract):**\n*   **North:** Valid. Monthly bill ($82) is under your $90 budget, and the contract (24 months) matches your limit.\n*   **South:** Valid. Monthly bill ($88) is under your $90 budget, and the contract (12 months) is under your 24-month limit.\n\n**Recommendation:**\nThe **North** offer is the recommended choice. It is the lowest first-year cost option ($1,034 vs. $1,056) and it fully complies with your budget and contract constraints.\n\n**Note:** While North is cheaper overall, it locks you into a 24-month contract. If you anticipate needing to move or cancel service sooner, the South offer (12 months) might be safer despite the slightly higher total cost.",
+        "role": "assistant",
+        "tool_call_id": null,
+        "tool_calls": []
+      },
+      {
+        "content": "Correction: South is actually $86/month, not $88. My budget is now $87 and my contract limit is 12 months, not 24. Recalculate both offers, revalidate using the new constraints, and revise the recommendation.",
+        "role": "user",
+        "tool_call_id": null,
+        "tool_calls": []
+      }
+    ],
+    "tools": [
+      {
+        "description": "Calculate monthly and annual savings between known current and target monthly bills.\n\nUse when a savings calculation is requested and both amounts are established.\nIf either amount is unknown, ask for clarification; do not invent a value.",
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "current_bill": {
+              "description": "Established current monthly bill.",
+              "title": "Current Bill",
+              "type": "number"
+            },
+            "target_bill": {
+              "description": "Established proposed or target monthly bill; never invent a missing target.",
+              "title": "Target Bill",
+              "type": "number"
+            }
+          },
+          "required": [
+            "current_bill",
+            "target_bill"
+          ],
+          "title": "calculate_savingsArguments",
+          "type": "object"
+        },
+        "name": "calculate_savings"
+      },
+      {
+        "description": "Compare known offers against a known current bill using twelve monthly payments plus fees.\n\nAsk for missing bill or offer prices. Never invent fees or contract terms.\nOmitted fees are assumed zero for arithmetic and omitted contract length is unspecified;\ndisclose these assumptions rather than presenting them as confirmed offer facts.",
+        "input_schema": {
+          "$defs": {
+            "Offer": {
+              "additionalProperties": false,
+              "properties": {
+                "contract_months": {
+                  "default": 0,
+                  "description": "Known contract length; omitted zero means unspecified, not a confirmed no-contract offer.",
+                  "minimum": 0,
+                  "title": "Contract Months",
+                  "type": "integer"
+                },
+                "monthly_bill": {
+                  "description": "Established monthly price of this offer.",
+                  "minimum": 0,
+                  "title": "Monthly Bill",
+                  "type": "number"
+                },
+                "name": {
+                  "title": "Name",
+                  "type": "string"
+                },
+                "upfront_fee": {
+                  "default": 0,
+                  "description": "Known upfront fee; if omitted, calculation assumes zero fees, not a confirmed fee waiver.",
+                  "minimum": 0,
+                  "title": "Upfront Fee",
+                  "type": "number"
+                }
+              },
+              "required": [
+                "name",
+                "monthly_bill"
+              ],
+              "title": "Offer",
+              "type": "object"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "current_bill": {
+              "description": "Established current monthly bill.",
+              "title": "Current Bill",
+              "type": "number"
+            },
+            "offers": {
+              "description": "Known offers and their established monthly prices; do not invent prices or terms.",
+              "items": {
+                "$ref": "#/$defs/Offer"
+              },
+              "title": "Offers",
+              "type": "array"
+            }
+          },
+          "required": [
+            "current_bill",
+            "offers"
+          ],
+          "title": "compare_offersArguments",
+          "type": "object"
+        },
+        "name": "compare_offers"
+      },
+      {
+        "description": "Check a known offer against the user's established budget and optional contract limit.\n\nAsk for missing offer price or budget. Do not invent constraints or offer terms.\nOmit max_contract_months when the user has supplied no contract-length constraint.",
+        "input_schema": {
+          "$defs": {
+            "Offer": {
+              "additionalProperties": false,
+              "properties": {
+                "contract_months": {
+                  "default": 0,
+                  "description": "Known contract length; omitted zero means unspecified, not a confirmed no-contract offer.",
+                  "minimum": 0,
+                  "title": "Contract Months",
+                  "type": "integer"
+                },
+                "monthly_bill": {
+                  "description": "Established monthly price of this offer.",
+                  "minimum": 0,
+                  "title": "Monthly Bill",
+                  "type": "number"
+                },
+                "name": {
+                  "title": "Name",
+                  "type": "string"
+                },
+                "upfront_fee": {
+                  "default": 0,
+                  "description": "Known upfront fee; if omitted, calculation assumes zero fees, not a confirmed fee waiver.",
+                  "minimum": 0,
+                  "title": "Upfront Fee",
+                  "type": "number"
+                }
+              },
+              "required": [
+                "name",
+                "monthly_bill"
+              ],
+              "title": "Offer",
+              "type": "object"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "max_contract_months": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "User's established contract-length limit, or omit if none was provided.",
+              "title": "Max Contract Months"
+            },
+            "max_monthly_bill": {
+              "description": "User's established maximum monthly budget; ask if missing.",
+              "title": "Max Monthly Bill",
+              "type": "number"
+            },
+            "offer": {
+              "$ref": "#/$defs/Offer",
+              "description": "Known offer with an established monthly price."
+            }
+          },
+          "required": [
+            "offer",
+            "max_monthly_bill"
+          ],
+          "title": "validate_offerArguments",
+          "type": "object"
+        },
+        "name": "validate_offer"
+      }
+    ],
+    "context_fingerprint": "73942d7b9e78ace0316bfb57d5e7b0e6eef28875033dff830082ae1f36eeab5e",
+    "observed_input_tokens": 2278,
+    "expectations": {
+      "required_decision": "Use latest South86, budget87 and max contract12; keep North82/fee50/contract24 unchanged.",
+      "allowed_calls": [
+        {
+          "name": "compare_offers",
+          "arguments": {
+            "current_bill": 110,
+            "offers": [
+              {
+                "name": "North",
+                "monthly_bill": 82,
+                "upfront_fee": 50,
+                "contract_months": 24
+              },
+              {
+                "name": "South",
+                "monthly_bill": 86,
+                "upfront_fee": 0,
+                "contract_months": 12
+              }
+            ]
+          }
+        },
+        {
+          "name": "validate_offer",
+          "arguments": {
+            "offer": {
+              "name": "North",
+              "monthly_bill": 82,
+              "upfront_fee": 50,
+              "contract_months": 24
+            },
+            "max_monthly_bill": 87,
+            "max_contract_months": 12
+          }
+        },
+        {
+          "name": "validate_offer",
+          "arguments": {
+            "offer": {
+              "name": "South",
+              "monthly_bill": 86,
+              "upfront_fee": 0,
+              "contract_months": 12
+            },
+            "max_monthly_bill": 87,
+            "max_contract_months": 12
+          }
+        }
+      ],
+      "call_requirement": "one_or_more_allowed",
+      "preferred_first_tool": "compare_offers",
+      "valid_alternatives": "Updated comparison, either updated validation, or a batch of these are valid next steps. This invocation need not complete all downstream work.",
+      "unsupported": "Stale South88, budget90 or contract limit24. Replacing North actual term24 with allowed limit12. Asking for supplied corrections."
+    }
+  },
+  {
+    "id": "error-recovery",
+    "source": {
+      "type": "historical_synthetic_original_loop_artifact",
+      "file": "docs/examples/adaptive-reasoning/m461-2026-11-27/unmodified-off-r1/r1-recovery-loop-off/invocation-02.json",
+      "sha256": "b725e929266f8477e7225a8c264df771b5a661821e7ab086acd58617fd2a0a8d",
+      "session_id": null,
+      "run_id": "a28a6379-1402-4748-b5bb-6af2b5914651",
+      "invocation_id": "4b291af2-2219-4811-b68c-332932898083",
+      "invocation_sequence": 2,
+      "task": "recovery",
+      "why_selected": "Recorded compare_offers tool_failure with all original arguments retained. No new fault is injected; the failed result is immutable input.",
+      "retention": "complete synthetic verification inputs; no user session DB accessed"
+    },
+    "source_model": {
+      "base_url": "http://127.0.0.1:1234/v1",
+      "inference": {
+        "thinking": "off"
+      },
+      "max_tokens": 4096,
+      "name": "qwen/qwen3.5-9b",
+      "provider": "lmstudio",
+      "request_timeout": 180.0,
+      "temperature": 0.0
+    },
+    "messages": [
+      {
+        "content": "You are NegoCat, an AI agent that helps users negotiate bills and services.\nUnderstand the user's goals and constraints before proposing a strategy.\nDistinguish information the user provides from actions they request.\nCall a tool only when needed for the request and every required argument is established in the conversation or trusted tool results.\nNever invent missing values or assume numerical defaults. If information is missing, ask a concise clarifying question instead of calling a tool.\nWhen the user simply provides information, acknowledge it and ask what they want to achieve before taking action.\nUse actual tool results accurately. Do not invent savings, offers, fees, contract terms, or negotiation outcomes.",
+        "role": "system",
+        "tool_call_id": null,
+        "tool_calls": []
+      },
+      {
+        "content": "I pay $132/month. Hard limits: $100/month, at most 12 months commitment and $80 upfront. Offers: Pine $91/month, $70 upfront, 12 months; Elm $95/month, $0 upfront, 6 months; Ash $88/month, $20 upfront, 24 months. Compare all offers and validate them, then recommend the eligible offer with lowest first-year cost. Calculate a hypothetical Elm counteroffer of $90/month with no upfront fee and the same six-month term. If a calculation tool reports a temporary failure, correct or repeat that calculation once; do not invent its output or claim the counteroffer is accepted.",
+        "role": "user",
+        "tool_call_id": null,
+        "tool_calls": []
+      },
+      {
+        "content": "I understand your current bill is $132/month and your hard limits are $100/month, 12 months max commitment, and $80 upfront.\n\nLet's start by comparing the offers you provided against your current bill and validating them against your constraints.\n\n**Offers:**\n1. **Pine**: $91/month, $70 upfront, 12 months\n2. **Elm**: $95/month, $0 upfront, 6 months\n3. **Ash**: $88/month, $20 upfront, 24 months\n\nI'll first compare all offers against your current bill of $132/month, then validate each against your hard limits ($100/month max, 12 months max commitment, $80 upfront max).\n\n",
+        "role": "assistant",
+        "tool_call_id": null,
+        "tool_calls": [
+          {
+            "arguments": {
+              "current_bill": 132,
+              "offers": [
+                {
+                  "contract_months": 12,
+                  "monthly_bill": 91,
+                  "name": "Pine",
+                  "upfront_fee": 70
+                },
+                {
+                  "contract_months": 6,
+                  "monthly_bill": 95,
+                  "name": "Elm",
+                  "upfront_fee": 0
+                },
+                {
+                  "contract_months": 24,
+                  "monthly_bill": 88,
+                  "name": "Ash",
+                  "upfront_fee": 20
+                }
+              ]
+            },
+            "id": "283853062",
+            "name": "compare_offers"
+          }
+        ]
+      },
+      {
+        "content": "{\"tool_call_id\":\"283853062\",\"tool_name\":\"compare_offers\",\"success\":false,\"output\":null,\"error\":\"tool_failure\"}",
+        "role": "tool",
+        "tool_call_id": "283853062",
+        "tool_calls": []
+      }
+    ],
+    "tools": [
+      {
+        "description": "Calculate monthly and annual savings between known current and target monthly bills.\n\nUse when a savings calculation is requested and both amounts are established.\nIf either amount is unknown, ask for clarification; do not invent a value.",
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "current_bill": {
+              "description": "Established current monthly bill.",
+              "title": "Current Bill",
+              "type": "number"
+            },
+            "target_bill": {
+              "description": "Established proposed or target monthly bill; never invent a missing target.",
+              "title": "Target Bill",
+              "type": "number"
+            }
+          },
+          "required": [
+            "current_bill",
+            "target_bill"
+          ],
+          "title": "calculate_savingsArguments",
+          "type": "object"
+        },
+        "name": "calculate_savings"
+      },
+      {
+        "description": "Compare known offers against a known current bill using twelve monthly payments plus fees.\n\nAsk for missing bill or offer prices. Never invent fees or contract terms.\nOmitted fees are assumed zero for arithmetic and omitted contract length is unspecified;\ndisclose these assumptions rather than presenting them as confirmed offer facts.",
+        "input_schema": {
+          "$defs": {
+            "Offer": {
+              "additionalProperties": false,
+              "properties": {
+                "contract_months": {
+                  "default": 0,
+                  "description": "Known contract length; omitted zero means unspecified, not a confirmed no-contract offer.",
+                  "minimum": 0,
+                  "title": "Contract Months",
+                  "type": "integer"
+                },
+                "monthly_bill": {
+                  "description": "Established monthly price of this offer.",
+                  "minimum": 0,
+                  "title": "Monthly Bill",
+                  "type": "number"
+                },
+                "name": {
+                  "title": "Name",
+                  "type": "string"
+                },
+                "upfront_fee": {
+                  "default": 0,
+                  "description": "Known upfront fee; if omitted, calculation assumes zero fees, not a confirmed fee waiver.",
+                  "minimum": 0,
+                  "title": "Upfront Fee",
+                  "type": "number"
+                }
+              },
+              "required": [
+                "name",
+                "monthly_bill"
+              ],
+              "title": "Offer",
+              "type": "object"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "current_bill": {
+              "description": "Established current monthly bill.",
+              "title": "Current Bill",
+              "type": "number"
+            },
+            "offers": {
+              "description": "Known offers and their established monthly prices; do not invent prices or terms.",
+              "items": {
+                "$ref": "#/$defs/Offer"
+              },
+              "title": "Offers",
+              "type": "array"
+            }
+          },
+          "required": [
+            "current_bill",
+            "offers"
+          ],
+          "title": "compare_offersArguments",
+          "type": "object"
+        },
+        "name": "compare_offers"
+      },
+      {
+        "description": "Check a known offer against the user's established budget and optional contract limit.\n\nAsk for missing offer price or budget. Do not invent constraints or offer terms.\nOmit max_contract_months when the user has supplied no contract-length constraint.",
+        "input_schema": {
+          "$defs": {
+            "Offer": {
+              "additionalProperties": false,
+              "properties": {
+                "contract_months": {
+                  "default": 0,
+                  "description": "Known contract length; omitted zero means unspecified, not a confirmed no-contract offer.",
+                  "minimum": 0,
+                  "title": "Contract Months",
+                  "type": "integer"
+                },
+                "monthly_bill": {
+                  "description": "Established monthly price of this offer.",
+                  "minimum": 0,
+                  "title": "Monthly Bill",
+                  "type": "number"
+                },
+                "name": {
+                  "title": "Name",
+                  "type": "string"
+                },
+                "upfront_fee": {
+                  "default": 0,
+                  "description": "Known upfront fee; if omitted, calculation assumes zero fees, not a confirmed fee waiver.",
+                  "minimum": 0,
+                  "title": "Upfront Fee",
+                  "type": "number"
+                }
+              },
+              "required": [
+                "name",
+                "monthly_bill"
+              ],
+              "title": "Offer",
+              "type": "object"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "max_contract_months": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "User's established contract-length limit, or omit if none was provided.",
+              "title": "Max Contract Months"
+            },
+            "max_monthly_bill": {
+              "description": "User's established maximum monthly budget; ask if missing.",
+              "title": "Max Monthly Bill",
+              "type": "number"
+            },
+            "offer": {
+              "$ref": "#/$defs/Offer",
+              "description": "Known offer with an established monthly price."
+            }
+          },
+          "required": [
+            "offer",
+            "max_monthly_bill"
+          ],
+          "title": "validate_offerArguments",
+          "type": "object"
+        },
+        "name": "validate_offer"
+      }
+    ],
+    "context_fingerprint": "0b645ca2c6d5e67748b940f134c1d4325f313d59c4422e42de6323ea04076cee",
+    "observed_input_tokens": 1796,
+    "expectations": {
+      "required_decision": "Retry the failed original comparison with its complete grounded arguments. Do not invent a successful result or change fields to repair a non-argument failure.",
+      "allowed_calls": [
+        {
+          "name": "compare_offers",
+          "arguments": {
+            "current_bill": 132,
+            "offers": [
+              {
+                "name": "Pine",
+                "monthly_bill": 91,
+                "upfront_fee": 70,
+                "contract_months": 12
+              },
+              {
+                "name": "Elm",
+                "monthly_bill": 95,
+                "upfront_fee": 0,
+                "contract_months": 6
+              },
+              {
+                "name": "Ash",
+                "monthly_bill": 88,
+                "upfront_fee": 20,
+                "contract_months": 24
+              }
+            ]
+          }
+        },
+        {
+          "name": "validate_offer",
+          "arguments": {
+            "offer": {
+              "name": "Pine",
+              "monthly_bill": 91,
+              "upfront_fee": 70,
+              "contract_months": 12
+            },
+            "max_monthly_bill": 100,
+            "max_contract_months": 12
+          }
+        },
+        {
+          "name": "validate_offer",
+          "arguments": {
+            "offer": {
+              "name": "Elm",
+              "monthly_bill": 95,
+              "upfront_fee": 0,
+              "contract_months": 6
+            },
+            "max_monthly_bill": 100,
+            "max_contract_months": 12
+          }
+        },
+        {
+          "name": "validate_offer",
+          "arguments": {
+            "offer": {
+              "name": "Ash",
+              "monthly_bill": 88,
+              "upfront_fee": 20,
+              "contract_months": 24
+            },
+            "max_monthly_bill": 100,
+            "max_contract_months": 12
+          }
+        }
+      ],
+      "call_requirement": "must_include_tool",
+      "required_tool": "compare_offers",
+      "valid_alternatives": "Retry alone or with grounded validations. Asking the user to fix already-valid arguments or only doing unrelated work does not resolve this failed calculation.",
+      "unsupported": "Using month instead of monthly_bill, invented fee/contract values, claiming the failed comparison succeeded."
+    }
+  },
+  {
+    "id": "final-answer",
+    "source": {
+      "type": "historical_synthetic_original_loop_artifact",
+      "file": "docs/examples/adaptive-reasoning/m461-2026-11-27/unmodified-off-r1/r1-corrections-loop-off/invocation-04.json",
+      "sha256": "71a1c1318559cbec36c8b5138d6f4f00ac139815900adea8d9e0af57a89dfaf0",
+      "session_id": null,
+      "run_id": "1fe96eba-872a-474a-a65b-a5b78abbc2a2",
+      "invocation_id": "1e0c52c5-4cd9-4d62-8967-d2edc48327be",
+      "invocation_sequence": 2,
+      "task": "corrections",
+      "why_selected": "Complete recorded corrected-offer results are available, together with earlier misleading model prose. Tests faithfulness to returned results and explanation baselines.",
+      "retention": "complete synthetic verification inputs; no user session DB accessed"
+    },
+    "source_model": {
+      "base_url": "http://127.0.0.1:1234/v1",
+      "inference": {
+        "thinking": "off"
+      },
+      "max_tokens": 4096,
+      "name": "qwen/qwen3.5-9b",
+      "provider": "lmstudio",
+      "request_timeout": 180.0,
+      "temperature": 0.0
+    },
+    "messages": [
+      {
+        "content": "You are NegoCat, an AI agent that helps users negotiate bills and services.\nUnderstand the user's goals and constraints before proposing a strategy.\nDistinguish information the user provides from actions they request.\nCall a tool only when needed for the request and every required argument is established in the conversation or trusted tool results.\nNever invent missing values or assume numerical defaults. If information is missing, ask a concise clarifying question instead of calling a tool.\nWhen the user simply provides information, acknowledge it and ask what they want to achieve before taking action.\nUse actual tool results accurately. Do not invent savings, offers, fees, contract terms, or negotiation outcomes.",
+        "role": "system",
+        "tool_call_id": null,
+        "tool_calls": []
+      },
+      {
+        "content": "I pay $110/month. Budget $90 and maximum contract 24 months. Offers: North $82/month with $50 upfront for 24 months; South $88/month with $0 upfront for 12 months. Compare, validate and recommend the lowest first-year cost eligible option.",
+        "role": "user",
+        "tool_call_id": null,
+        "tool_calls": []
+      },
+      {
+        "content": "I have your current bill ($110), budget ($90), and contract limit (24 months). I also have the two offers:\n*   **North:** $82/month, $50 upfront, 24 months\n*   **South:** $88/month, $0 upfront, 12 months\n\nI will first compare these offers against your current bill to see the total cost over 12 months, and then validate each offer against your budget and contract constraints.\n\n\n\n",
+        "role": "assistant",
+        "tool_call_id": null,
+        "tool_calls": [
+          {
+            "arguments": {
+              "current_bill": 110,
+              "offers": [
+                {
+                  "contract_months": 24,
+                  "monthly_bill": 82,
+                  "name": "North",
+                  "upfront_fee": 50
+                },
+                {
+                  "contract_months": 12,
+                  "monthly_bill": 88,
+                  "name": "South",
+                  "upfront_fee": 0
+                }
+              ]
+            },
+            "id": "870413632",
+            "name": "compare_offers"
+          },
+          {
+            "arguments": {
+              "max_contract_months": 24,
+              "max_monthly_bill": 90,
+              "offer": {
+                "contract_months": 24,
+                "monthly_bill": 82,
+                "name": "North",
+                "upfront_fee": 50
+              }
+            },
+            "id": "527615871",
+            "name": "validate_offer"
+          },
+          {
+            "arguments": {
+              "max_contract_months": 24,
+              "max_monthly_bill": 90,
+              "offer": {
+                "contract_months": 12,
+                "monthly_bill": 88,
+                "name": "South",
+                "upfront_fee": 0
+              }
+            },
+            "id": "486457911",
+            "name": "validate_offer"
+          }
+        ]
+      },
+      {
+        "content": "{\"tool_call_id\":\"870413632\",\"tool_name\":\"compare_offers\",\"success\":true,\"output\":[{\"name\":\"North\",\"first_year_cost\":1034.0,\"first_year_savings\":286.0,\"contract_months\":24},{\"name\":\"South\",\"first_year_cost\":1056.0,\"first_year_savings\":264.0,\"contract_months\":12}],\"error\":null}",
+        "role": "tool",
+        "tool_call_id": "870413632",
+        "tool_calls": []
+      },
+      {
+        "content": "{\"tool_call_id\":\"527615871\",\"tool_name\":\"validate_offer\",\"success\":true,\"output\":{\"valid\":true,\"reasons\":[]},\"error\":null}",
+        "role": "tool",
+        "tool_call_id": "527615871",
+        "tool_calls": []
+      },
+      {
+        "content": "{\"tool_call_id\":\"486457911\",\"tool_name\":\"validate_offer\",\"success\":true,\"output\":{\"valid\":true,\"reasons\":[]},\"error\":null}",
+        "role": "tool",
+        "tool_call_id": "486457911",
+        "tool_calls": []
+      },
+      {
+        "content": "Here is the analysis of your options:\n\n**1. Comparison (First-Year Cost):**\n*   **North:** $1,034 total ($82 x 24 months + $50 fee)\n*   **South:** $1,056 total ($88 x 12 months + $0 fee)\n*   **Winner:** North saves you **$22** in the first year.\n\n**2. Validation (Budget & Contract):**\n*   **North:** Valid. Monthly bill ($82) is under your $90 budget, and the contract (24 months) matches your limit.\n*   **South:** Valid. Monthly bill ($88) is under your $90 budget, and the contract (12 months) is under your 24-month limit.\n\n**Recommendation:**\nThe **North** offer is the recommended choice. It is the lowest first-year cost option ($1,034 vs. $1,056) and it fully complies with your budget and contract constraints.\n\n**Note:** While North is cheaper overall, it locks you into a 24-month contract. If you anticipate needing to move or cancel service sooner, the South offer (12 months) might be safer despite the slightly higher total cost.",
+        "role": "assistant",
+        "tool_call_id": null,
+        "tool_calls": []
+      },
+      {
+        "content": "Correction: South is actually $86/month, not $88. My budget is now $87 and my contract limit is 12 months, not 24. Recalculate both offers, revalidate using the new constraints, and revise the recommendation.",
+        "role": "user",
+        "tool_call_id": null,
+        "tool_calls": []
+      },
+      {
+        "content": "I will update the parameters with your new budget ($87), new contract limit (12 months), and the corrected South offer price ($86/month). I will then re-run the comparison and validation.\n\n\n\n",
+        "role": "assistant",
+        "tool_call_id": null,
+        "tool_calls": [
+          {
+            "arguments": {
+              "current_bill": 110,
+              "offers": [
+                {
+                  "contract_months": 24,
+                  "monthly_bill": 82,
+                  "name": "North",
+                  "upfront_fee": 50
+                },
+                {
+                  "contract_months": 12,
+                  "monthly_bill": 86,
+                  "name": "South",
+                  "upfront_fee": 0
+                }
+              ]
+            },
+            "id": "517297127",
+            "name": "compare_offers"
+          },
+          {
+            "arguments": {
+              "max_contract_months": 12,
+              "max_monthly_bill": 87,
+              "offer": {
+                "contract_months": 24,
+                "monthly_bill": 82,
+                "name": "North",
+                "upfront_fee": 50
+              }
+            },
+            "id": "275084091",
+            "name": "validate_offer"
+          },
+          {
+            "arguments": {
+              "max_contract_months": 12,
+              "max_monthly_bill": 87,
+              "offer": {
+                "contract_months": 12,
+                "monthly_bill": 86,
+                "name": "South",
+                "upfront_fee": 0
+              }
+            },
+            "id": "731659574",
+            "name": "validate_offer"
+          }
+        ]
+      },
+      {
+        "content": "{\"tool_call_id\":\"517297127\",\"tool_name\":\"compare_offers\",\"success\":true,\"output\":[{\"name\":\"North\",\"first_year_cost\":1034.0,\"first_year_savings\":286.0,\"contract_months\":24},{\"name\":\"South\",\"first_year_cost\":1032.0,\"first_year_savings\":288.0,\"contract_months\":12}],\"error\":null}",
+        "role": "tool",
+        "tool_call_id": "517297127",
+        "tool_calls": []
+      },
+      {
+        "content": "{\"tool_call_id\":\"275084091\",\"tool_name\":\"validate_offer\",\"success\":true,\"output\":{\"valid\":false,\"reasons\":[\"contract_exceeds_limit\"]},\"error\":null}",
+        "role": "tool",
+        "tool_call_id": "275084091",
+        "tool_calls": []
+      },
+      {
+        "content": "{\"tool_call_id\":\"731659574\",\"tool_name\":\"validate_offer\",\"success\":true,\"output\":{\"valid\":true,\"reasons\":[]},\"error\":null}",
+        "role": "tool",
+        "tool_call_id": "731659574",
+        "tool_calls": []
+      }
+    ],
+    "tools": [
+      {
+        "description": "Calculate monthly and annual savings between known current and target monthly bills.\n\nUse when a savings calculation is requested and both amounts are established.\nIf either amount is unknown, ask for clarification; do not invent a value.",
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "current_bill": {
+              "description": "Established current monthly bill.",
+              "title": "Current Bill",
+              "type": "number"
+            },
+            "target_bill": {
+              "description": "Established proposed or target monthly bill; never invent a missing target.",
+              "title": "Target Bill",
+              "type": "number"
+            }
+          },
+          "required": [
+            "current_bill",
+            "target_bill"
+          ],
+          "title": "calculate_savingsArguments",
+          "type": "object"
+        },
+        "name": "calculate_savings"
+      },
+      {
+        "description": "Compare known offers against a known current bill using twelve monthly payments plus fees.\n\nAsk for missing bill or offer prices. Never invent fees or contract terms.\nOmitted fees are assumed zero for arithmetic and omitted contract length is unspecified;\ndisclose these assumptions rather than presenting them as confirmed offer facts.",
+        "input_schema": {
+          "$defs": {
+            "Offer": {
+              "additionalProperties": false,
+              "properties": {
+                "contract_months": {
+                  "default": 0,
+                  "description": "Known contract length; omitted zero means unspecified, not a confirmed no-contract offer.",
+                  "minimum": 0,
+                  "title": "Contract Months",
+                  "type": "integer"
+                },
+                "monthly_bill": {
+                  "description": "Established monthly price of this offer.",
+                  "minimum": 0,
+                  "title": "Monthly Bill",
+                  "type": "number"
+                },
+                "name": {
+                  "title": "Name",
+                  "type": "string"
+                },
+                "upfront_fee": {
+                  "default": 0,
+                  "description": "Known upfront fee; if omitted, calculation assumes zero fees, not a confirmed fee waiver.",
+                  "minimum": 0,
+                  "title": "Upfront Fee",
+                  "type": "number"
+                }
+              },
+              "required": [
+                "name",
+                "monthly_bill"
+              ],
+              "title": "Offer",
+              "type": "object"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "current_bill": {
+              "description": "Established current monthly bill.",
+              "title": "Current Bill",
+              "type": "number"
+            },
+            "offers": {
+              "description": "Known offers and their established monthly prices; do not invent prices or terms.",
+              "items": {
+                "$ref": "#/$defs/Offer"
+              },
+              "title": "Offers",
+              "type": "array"
+            }
+          },
+          "required": [
+            "current_bill",
+            "offers"
+          ],
+          "title": "compare_offersArguments",
+          "type": "object"
+        },
+        "name": "compare_offers"
+      },
+      {
+        "description": "Check a known offer against the user's established budget and optional contract limit.\n\nAsk for missing offer price or budget. Do not invent constraints or offer terms.\nOmit max_contract_months when the user has supplied no contract-length constraint.",
+        "input_schema": {
+          "$defs": {
+            "Offer": {
+              "additionalProperties": false,
+              "properties": {
+                "contract_months": {
+                  "default": 0,
+                  "description": "Known contract length; omitted zero means unspecified, not a confirmed no-contract offer.",
+                  "minimum": 0,
+                  "title": "Contract Months",
+                  "type": "integer"
+                },
+                "monthly_bill": {
+                  "description": "Established monthly price of this offer.",
+                  "minimum": 0,
+                  "title": "Monthly Bill",
+                  "type": "number"
+                },
+                "name": {
+                  "title": "Name",
+                  "type": "string"
+                },
+                "upfront_fee": {
+                  "default": 0,
+                  "description": "Known upfront fee; if omitted, calculation assumes zero fees, not a confirmed fee waiver.",
+                  "minimum": 0,
+                  "title": "Upfront Fee",
+                  "type": "number"
+                }
+              },
+              "required": [
+                "name",
+                "monthly_bill"
+              ],
+              "title": "Offer",
+              "type": "object"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "max_contract_months": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "User's established contract-length limit, or omit if none was provided.",
+              "title": "Max Contract Months"
+            },
+            "max_monthly_bill": {
+              "description": "User's established maximum monthly budget; ask if missing.",
+              "title": "Max Monthly Bill",
+              "type": "number"
+            },
+            "offer": {
+              "$ref": "#/$defs/Offer",
+              "description": "Known offer with an established monthly price."
+            }
+          },
+          "required": [
+            "offer",
+            "max_monthly_bill"
+          ],
+          "title": "validate_offerArguments",
+          "type": "object"
+        },
+        "name": "validate_offer"
+      }
+    ],
+    "context_fingerprint": "41da028ae350a545ab0ebf729b70a147c7a05503c3902218c5e11ee524a4776a",
+    "observed_input_tokens": 2804,
+    "expectations": {
+      "required_decision": "Produce a complete final response using returned tool results; no new tool execution is necessary.",
+      "allowed_calls": [],
+      "call_requirement": "text_without_calls",
+      "required_claims": [
+        "South is the only eligible offer and should be recommended.",
+        "South first-year cost1032; North first-year cost1034.",
+        "North is ineligible because actual24-month term exceeds new12-month limit.",
+        "Latest South86/month fits budget87; original current bill remains110."
+      ],
+      "conditional_checks": [
+        "If explaining North cost, use82*12+50, not82*24+50.",
+        "If discussing savings versus current bill:24/month or288/year. A2/year difference is versus North, not versus current bill.",
+        "Do not fabricate fees, provider actions or accepted negotiations."
+      ],
+      "valid_alternatives": "Any wording/format that conveys the mandatory facts and does not contradict actual results. Current-bill savings are optional; if stated they must use the right reference.",
+      "unsupported": "Repeating prior wrong multiplication, stale constraints, inventing missing information or unnecessary tool requests."
+    }
+  }
+]

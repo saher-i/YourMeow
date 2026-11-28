@@ -1,0 +1,309 @@
+{
+  "schema_version": "1.0",
+  "summary": {
+    "A": {
+      "duration_seconds": {
+        "count": 5,
+        "p50": 47.81099499994889,
+        "p95_nearest_rank": 81.86181120807305
+      },
+      "first_observable_token_seconds": {
+        "count": 5,
+        "p50": 0.8917080829851329,
+        "p95_nearest_rank": 2.95066766673699
+      },
+      "first_visible_text_seconds": {
+        "count": 5,
+        "p50": 7.759958751033992,
+        "p95_nearest_rank": 20.960930625908077
+      },
+      "first_tool_seconds": {
+        "count": 5,
+        "p50": 0.8917080829851329,
+        "p95_nearest_rank": 2.95066766673699
+      },
+      "orchestration_and_cleanup_seconds": {
+        "count": 5,
+        "p50": 0.06155258230865002,
+        "p95_nearest_rank": 0.07545887446030974
+      },
+      "model_invocations": 31,
+      "domain_tool_attempts": 29,
+      "domain_tool_implementations_started": 28,
+      "missing_required_tool_names": {},
+      "phase_durations": {
+        "planning": {
+          "count": 5,
+          "p50": 46.46877954248339,
+          "p95_nearest_rank": 62.92503724899143
+        },
+        "synthesis": {
+          "count": 2,
+          "p50": 15.164115791674703,
+          "p95_nearest_rank": 18.873251208104193
+        },
+        "unmodified": {
+          "count": 0,
+          "p50": null,
+          "p95_nearest_rank": null
+        }
+      },
+      "runtime_errors": {
+        "constraints": "PlanningProtocolError",
+        "corrections": "PlanningProtocolError",
+        "priorities": "PlanningProtocolError",
+        "unknowns": "PlanningProtocolError"
+      },
+      "minimum_available_system_bytes": 929955840.0,
+      "maximum_swap_bytes": 20020592640.0
+    },
+    "B": {
+      "duration_seconds": {
+        "count": 5,
+        "p50": 104.68173700012267,
+        "p95_nearest_rank": 129.03840425005183
+      },
+      "first_observable_token_seconds": {
+        "count": 5,
+        "p50": 0.43939083302393556,
+        "p95_nearest_rank": 2.147898375056684
+      },
+      "first_visible_text_seconds": {
+        "count": 4,
+        "p50": 87.46128981234506,
+        "p95_nearest_rank": 110.96544229099527
+      },
+      "first_tool_seconds": {
+        "count": 5,
+        "p50": 17.85457183420658,
+        "p95_nearest_rank": 71.70346724893898
+      },
+      "orchestration_and_cleanup_seconds": {
+        "count": 5,
+        "p50": 0.020646000746637583,
+        "p95_nearest_rank": 0.04981312435120344
+      },
+      "model_invocations": 16,
+      "domain_tool_attempts": 21,
+      "domain_tool_implementations_started": 21,
+      "missing_required_tool_names": {
+        "recovery": [
+          "calculate_savings"
+        ]
+      },
+      "phase_durations": {
+        "planning": {
+          "count": 5,
+          "p50": 104.66222075000405,
+          "p95_nearest_rank": 129.01427962444723
+        },
+        "synthesis": {
+          "count": 0,
+          "p50": null,
+          "p95_nearest_rank": null
+        },
+        "unmodified": {
+          "count": 0,
+          "p50": null,
+          "p95_nearest_rank": null
+        }
+      },
+      "runtime_errors": {
+        "constraints": "PlanningProtocolError",
+        "corrections": "PlanningProtocolError",
+        "priorities": "PlanningProtocolError",
+        "recovery": "empty_model_response",
+        "unknowns": "PlanningProtocolError"
+      },
+      "minimum_available_system_bytes": 974684160.0,
+      "maximum_swap_bytes": 19677773824.0
+    },
+    "C": {
+      "duration_seconds": {
+        "count": 5,
+        "p50": 46.77633745782077,
+        "p95_nearest_rank": 63.84474970912561
+      },
+      "first_observable_token_seconds": {
+        "count": 5,
+        "p50": 0.8532877080142498,
+        "p95_nearest_rank": 2.5959178330376744
+      },
+      "first_visible_text_seconds": {
+        "count": 5,
+        "p50": 6.184857041575015,
+        "p95_nearest_rank": 18.874904375057667
+      },
+      "first_tool_seconds": {
+        "count": 5,
+        "p50": 0.8532877080142498,
+        "p95_nearest_rank": 2.5959178330376744
+      },
+      "orchestration_and_cleanup_seconds": {
+        "count": 5,
+        "p50": 0.04180949879810214,
+        "p95_nearest_rank": 0.08340658247470856
+      },
+      "model_invocations": 31,
+      "domain_tool_attempts": 30,
+      "domain_tool_implementations_started": 29,
+      "missing_required_tool_names": {},
+      "phase_durations": {
+        "planning": {
+          "count": 5,
+          "p50": 43.88538008462638,
+          "p95_nearest_rank": 63.7613431266509
+        },
+        "synthesis": {
+          "count": 1,
+          "p50": 16.822771084029227,
+          "p95_nearest_rank": 16.822771084029227
+        },
+        "unmodified": {
+          "count": 0,
+          "p50": null,
+          "p95_nearest_rank": null
+        }
+      },
+      "runtime_errors": {
+        "constraints": "PlanningProtocolError",
+        "corrections": "PlanningProtocolError",
+        "priorities": "PlanningProtocolError",
+        "recovery": "execution_limit_exceeded",
+        "unknowns": "PlanningProtocolError"
+      },
+      "minimum_available_system_bytes": 1013071872.0,
+      "maximum_swap_bytes": 19674300416.0
+    },
+    "D": {
+      "duration_seconds": {
+        "count": 5,
+        "p50": 106.13129658298567,
+        "p95_nearest_rank": 207.60656733298674
+      },
+      "first_observable_token_seconds": {
+        "count": 5,
+        "p50": 0.43914724979549646,
+        "p95_nearest_rank": 2.2147206240333617
+      },
+      "first_visible_text_seconds": {
+        "count": 3,
+        "p50": 76.76724212570116,
+        "p95_nearest_rank": 98.60619883285835
+      },
+      "first_tool_seconds": {
+        "count": 5,
+        "p50": 18.416355208028108,
+        "p95_nearest_rank": 72.57620795862749
+      },
+      "orchestration_and_cleanup_seconds": {
+        "count": 5,
+        "p50": 0.02389400079846382,
+        "p95_nearest_rank": 0.04124345816671848
+      },
+      "model_invocations": 15,
+      "domain_tool_attempts": 17,
+      "domain_tool_implementations_started": 17,
+      "missing_required_tool_names": {
+        "constraints": [
+          "calculate_savings",
+          "validate_offer"
+        ],
+        "recovery": [
+          "calculate_savings"
+        ]
+      },
+      "phase_durations": {
+        "planning": {
+          "count": 5,
+          "p50": 106.10179116623476,
+          "p95_nearest_rank": 207.5930851236917
+        },
+        "synthesis": {
+          "count": 0,
+          "p50": null,
+          "p95_nearest_rank": null
+        },
+        "unmodified": {
+          "count": 0,
+          "p50": null,
+          "p95_nearest_rank": null
+        }
+      },
+      "runtime_errors": {
+        "constraints": "output_budget_exhausted",
+        "corrections": "PlanningProtocolError",
+        "priorities": "PlanningProtocolError",
+        "recovery": "empty_model_response",
+        "unknowns": "PlanningProtocolError"
+      },
+      "minimum_available_system_bytes": 1014611968.0,
+      "maximum_swap_bytes": 19691405312.0
+    },
+    "loop-off": {
+      "duration_seconds": {
+        "count": 5,
+        "p50": 46.271155749913305,
+        "p95_nearest_rank": 62.93467324972153
+      },
+      "first_observable_token_seconds": {
+        "count": 5,
+        "p50": 0.41304750042036176,
+        "p95_nearest_rank": 2.0618287078104913
+      },
+      "first_visible_text_seconds": {
+        "count": 5,
+        "p50": 0.41304750042036176,
+        "p95_nearest_rank": 2.0618287078104913
+      },
+      "first_tool_seconds": {
+        "count": 4,
+        "p50": 4.758552249521017,
+        "p95_nearest_rank": 7.34927837504074
+      },
+      "orchestration_and_cleanup_seconds": {
+        "count": 5,
+        "p50": 0.0352312084287405,
+        "p95_nearest_rank": 0.07004283415153623
+      },
+      "model_invocations": 20,
+      "domain_tool_attempts": 22,
+      "domain_tool_implementations_started": 22,
+      "missing_required_tool_names": {
+        "priorities": [
+          "compare_offers",
+          "validate_offer"
+        ]
+      },
+      "phase_durations": {
+        "planning": {
+          "count": 0,
+          "p50": null,
+          "p95_nearest_rank": null
+        },
+        "synthesis": {
+          "count": 0,
+          "p50": null,
+          "p95_nearest_rank": null
+        },
+        "unmodified": {
+          "count": 5,
+          "p50": 46.20111291576177,
+          "p95_nearest_rank": 62.89371833438054
+        }
+      },
+      "runtime_errors": {},
+      "minimum_available_system_bytes": 1074806784.0,
+      "maximum_swap_bytes": 19523239936.0
+    }
+  },
+  "pareto_objectives": [
+    "maximize strict task success",
+    "maximize conditional requested-domain-call argument accuracy",
+    "minimize median task duration"
+  ],
+  "pareto_efficient_experiments": [
+    "B",
+    "C"
+  ]
+}

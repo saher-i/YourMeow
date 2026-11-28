@@ -1,0 +1,79 @@
+{
+  "rss_before": 39567360,
+  "rss_after": 2119729152,
+  "trace": {
+    "implementation": "classifier",
+    "predicted_label": "no_think",
+    "thinking_probability": 0.20191459357738495,
+    "no_thinking_probability": 0.7980853915214539,
+    "prediction_score": 0.7980853915214539,
+    "scores_calibrated": false,
+    "threshold_applied": false,
+    "confidence_threshold": null,
+    "device": "cpu",
+    "initialization_seconds": 10.944809124805033,
+    "prediction_seconds": 0.3576675830408931,
+    "forward_seconds": 0.3567895423620939,
+    "model_reused": false,
+    "context_mode": "latest",
+    "context_truncated": false,
+    "input_token_count": 6,
+    "original_input_tokens": 6,
+    "input_text": "Hello! How are you?",
+    "status": "completed",
+    "provider": "transformers",
+    "model": "AmirMohseni/reasoning-router-0.6b",
+    "actual_model": null,
+    "decision": {
+      "requires_thinking": false
+    },
+    "skip_reason": null,
+    "fallback_reason": null,
+    "duration_seconds": 11.30334895895794,
+    "usage": null,
+    "inference_metrics": {
+      "schema_version": "1.0",
+      "requested_thinking": null,
+      "values": {
+        "end_to_end_seconds": {
+          "value": 11.303316874895245,
+          "unit": "seconds",
+          "source": "client_measured"
+        },
+        "model_load_seconds": {
+          "value": 10.944809124805033,
+          "unit": "seconds",
+          "source": "client_measured"
+        },
+        "queue_seconds": {
+          "value": 0.00017012516036629677,
+          "unit": "seconds",
+          "source": "client_measured"
+        },
+        "classification_seconds": {
+          "value": 0.3567895423620939,
+          "unit": "seconds",
+          "source": "client_measured"
+        },
+        "input_tokens": {
+          "value": 6.0,
+          "unit": "tokens",
+          "source": "client_measured"
+        }
+      },
+      "thinking_observation": "unverified"
+    },
+    "output_text": null,
+    "output_format": "sequence_classification",
+    "prompt_fingerprint": "0bda053b271a2d426961fe6c25ce942261e12b6dc8c61423e084dc7fa225ce68",
+    "model_config_snapshot": {
+      "provider": "transformers",
+      "name": "AmirMohseni/reasoning-router-0.6b",
+      "base_url": null,
+      "temperature": null,
+      "max_tokens": null,
+      "request_timeout": null,
+      "inference": null
+    }
+  }
+}

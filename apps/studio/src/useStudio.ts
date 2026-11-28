@@ -3,6 +3,7 @@ import { initialState, reducer } from "./state";
 import type {
   Agent,
   ModelSettings,
+  PlanningSettings,
   WireEvent,
   RecordingMode,
   SavedSession,
@@ -40,7 +41,12 @@ export function useStudio() {
   const pending = useRef(
     new Map<
       string,
-      { message?: string; model?: ModelSettings; allowCloud?: boolean }
+      {
+        message?: string;
+        model?: ModelSettings;
+        allowCloud?: boolean;
+        planning?: PlanningSettings | null;
+      }
     >(),
   );
   const submitRef = useRef<
@@ -49,6 +55,7 @@ export function useStudio() {
       text: string,
       model: ModelSettings,
       allowCloud: boolean,
+      planning?: PlanningSettings | null,
     ) => void
   >(() => {});
   const request = (payload: object) => {
@@ -67,6 +74,7 @@ export function useStudio() {
     text: string,
     model: ModelSettings,
     allowCloud: boolean,
+    planning?: PlanningSettings | null,
   ) => {
     if (
       inflight.current.has(cid) ||
@@ -96,6 +104,7 @@ export function useStudio() {
       message: text,
       model,
       allow_cloud: allowCloud,
+      ...(planning ? { planning } : {}),
     });
   };
   submitRef.current = submit;
@@ -173,6 +182,7 @@ export function useStudio() {
             queued.message,
             queued.model,
             queued.allowCloud || false,
+            queued.planning,
           );
       }
       if (data.type === "error") {
@@ -204,13 +214,14 @@ export function useStudio() {
     message?: string,
     model?: ModelSettings,
     allowCloud = false,
+    planning?: PlanningSettings | null,
   ) {
     if (creatingRef.current || socket.current?.readyState !== WebSocket.OPEN)
       return;
     creatingRef.current = true;
     localStorage.removeItem("yourmeow-session");
     const requestId = id();
-    pending.current.set(requestId, { message, model, allowCloud });
+    pending.current.set(requestId, { message, model, allowCloud, planning });
     setCreating(true);
     if (
       !request({
@@ -231,8 +242,9 @@ export function useStudio() {
     const cid = current.current.activeId;
     const c = cid ? current.current.conversations[cid] : undefined;
     if (c?.readonly) return;
-    if (c && c.agentId === agent.id) submit(c.id, text, model, allowCloud);
-    else create(agent.id, text, model, allowCloud);
+    if (c && c.agentId === agent.id)
+      submit(c.id, text, model, allowCloud, agent.planning);
+    else create(agent.id, text, model, allowCloud, agent.planning);
   }
   function cancel() {
     const cid = current.current.activeId;

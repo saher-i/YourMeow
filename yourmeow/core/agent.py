@@ -24,11 +24,13 @@ class YourMeow:
         backend: ExecutionBackend,
         owns_backend: bool = False,
         runtime: "AgentRuntime | None" = None,
+        owns_runtime: bool = False,
     ) -> None:
         self.config = config.model_copy(deep=True)
         self.backend = backend
         self.runtime = runtime
         self._owns_backend = owns_backend
+        self._owns_runtime = owns_runtime
         self._closed = False
 
     def get_system_prompt(self) -> str:
@@ -106,8 +108,12 @@ class YourMeow:
 
     async def aclose(self) -> None:
         if not self._closed:
-            if self._owns_backend:
-                await self.backend.aclose()
+            try:
+                if self._owns_runtime and callable(getattr(self.runtime, "aclose", None)):
+                    await self.runtime.aclose()
+            finally:
+                if self._owns_backend:
+                    await self.backend.aclose()
             self._closed = True
 
     async def __aenter__(self) -> Self:

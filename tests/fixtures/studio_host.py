@@ -100,6 +100,72 @@ studio.register_agent(
         owns_backend=True,
     ),
 )
+# Explicit scripted planner fixture for UI contract testing, not a real routing policy.
+from yourmeow.planning import PlanCat, PlanningConfig, ReasoningRouter, RouterConfig
+
+
+class BrowserPlanner(MockBackend):
+    async def run(self, **kwargs):
+        assert not kwargs["tools"]
+        return AgentResponse(
+            content=json.dumps(
+                {
+                    "complexity": "simple",
+                    "thinking": "off",
+                    "justification": "Scripted browser fixture.",
+                    "checklist": [],
+                    "constraints": [],
+                    "missing_information": [],
+                }
+            )
+        )
+
+
+class BrowserRouter(MockBackend):
+    async def run(self, **kwargs):
+        assert not kwargs["tools"]
+        content = kwargs["messages"][-1].content
+        named = "<conversation>" in content
+        conversation = (
+            json.loads(content.split("<conversation>\n", 1)[1].split("\n</conversation>", 1)[0])
+            if named
+            else json.loads(content)["conversation"]
+        )
+        latest = conversation[-1]["content"]
+        if latest == "slow route":
+            await asyncio.sleep(30)
+        if latest == "fail route":
+            raise RuntimeError("private router fixture failure")
+        return AgentResponse(
+            content=json.dumps(
+                {"route": "thinking_off" if latest == "hello" else "thinking_on"}
+                if named
+                else {"requires_thinking": latest != "hello"}
+            )
+        )
+
+
+_planning = PlanningConfig(
+    enabled=True,
+    reasoning_mode="adaptive",
+    model=ModelConfig(provider="mock", name="fixture-planner"),
+    router=RouterConfig(enabled=False, model=ModelConfig(provider="mock", name="fixture-router")),
+)
+studio.register_agent(
+    agent_id="planned-notebook",
+    name="Plan notebook",
+    model=ModelConfig(provider="mock", name="browser-test"),
+    planning=_planning,
+    factory=lambda model: Notebook(
+        config=AgentConfig(name="Plan notebook", model=model),
+        backend=BrowserBackend(),
+        runtime=LangGraphRuntime(
+            planner=PlanCat(BrowserPlanner()),
+            router=ReasoningRouter(BrowserRouter()),
+            planning=_planning,
+        ),
+    ),
+)
 studio.app.get("/verification/tool-count")(lambda: {"count": len(TOOL_EXECUTIONS)})
 
 if __name__ == "__main__":

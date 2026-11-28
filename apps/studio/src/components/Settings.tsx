@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { X, SlidersHorizontal, ArrowUpRight } from "lucide-react";
-import type { Agent, ModelSettings } from "../types";
+import type { Agent, ModelSettings, PlanningSettings } from "../types";
 import { isLocal, validateSettings } from "../state";
 function withoutInference(model: ModelSettings): ModelSettings {
   const { inference, ...rest } = model;
@@ -18,7 +18,11 @@ export function Settings({
   agent: Agent;
   model: ModelSettings;
   allowCloud: boolean;
-  onApply: (m: ModelSettings, cloud: boolean) => void;
+  onApply: (
+    m: ModelSettings,
+    cloud: boolean,
+    planning?: PlanningSettings | null,
+  ) => void;
   onClose: () => void;
 }) {
   const dialog = useRef<HTMLElement>(null);
@@ -27,6 +31,107 @@ export function Settings({
     return () => previous?.focus();
   }, []);
   const [draft, setDraft] = useState(model);
+  const [planning, setPlanning] = useState(agent.planning);
+  const [plannerModels, setPlannerModels] = useState<string[]>([]);
+  const [routerModels, setRouterModels] = useState<string[]>([]);
+  useEffect(() => {
+    const router = planning?.router;
+    if (!router || !["lmstudio", "lm_studio"].includes(router.model.provider))
+      return;
+    const abort = new AbortController();
+    void fetch(`/api/agents/${encodeURIComponent(agent.id)}/models`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      signal: abort.signal,
+      body: JSON.stringify({
+        role: "router",
+        provider: router.model.provider,
+        base_url: router.model.base_url,
+      }),
+    })
+      .then(async (r) => {
+        if (r.ok) {
+          const data = await r.json();
+          if (!abort.signal.aborted && Array.isArray(data.models))
+            setRouterModels(data.models);
+        }
+      })
+      .catch(() => {});
+    return () => abort.abort();
+  }, [
+    agent.id,
+    planning?.router?.model.provider,
+    planning?.router?.model.base_url,
+  ]);
+  useEffect(() => {
+    if (
+      !planning ||
+      !["lmstudio", "lm_studio"].includes(planning.model.provider)
+    )
+      return;
+    const abort = new AbortController();
+    void fetch(`/api/agents/${encodeURIComponent(agent.id)}/models`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        role: "planner",
+        provider: planning.model.provider,
+        base_url: planning.model.base_url,
+      }),
+      signal: abort.signal,
+    })
+      .then(async (r) => {
+        if (r.ok) {
+          const data = await r.json();
+          if (!abort.signal.aborted && Array.isArray(data.models))
+            setPlannerModels(data.models);
+        }
+      })
+      .catch(() => {});
+    return () => abort.abort();
+  }, [agent.id, planning?.model.provider, planning?.model.base_url]);
+  const [plannerThinkingModes, setPlannerThinkingModes] = useState<string[]>(
+    [],
+  );
+  useEffect(() => {
+    setPlannerThinkingModes([]);
+    if (
+      !planning ||
+      !["lmstudio", "lm_studio"].includes(planning.model.provider)
+    )
+      return;
+    const abort = new AbortController();
+    void fetch(
+      `/api/agents/${encodeURIComponent(agent.id)}/inference-capabilities`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: abort.signal,
+        body: JSON.stringify({
+          role: "planner",
+          provider: planning.model.provider,
+          name: planning.model.name,
+          base_url: planning.model.base_url,
+        }),
+      },
+    )
+      .then(async (r) => {
+        if (r.ok) {
+          const d = await r.json();
+          if (!abort.signal.aborted && Array.isArray(d.thinking_modes))
+            setPlannerThinkingModes(
+              d.thinking_modes.filter((m: string) => ["on", "off"].includes(m)),
+            );
+        }
+      })
+      .catch(() => {});
+    return () => abort.abort();
+  }, [
+    agent.id,
+    planning?.model.provider,
+    planning?.model.name,
+    planning?.model.base_url,
+  ]);
   const [cloud, setCloud] = useState(allowCloud);
   const [error, setError] = useState<string | null>(null);
   const [available, setAvailable] = useState<string[]>([]);
@@ -181,7 +286,37 @@ export function Settings({
               setError("Confirm cloud requests before using this provider.");
               return;
             }
-            onApply(draft, cloud);
+            if (planning) {
+              if (
+                planning.reasoning_mode === "adaptive" &&
+                planning.router?.enabled
+              ) {
+                const routerIssue = validateSettings(planning.router.model);
+                if (routerIssue) {
+                  setError(`Router: ${routerIssue}`);
+                  return;
+                }
+                if (!isLocal(planning.router.model.provider) && !cloud) {
+                  setError("Confirm cloud requests before using this router.");
+                  return;
+                }
+              }
+              const plannerIssue = validateSettings(planning.model);
+              if (plannerIssue) {
+                setError(`Planner: ${plannerIssue}`);
+                return;
+              }
+              if (
+                planning.enabled &&
+                !isLocal(planning.model.provider) &&
+                !cloud
+              ) {
+                setError("Confirm cloud requests before using this planner.");
+                return;
+              }
+            }
+            if (planning) onApply(draft, cloud, planning);
+            else onApply(draft, cloud);
             onClose();
           }}
         >
@@ -189,6 +324,7 @@ export function Settings({
             Provider
             <input
               autoFocus
+              disabled={!!agent.allowed_models}
               list="providers"
               value={draft.provider}
               onChange={(e) => {
@@ -227,11 +363,13 @@ export function Settings({
                     })
                   }
                 >
-                  <option value="">
-                    {discovering
-                      ? "Discovering models…"
-                      : "Custom model identifier"}
-                  </option>
+                  {!agent.allowed_models && (
+                    <option value="">
+                      {discovering
+                        ? "Discovering models…"
+                        : "Custom model identifier"}
+                    </option>
+                  )}
                   {available.map((id) => (
                     <option key={id} value={id}>
                       {id}
@@ -244,7 +382,11 @@ export function Settings({
                   {discovering
                     ? "Checking LM Studio…"
                     : (discoveryError ??
-                      `${available.length} models available. You can also enter a custom identifier below.`)}
+                      (agent.allowed_models
+                        ? available.length
+                          ? `${available.length} registered models available.`
+                          : "No registered models are available. Check the selected model on your local server."
+                        : `${available.length} models available. You can also enter a custom identifier below.`))}
                 </span>
                 <button
                   type="button"
@@ -261,6 +403,7 @@ export function Settings({
             Model identifier
             <input
               value={draft.name}
+              disabled={!!agent.allowed_models}
               onChange={(e) =>
                 setDraft({ ...withoutInference(draft), name: e.target.value })
               }
@@ -316,47 +459,397 @@ export function Settings({
               />
             </label>
           </div>
-          {(thinkingModes.length > 0 || draft.inference?.thinking) && (
-            <label>
-              Thinking mode
-              <select
-                aria-label="Thinking mode"
-                value={draft.inference?.thinking ?? ""}
-                onChange={(e) =>
-                  setDraft({
-                    ...draft,
-                    inference: e.target.value
-                      ? { thinking: e.target.value as "on" | "off" }
-                      : null,
-                  })
-                }
-              >
-                <option value="">
-                  Provider default
-                  {thinkingDefault ? ` (${thinkingDefault})` : ""}
-                </option>
-                {thinkingModes.map((mode) => (
-                  <option key={mode} value={mode}>
-                    {mode === "off"
-                      ? "Off · explicit request"
-                      : "On · explicit request"}
+          {!planning &&
+            (thinkingModes.length > 0 || draft.inference?.thinking) && (
+              <label>
+                Thinking mode
+                <select
+                  aria-label="Thinking mode"
+                  value={draft.inference?.thinking ?? ""}
+                  onChange={(e) =>
+                    setDraft({
+                      ...draft,
+                      inference: e.target.value
+                        ? { thinking: e.target.value as "on" | "off" }
+                        : null,
+                    })
+                  }
+                >
+                  <option value="">
+                    Provider default
+                    {thinkingDefault ? ` (${thinkingDefault})` : ""}
                   </option>
-                ))}
-                {draft.inference?.thinking &&
-                  !thinkingModes.includes(draft.inference.thinking) && (
-                    <option value={draft.inference.thinking}>
-                      Unavailable · {draft.inference.thinking}
+                  {thinkingModes.map((mode) => (
+                    <option key={mode} value={mode}>
+                      {mode === "off"
+                        ? "Off · explicit request"
+                        : "On · explicit request"}
+                    </option>
+                  ))}
+                  {draft.inference?.thinking &&
+                    !thinkingModes.includes(draft.inference.thinking) && (
+                      <option value={draft.inference.thinking}>
+                        Unavailable · {draft.inference.thinking}
+                      </option>
+                    )}
+                </select>
+                <span className="settings-note">
+                  Support is advertised by the server. Actual reasoning-token
+                  observations appear in run details; accepted parameters alone
+                  do not prove effectiveness.
+                </span>
+              </label>
+            )}
+          {planning && (
+            <fieldset className="planning-settings">
+              <legend>Reasoning and optional planning</legend>
+              <label className="checkbox-label">
+                <input
+                  type="checkbox"
+                  aria-label="Enable PlanCat"
+                  checked={planning.enabled}
+                  onChange={(e) =>
+                    setPlanning({
+                      ...planning,
+                      enabled: e.target.checked,
+                      reasoning_mode:
+                        !e.target.checked &&
+                        !planning.router?.enabled &&
+                        planning.reasoning_mode === "adaptive"
+                          ? "configured"
+                          : e.target.checked &&
+                              planning.reasoning_mode === "configured"
+                            ? "adaptive"
+                            : planning.reasoning_mode,
+                    })
+                  }
+                />
+                Enable PlanCat
+              </label>
+              {planning.router && (
+                <fieldset className="planning-settings">
+                  <legend>Lightweight Reasoning Router</legend>
+                  <label className="checkbox-label">
+                    <input
+                      type="checkbox"
+                      aria-label="Enable Reasoning Router"
+                      checked={planning.router.enabled}
+                      onChange={(e) =>
+                        setPlanning({
+                          ...planning,
+                          router: {
+                            ...planning.router!,
+                            enabled: e.target.checked,
+                          },
+                          reasoning_mode:
+                            !e.target.checked &&
+                            !planning.enabled &&
+                            planning.reasoning_mode === "adaptive"
+                              ? "configured"
+                              : e.target.checked &&
+                                  planning.reasoning_mode === "configured"
+                                ? "adaptive"
+                                : planning.reasoning_mode,
+                        })
+                      }
+                    />
+                    Enable Reasoning Router
+                  </label>
+                  <p className="settings-note">
+                    Binary decision only. Adaptive uses its thinking decision;
+                    failures request ON. Explicit ON/OFF skips this call.
+                  </p>
+                  <label>
+                    Router output format
+                    <select
+                      aria-label="Router output format"
+                      value={planning.router.route_format ?? "boolean"}
+                      onChange={(e) =>
+                        setPlanning({
+                          ...planning,
+                          router: {
+                            ...planning.router!,
+                            route_format: e.target.value as
+                              "boolean" | "named_routes",
+                          },
+                        })
+                      }
+                    >
+                      <option value="named_routes">Named routes</option>
+                      <option value="boolean">
+                        Boolean · generic generative router
+                      </option>
+                    </select>
+                  </label>
+                  <label>
+                    Router model
+                    <select
+                      aria-label="Router model"
+                      value={planning.router.model.name}
+                      onChange={(e) => {
+                        const preset = agent.router_models?.find(
+                          (m) =>
+                            m.name === e.target.value &&
+                            m.provider === planning.router!.model.provider,
+                        );
+                        setPlanning({
+                          ...planning,
+                          router: {
+                            ...planning.router!,
+                            model: preset
+                              ? {
+                                  ...preset,
+                                  base_url: planning.router!.model.base_url,
+                                }
+                              : {
+                                  ...planning.router!.model,
+                                  name: e.target.value,
+                                  inference: null,
+                                },
+                          },
+                        });
+                      }}
+                    >
+                      {[
+                        ...new Set([
+                          planning.router.model.name,
+                          ...(agent.router_models ?? [])
+                            .filter(
+                              (m) =>
+                                m.provider === planning.router!.model.provider,
+                            )
+                            .map((m) => m.name),
+                          ...routerModels,
+                        ]),
+                      ].map((name) => (
+                        <option key={name} value={name}>
+                          {name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    Custom router identifier
+                    <input
+                      value={planning.router.model.name}
+                      onChange={(e) =>
+                        setPlanning({
+                          ...planning,
+                          router: {
+                            ...planning.router!,
+                            model: {
+                              ...planning.router!.model,
+                              name: e.target.value,
+                              inference: null,
+                            },
+                          },
+                        })
+                      }
+                    />
+                  </label>
+                  <label>
+                    Router provider
+                    <input
+                      value={planning.router.model.provider}
+                      onChange={(e) =>
+                        setPlanning({
+                          ...planning,
+                          router: {
+                            ...planning.router!,
+                            model: {
+                              ...planning.router!.model,
+                              provider: e.target.value,
+                              inference: null,
+                            },
+                          },
+                        })
+                      }
+                    />
+                  </label>
+                  <label>
+                    Router base URL
+                    <input
+                      value={planning.router.model.base_url ?? ""}
+                      onChange={(e) =>
+                        setPlanning({
+                          ...planning,
+                          router: {
+                            ...planning.router!,
+                            model: {
+                              ...planning.router!.model,
+                              base_url: e.target.value || null,
+                            },
+                          },
+                        })
+                      }
+                    />
+                  </label>
+                </fieldset>
+              )}
+              <label>
+                Executor reasoning
+                <select
+                  aria-label="Executor reasoning"
+                  value={planning.reasoning_mode}
+                  onChange={(e) =>
+                    setPlanning({
+                      ...planning,
+                      reasoning_mode: e.target
+                        .value as PlanningSettings["reasoning_mode"],
+                    })
+                  }
+                >
+                  {(planning.enabled || planning.router?.enabled) && (
+                    <option value="adaptive">
+                      Adaptive · reasoning decision
                     </option>
                   )}
-              </select>
-              <span className="settings-note">
-                Support is advertised by the server. Actual reasoning-token
-                observations appear in run details; accepted parameters alone do
-                not prove effectiveness.
-              </span>
-            </label>
+                  {!planning.enabled && !planning.router?.enabled && (
+                    <option value="configured">
+                      Configured executor thinking
+                    </option>
+                  )}
+                  <option value="on">Always ON</option>
+                  <option value="off">Always OFF</option>
+                </select>
+              </label>
+              <label>
+                Planner model
+                <select
+                  aria-label="Planner model"
+                  value={planning.model.name}
+                  onChange={(e) => {
+                    const preset = agent.planner_models?.find(
+                      (m) =>
+                        m.name === e.target.value &&
+                        m.provider === planning.model.provider,
+                    );
+                    setPlanning({
+                      ...planning,
+                      model: preset
+                        ? { ...preset, base_url: planning.model.base_url }
+                        : {
+                            ...planning.model,
+                            name: e.target.value,
+                            inference: null,
+                          },
+                    });
+                  }}
+                >
+                  {[
+                    ...new Set([
+                      planning.model.name,
+                      ...(agent.planner_models ?? [])
+                        .filter((m) => m.provider === planning.model.provider)
+                        .map((m) => m.name),
+                      ...plannerModels,
+                    ]),
+                  ].map((name) => (
+                    <option key={name} value={name}>
+                      {name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Planner thinking
+                <select
+                  aria-label="Planner thinking"
+                  value={planning.model.inference?.thinking ?? ""}
+                  onChange={(e) =>
+                    setPlanning({
+                      ...planning,
+                      model: {
+                        ...planning.model,
+                        inference: e.target.value
+                          ? { thinking: e.target.value as "on" | "off" }
+                          : null,
+                      },
+                    })
+                  }
+                >
+                  <option value="">Provider default</option>
+                  {[
+                    ...new Set([
+                      ...plannerThinkingModes,
+                      ...(planning.model.inference?.thinking
+                        ? [planning.model.inference.thinking]
+                        : []),
+                    ]),
+                  ].map((mode) => (
+                    <option key={mode} value={mode}>
+                      {mode.toUpperCase()}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <p
+                className="settings-note"
+                aria-label="Planner thinking request"
+              >
+                Planner thinking request:{" "}
+                {planning.model.inference?.thinking ?? "provider default"} ·
+                independent of executor reasoning.
+              </p>
+              <label>
+                Custom planner identifier
+                <input
+                  value={planning.model.name}
+                  onChange={(e) =>
+                    setPlanning({
+                      ...planning,
+                      model: {
+                        ...planning.model,
+                        name: e.target.value,
+                        inference: null,
+                      },
+                    })
+                  }
+                />
+              </label>
+              <label>
+                Planner provider
+                <input
+                  value={planning.model.provider}
+                  onChange={(e) =>
+                    setPlanning({
+                      ...planning,
+                      model: {
+                        ...planning.model,
+                        provider: e.target.value,
+                        inference: null,
+                      },
+                    })
+                  }
+                />
+              </label>
+              <label>
+                Planner base URL
+                <input
+                  value={planning.model.base_url ?? ""}
+                  onChange={(e) =>
+                    setPlanning({
+                      ...planning,
+                      model: {
+                        ...planning.model,
+                        base_url: e.target.value || null,
+                      },
+                    })
+                  }
+                />
+              </label>
+              <p className="settings-note">
+                One advisory call per request. User instructions and actual tool
+                results take precedence. Planner failure requests ON in Adaptive
+                mode; explicit overrides win. No retries or pipelining.
+              </p>
+            </fieldset>
           )}
-          {!isLocal(draft.provider) && (
+          {(!isLocal(draft.provider) ||
+            (planning?.reasoning_mode === "adaptive" &&
+              planning.router?.enabled &&
+              !isLocal(planning.router.model.provider)) ||
+            (planning?.enabled && !isLocal(planning.model.provider))) && (
             <label className="checkbox-label">
               <input
                 type="checkbox"

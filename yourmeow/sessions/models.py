@@ -80,6 +80,7 @@ class Turn(Record):
 
 
 class Run(Record):
+    planning: dict | None = None
     session_id: str
     turn_id: str
     agent_id: str

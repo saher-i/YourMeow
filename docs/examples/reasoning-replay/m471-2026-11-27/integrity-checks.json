@@ -1,0 +1,43 @@
+{
+  "default_runtime_sha256_unchanged": "a300bd17cf1630a513f0ae96b58086db4fda55dc5b0d017dcdca35c2b6b84735",
+  "historical_files_sha256_verified_unchanged": 244,
+  "cases_sha256": "e7e3ac601cca3aa29559e9357b099c8c91c88ab0a5e2c94c54fc661d7de244c9",
+  "input_snapshot_unchanged": true,
+  "pairs": [
+    {
+      "case": "tool-selection",
+      "context_fingerprint": "82079e73034605365e8ba723a7b8254d8a3b60edc225f7f8881356f846e7e236",
+      "same_input": true,
+      "only_config_difference": "inference.thinking",
+      "observed_fit_off": true,
+      "observed_fit_on": true
+    },
+    {
+      "case": "argument-generation",
+      "context_fingerprint": "73942d7b9e78ace0316bfb57d5e7b0e6eef28875033dff830082ae1f36eeab5e",
+      "same_input": true,
+      "only_config_difference": "inference.thinking",
+      "observed_fit_off": true,
+      "observed_fit_on": true
+    },
+    {
+      "case": "error-recovery",
+      "context_fingerprint": "0b645ca2c6d5e67748b940f134c1d4325f313d59c4422e42de6323ea04076cee",
+      "same_input": true,
+      "only_config_difference": "inference.thinking",
+      "observed_fit_off": true,
+      "observed_fit_on": true
+    },
+    {
+      "case": "final-answer",
+      "context_fingerprint": "41da028ae350a545ab0ebf729b70a147c7a05503c3902218c5e11ee524a4776a",
+      "same_input": true,
+      "only_config_difference": "inference.thinking",
+      "observed_fit_off": true,
+      "observed_fit_on": true
+    }
+  ],
+  "measured_request_count": 8,
+  "executable_tools_passed": 0,
+  "new_tool_results_generated": 0
+}

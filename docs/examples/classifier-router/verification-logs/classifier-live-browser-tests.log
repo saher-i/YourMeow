@@ -1,0 +1,42 @@
+
+Running 4 tests using 1 worker
+
+(node:95778) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 e2e/live.spec.ts:3:1 › LM Studio tools and multi-turn context through the actual interface (55.7s)
+  ✘  2 e2e/live.spec.ts:99:1 › unreachable model endpoint produces an actionable error (856ms)
+(node:96201) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  -  3 e2e/live.spec.ts:121:1 › inference thinking setting and persisted metrics
+  -  4 e2e/live.spec.ts:182:1 › Qwen-only registered settings preserve thinking overrides
+
+
+  1) e2e/live.spec.ts:99:1 › unreachable model endpoint produces an actionable error ───────────────
+
+    Error: locator.fill: Error: strict mode violation: getByLabel('Base URL') resolved to 2 elements:
+        1) <input placeholder="Provider default" value="http://127.0.0.1:1234/v1"/> aka getByRole('textbox', { name: 'Base URL optional' })
+        2) <input value="http://127.0.0.1:1234/v1"/> aka getByRole('textbox', { name: 'Planner base URL' })
+
+    Call log:
+      - waiting for getByLabel('Base URL')
+
+
+      105 |   await page
+      106 |     .getByLabel("Base URL", { exact: false })
+    > 107 |     .fill("http://127.0.0.1:1/v1");
+          |      ^
+      108 |   await page.getByRole("button", { name: "Apply preferences" }).click();
+      109 |   await page.getByRole("textbox", { name: "Message" }).fill("Hello");
+      110 |   await page.getByRole("textbox", { name: "Message" }).press("Enter");
+        at /Users/kitty333/Desktop/YourMeow/apps/studio/e2e/live.spec.ts:107:6
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/live-unreachable-model-endpoint-produces-an-actionable-error/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/live-unreachable-model-endpoint-produces-an-actionable-error/error-context.md
+
+  1 failed
+    e2e/live.spec.ts:99:1 › unreachable model endpoint produces an actionable error ────────────────
+  2 skipped
+  1 passed (59.5s)

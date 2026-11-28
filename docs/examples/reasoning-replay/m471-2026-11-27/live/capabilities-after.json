@@ -1,0 +1,1 @@
+{"context_length":8192,"engine_format":"mlx","parallel":4,"quantization":"4bit","source":"lmstudio:/api/v1/models","thinking_default":"on","thinking_modes":["off","on"]}

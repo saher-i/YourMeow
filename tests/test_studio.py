@@ -324,3 +324,21 @@ def test_cancelled_turn_is_not_added_to_future_history():
         send(ws, cid, "next", request="next")
         finish(ws)
         assert [m.content for m in seen[-1] if m.role == "user"] == ["next"]
+
+
+def test_empty_budget_response_is_a_visible_failed_turn():
+    class Exhausted(MockBackend):
+        async def run(self, **kwargs):
+            return AgentResponse(content="", finish_reason="length")
+
+    studio, _ = studio_with(Exhausted)
+    with (
+        TestClient(studio.app) as client,
+        client.websocket_connect("/ws/chat", headers=ORIGIN) as ws,
+    ):
+        cid = start(ws)
+        send(ws, cid)
+        frames = finish(ws)
+        assert frames[-1]["event"]["type"] == "run_failed"
+        assert frames[-1]["event"]["error"] == "output_budget_exhausted"
+        assert not any(f.get("event", {}).get("type") == "final_response" for f in frames)

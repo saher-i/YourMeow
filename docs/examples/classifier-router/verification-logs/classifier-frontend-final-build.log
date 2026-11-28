@@ -1,0 +1,14 @@
+
+> yourmeow-studio@0.1.0 build
+> tsc -b && vite build
+
+vite v8.3.8 building client environment for production...
+transforming...
+✓ 2408 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.45 kB │ gzip:   0.29 kB
+dist/assets/index-QYEU2ZE4.css   43.83 kB │ gzip:   9.43 kB
+dist/assets/index-CF63aJr7.js   495.04 kB │ gzip: 147.42 kB
+
+✓ built in 208ms

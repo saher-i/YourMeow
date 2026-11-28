@@ -1,0 +1,17 @@
+{
+  "archive": "/Users/kitty333/Desktop/YourMeow-local-archives/m461-phased-20261128T060520Z",
+  "archive_verified_files": 485,
+  "framework_removed_from_active": [
+    "yourmeow/experiments/phased.py",
+    "yourmeow/experiments/__init__.py",
+    "tests/test_phased.py"
+  ],
+  "consumer_removed_from_active": [
+    "examples/evaluate_adaptive_reasoning.py",
+    "examples/score_adaptive_reasoning.py",
+    "tests/test_adaptive_evaluation.py"
+  ],
+  "stable_tests_retained": "tests/test_completion_outcomes.py",
+  "default_runtime_sha256": "a300bd17cf1630a513f0ae96b58086db4fda55dc5b0d017dcdca35c2b6b84735",
+  "historical_artifacts": "All M4.6/M4.6.1 records, reports, task fixtures and data remain unchanged; no user session DB was opened or modified."
+}

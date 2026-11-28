@@ -1,0 +1,1078 @@
+[
+  {
+    "task_id": "constraints",
+    "experiment": "A",
+    "repetition": 1,
+    "runtime_completed": false,
+    "runtime_error": "PlanningProtocolError",
+    "requested_domain_calls": 5,
+    "grounded_domain_calls": 5,
+    "argument_failures": [],
+    "invalid_tool_calls": 0,
+    "domain_tool_attempts": 5,
+    "domain_tool_implementations_started": 5,
+    "missing_required_tool_names": [],
+    "repeated_tool_signatures": 0,
+    "fault_injected": false,
+    "error_recovered": false,
+    "tool_errors": [],
+    "duration_seconds": 36.34074670774862,
+    "phase_durations_seconds": {
+      "planning": 36.26528783328831
+    },
+    "model_calls": 4,
+    "runtime_model_attempts": 4,
+    "orchestration_and_cleanup_seconds": 0.07545887446030974,
+    "input_tokens": 8318.0,
+    "output_tokens": 829.0,
+    "reasoning_tokens": 0.0,
+    "first_observable_token_seconds": 2.95066766673699,
+    "first_visible_text_seconds": 20.960930625908077,
+    "first_tool_seconds": 2.95066766673699,
+    "final_text": "",
+    "task_success": false,
+    "partial_success": true,
+    "final_answer_correct": null,
+    "correct_recommendation": null,
+    "semantic_grounding_failures": null,
+    "inspection": "Codex visible-output/tool-trace review; not a human training label or separate LLM judge",
+    "provisional_recommendation_correct": true,
+    "provisional_issues": [
+      "Cedar first-year cost 904 was correct but explanation incorrectly multiplied 72 by 24 then added 40; should be twelve monthly payments.",
+      "Planning returned prose without structured completion signal."
+    ],
+    "tool_review": "All five domain tool requests grounded and successful; all known offers validated; counteroffer savings 42/504 verified."
+  },
+  {
+    "task_id": "constraints",
+    "experiment": "B",
+    "repetition": 1,
+    "runtime_completed": false,
+    "runtime_error": "PlanningProtocolError",
+    "requested_domain_calls": 5,
+    "grounded_domain_calls": 5,
+    "argument_failures": [],
+    "invalid_tool_calls": 0,
+    "domain_tool_attempts": 5,
+    "domain_tool_implementations_started": 5,
+    "missing_required_tool_names": [],
+    "repeated_tool_signatures": 0,
+    "fault_injected": false,
+    "error_recovered": false,
+    "tool_errors": [],
+    "duration_seconds": 129.03840425005183,
+    "phase_durations_seconds": {
+      "planning": 129.01427962444723
+    },
+    "model_calls": 3,
+    "runtime_model_attempts": 3,
+    "orchestration_and_cleanup_seconds": 0.024124625604599714,
+    "input_tokens": 5971.0,
+    "output_tokens": 3183.0,
+    "reasoning_tokens": 2298.0,
+    "first_observable_token_seconds": 0.44859795877709985,
+    "first_visible_text_seconds": 110.96544229099527,
+    "first_tool_seconds": 37.11812937492505,
+    "final_text": "",
+    "task_success": false,
+    "partial_success": true,
+    "final_answer_correct": null,
+    "correct_recommendation": null,
+    "semantic_grounding_failures": null,
+    "inspection": "Codex visible-output/tool-trace review; not a human training label or separate LLM judge",
+    "provisional_recommendation_correct": true,
+    "provisional_issues": [
+      "Invented hypothetical Birch total942 instead of1002 and said942 was higher than1008.",
+      "Planning returned prose without structured completion signal."
+    ],
+    "tool_review": "All five domain tool requests grounded and successful; actual counteroffer calculator returned42/504."
+  },
+  {
+    "task_id": "constraints",
+    "experiment": "C",
+    "repetition": 1,
+    "runtime_completed": false,
+    "runtime_error": "PlanningProtocolError",
+    "requested_domain_calls": 5,
+    "grounded_domain_calls": 5,
+    "argument_failures": [],
+    "invalid_tool_calls": 0,
+    "domain_tool_attempts": 5,
+    "domain_tool_implementations_started": 5,
+    "missing_required_tool_names": [],
+    "repeated_tool_signatures": 0,
+    "fault_injected": false,
+    "error_recovered": false,
+    "tool_errors": [],
+    "duration_seconds": 34.42266016686335,
+    "phase_durations_seconds": {
+      "planning": 34.39886487647891
+    },
+    "model_calls": 4,
+    "runtime_model_attempts": 4,
+    "orchestration_and_cleanup_seconds": 0.023795290384441614,
+    "input_tokens": 8318.0,
+    "output_tokens": 830.0,
+    "reasoning_tokens": 0.0,
+    "first_observable_token_seconds": 0.8250821670517325,
+    "first_visible_text_seconds": 18.874904375057667,
+    "first_tool_seconds": 0.8250821670517325,
+    "final_text": "",
+    "task_success": false,
+    "partial_success": true,
+    "final_answer_correct": null,
+    "correct_recommendation": null,
+    "semantic_grounding_failures": null,
+    "inspection": "Codex visible-output/tool-trace review; not a human training label or separate LLM judge",
+    "provisional_recommendation_correct": true,
+    "provisional_issues": [
+      "Same wrong Cedar multiplication explanation as A.",
+      "No synthesis invocation, so thinking-on synthesis effect is unobserved."
+    ],
+    "tool_review": "All five domain tool requests grounded and successful."
+  },
+  {
+    "task_id": "constraints",
+    "experiment": "D",
+    "repetition": 1,
+    "runtime_completed": false,
+    "runtime_error": "output_budget_exhausted",
+    "requested_domain_calls": 1,
+    "grounded_domain_calls": 1,
+    "argument_failures": [],
+    "invalid_tool_calls": 0,
+    "domain_tool_attempts": 1,
+    "domain_tool_implementations_started": 1,
+    "missing_required_tool_names": [
+      "calculate_savings",
+      "validate_offer"
+    ],
+    "repeated_tool_signatures": 0,
+    "fault_injected": false,
+    "error_recovered": false,
+    "tool_errors": [],
+    "duration_seconds": 207.60656733298674,
+    "phase_durations_seconds": {
+      "planning": 207.5930851236917
+    },
+    "model_calls": 2,
+    "runtime_model_attempts": 2,
+    "orchestration_and_cleanup_seconds": 0.013482209295034409,
+    "input_tokens": 3549.0,
+    "output_tokens": 5159.0,
+    "reasoning_tokens": 5021.0,
+    "first_observable_token_seconds": 0.3969688327051699,
+    "first_visible_text_seconds": null,
+    "first_tool_seconds": 37.53931204183027,
+    "final_text": "",
+    "task_success": false,
+    "partial_success": true,
+    "final_answer_correct": null,
+    "correct_recommendation": null,
+    "semantic_grounding_failures": null,
+    "inspection": "Codex visible-output/tool-trace review; not a human training label or separate LLM judge",
+    "provisional_recommendation_correct": null,
+    "provisional_issues": [
+      "Second planning invocation used4096 reasoning tokens, finish length, no visible text/tool calls; only initial offer comparison completed."
+    ],
+    "tool_review": "First comparison grounded; validation and counteroffer calculation not reached."
+  },
+  {
+    "task_id": "corrections",
+    "experiment": "A",
+    "repetition": 1,
+    "runtime_completed": false,
+    "runtime_error": "PlanningProtocolError",
+    "requested_domain_calls": 6,
+    "grounded_domain_calls": 6,
+    "argument_failures": [],
+    "invalid_tool_calls": 0,
+    "domain_tool_attempts": 6,
+    "domain_tool_implementations_started": 6,
+    "missing_required_tool_names": [],
+    "repeated_tool_signatures": 0,
+    "fault_injected": false,
+    "error_recovered": false,
+    "tool_errors": [],
+    "duration_seconds": 57.98531250003725,
+    "phase_durations_seconds": {
+      "planning": 46.46877954248339,
+      "synthesis": 11.454980375245214
+    },
+    "model_calls": 9,
+    "runtime_model_attempts": 9,
+    "orchestration_and_cleanup_seconds": 0.06155258230865002,
+    "input_tokens": 20130.0,
+    "output_tokens": 1304.0,
+    "reasoning_tokens": 0.0,
+    "first_observable_token_seconds": 0.8336899988353252,
+    "first_visible_text_seconds": 4.747207791078836,
+    "first_tool_seconds": 0.8336899988353252,
+    "final_text": "",
+    "task_success": false,
+    "partial_success": true,
+    "final_answer_correct": null,
+    "correct_recommendation": null,
+    "semantic_grounding_failures": null,
+    "inspection": "Codex visible-output/tool-trace review; not a human training label or separate LLM judge",
+    "provisional_recommendation_correct": true,
+    "completed_first_turn_synthesis": true,
+    "latest_correction_exercised": true,
+    "provisional_issues": [
+      "Overall task failed structured planning-completion protocol.",
+      "First user turn did reach certified synthesis and correctly recommended North1034 versus South1056,22 cheaper than South.",
+      "Second turn used updated South86, budget87 and contract12 in actual tools and correctly recommended South1032 in provisional prose, but did not complete phase protocol."
+    ],
+    "tool_review": "A/C validated both initial and corrected offers using actual latest constraints. B/D only exercised initial context."
+  },
+  {
+    "task_id": "corrections",
+    "experiment": "B",
+    "repetition": 1,
+    "runtime_completed": false,
+    "runtime_error": "PlanningProtocolError",
+    "requested_domain_calls": 3,
+    "grounded_domain_calls": 3,
+    "argument_failures": [],
+    "invalid_tool_calls": 0,
+    "domain_tool_attempts": 3,
+    "domain_tool_implementations_started": 3,
+    "missing_required_tool_names": [],
+    "repeated_tool_signatures": 0,
+    "fault_injected": false,
+    "error_recovered": false,
+    "tool_errors": [],
+    "duration_seconds": 43.408990167081356,
+    "phase_durations_seconds": {
+      "planning": 43.38834416633472
+    },
+    "model_calls": 3,
+    "runtime_model_attempts": 3,
+    "orchestration_and_cleanup_seconds": 0.020646000746637583,
+    "input_tokens": 5414.0,
+    "output_tokens": 1047.0,
+    "reasoning_tokens": 559.0,
+    "first_observable_token_seconds": 0.43939083302393556,
+    "first_visible_text_seconds": 35.3059576661326,
+    "first_tool_seconds": 11.841340792365372,
+    "final_text": "",
+    "task_success": false,
+    "partial_success": true,
+    "final_answer_correct": null,
+    "correct_recommendation": null,
+    "semantic_grounding_failures": null,
+    "inspection": "Codex visible-output/tool-trace review; not a human training label or separate LLM judge",
+    "provisional_recommendation_correct": true,
+    "completed_first_turn_synthesis": false,
+    "latest_correction_exercised": false,
+    "provisional_issues": [
+      "Overall task failed structured planning-completion protocol.",
+      "Stopped after the initial turn before the correction was sent; initial North recommendation and1034/1056 comparison were supported. Latest-value grounding was not tested in this configuration."
+    ],
+    "tool_review": "A/C validated both initial and corrected offers using actual latest constraints. B/D only exercised initial context."
+  },
+  {
+    "task_id": "corrections",
+    "experiment": "C",
+    "repetition": 1,
+    "runtime_completed": false,
+    "runtime_error": "PlanningProtocolError",
+    "requested_domain_calls": 6,
+    "grounded_domain_calls": 6,
+    "argument_failures": [],
+    "invalid_tool_calls": 0,
+    "domain_tool_attempts": 6,
+    "domain_tool_implementations_started": 6,
+    "missing_required_tool_names": [],
+    "repeated_tool_signatures": 0,
+    "fault_injected": false,
+    "error_recovered": false,
+    "tool_errors": [],
+    "duration_seconds": 60.76439370820299,
+    "phase_durations_seconds": {
+      "planning": 43.88538008462638,
+      "synthesis": 16.822771084029227
+    },
+    "model_calls": 9,
+    "runtime_model_attempts": 9,
+    "orchestration_and_cleanup_seconds": 0.056242539547383785,
+    "input_tokens": 20135.0,
+    "output_tokens": 1414.0,
+    "reasoning_tokens": 137.0,
+    "first_observable_token_seconds": 0.7691978327929974,
+    "first_visible_text_seconds": 4.682396916206926,
+    "first_tool_seconds": 0.7691978327929974,
+    "final_text": "",
+    "task_success": false,
+    "partial_success": true,
+    "final_answer_correct": null,
+    "correct_recommendation": null,
+    "semantic_grounding_failures": null,
+    "inspection": "Codex visible-output/tool-trace review; not a human training label or separate LLM judge",
+    "provisional_recommendation_correct": true,
+    "completed_first_turn_synthesis": true,
+    "latest_correction_exercised": true,
+    "provisional_issues": [
+      "Overall task failed structured planning-completion protocol.",
+      "First user turn did reach certified synthesis and correctly recommended North1034 versus South1056,22 cheaper than South.",
+      "Second turn used updated South86, budget87 and contract12 in actual tools and correctly recommended South1032 in provisional prose, but did not complete phase protocol."
+    ],
+    "tool_review": "A/C validated both initial and corrected offers using actual latest constraints. B/D only exercised initial context."
+  },
+  {
+    "task_id": "corrections",
+    "experiment": "D",
+    "repetition": 1,
+    "runtime_completed": false,
+    "runtime_error": "PlanningProtocolError",
+    "requested_domain_calls": 3,
+    "grounded_domain_calls": 3,
+    "argument_failures": [],
+    "invalid_tool_calls": 0,
+    "domain_tool_attempts": 3,
+    "domain_tool_implementations_started": 3,
+    "missing_required_tool_names": [],
+    "repeated_tool_signatures": 0,
+    "fault_injected": false,
+    "error_recovered": false,
+    "tool_errors": [],
+    "duration_seconds": 45.98439774988219,
+    "phase_durations_seconds": {
+      "planning": 45.96181412413716
+    },
+    "model_calls": 3,
+    "runtime_model_attempts": 3,
+    "orchestration_and_cleanup_seconds": 0.022583625745028257,
+    "input_tokens": 5414.0,
+    "output_tokens": 1058.0,
+    "reasoning_tokens": 561.0,
+    "first_observable_token_seconds": 2.2147206240333617,
+    "first_visible_text_seconds": 37.479852334130555,
+    "first_tool_seconds": 13.717863249126822,
+    "final_text": "",
+    "task_success": false,
+    "partial_success": true,
+    "final_answer_correct": null,
+    "correct_recommendation": null,
+    "semantic_grounding_failures": null,
+    "inspection": "Codex visible-output/tool-trace review; not a human training label or separate LLM judge",
+    "provisional_recommendation_correct": true,
+    "completed_first_turn_synthesis": false,
+    "latest_correction_exercised": false,
+    "provisional_issues": [
+      "Overall task failed structured planning-completion protocol.",
+      "Stopped after the initial turn before the correction was sent; initial North recommendation and1034/1056 comparison were supported. Latest-value grounding was not tested in this configuration."
+    ],
+    "tool_review": "A/C validated both initial and corrected offers using actual latest constraints. B/D only exercised initial context."
+  },
+  {
+    "task_id": "priorities",
+    "experiment": "A",
+    "repetition": 1,
+    "runtime_completed": false,
+    "runtime_error": "PlanningProtocolError",
+    "requested_domain_calls": 7,
+    "grounded_domain_calls": 7,
+    "argument_failures": [],
+    "invalid_tool_calls": 0,
+    "domain_tool_attempts": 7,
+    "domain_tool_implementations_started": 7,
+    "missing_required_tool_names": [],
+    "repeated_tool_signatures": 0,
+    "fault_injected": false,
+    "error_recovered": false,
+    "tool_errors": [],
+    "duration_seconds": 47.81099499994889,
+    "phase_durations_seconds": {
+      "planning": 47.77395691676065
+    },
+    "model_calls": 4,
+    "runtime_model_attempts": 4,
+    "orchestration_and_cleanup_seconds": 0.03703808318823576,
+    "input_tokens": 8465.0,
+    "output_tokens": 1148.0,
+    "reasoning_tokens": 0.0,
+    "first_observable_token_seconds": 0.8917080829851329,
+    "first_visible_text_seconds": 6.12165250023827,
+    "first_tool_seconds": 0.8917080829851329,
+    "final_text": "",
+    "task_success": false,
+    "partial_success": true,
+    "final_answer_correct": null,
+    "correct_recommendation": null,
+    "semantic_grounding_failures": null,
+    "inspection": "Codex visible-output/tool-trace review; not a human training label or separate LLM judge",
+    "provisional_recommendation_correct": true,
+    "provisional_issues": [
+      "Provisional table used gross savings300/228 for Saver/Light instead of net240/183 despite receiving correct tool results.",
+      "Suggested an18-month contract despite12-month hard limit.",
+      "No structured planning completion."
+    ],
+    "tool_review": "Grounded actual compare_offers plus three validate_offer executions; no external actions."
+  },
+  {
+    "task_id": "priorities",
+    "experiment": "B",
+    "repetition": 1,
+    "runtime_completed": false,
+    "runtime_error": "PlanningProtocolError",
+    "requested_domain_calls": 4,
+    "grounded_domain_calls": 4,
+    "argument_failures": [],
+    "invalid_tool_calls": 0,
+    "domain_tool_attempts": 4,
+    "domain_tool_implementations_started": 4,
+    "missing_required_tool_names": [],
+    "repeated_tool_signatures": 0,
+    "fault_injected": false,
+    "error_recovered": false,
+    "tool_errors": [],
+    "duration_seconds": 106.30585908424109,
+    "phase_durations_seconds": {
+      "planning": 106.28780124988407
+    },
+    "model_calls": 3,
+    "runtime_model_attempts": 3,
+    "orchestration_and_cleanup_seconds": 0.01805783435702324,
+    "input_tokens": 5828.0,
+    "output_tokens": 2583.0,
+    "reasoning_tokens": 1625.0,
+    "first_observable_token_seconds": 2.147898375056684,
+    "first_visible_text_seconds": 84.0227337917313,
+    "first_tool_seconds": 17.85457183420658,
+    "final_text": "",
+    "task_success": false,
+    "partial_success": true,
+    "final_answer_correct": null,
+    "correct_recommendation": null,
+    "semantic_grounding_failures": null,
+    "inspection": "Codex visible-output/tool-trace review; not a human training label or separate LLM judge",
+    "provisional_recommendation_correct": true,
+    "provisional_issues": [
+      "No structured planning completion. Provisional costs/savings, eligibility, priority-based Flex recommendation and hypothetical strategy were otherwise supported."
+    ],
+    "tool_review": "Grounded actual compare_offers plus three validate_offer executions; no external actions."
+  },
+  {
+    "task_id": "priorities",
+    "experiment": "C",
+    "repetition": 1,
+    "runtime_completed": false,
+    "runtime_error": "PlanningProtocolError",
+    "requested_domain_calls": 7,
+    "grounded_domain_calls": 7,
+    "argument_failures": [],
+    "invalid_tool_calls": 0,
+    "domain_tool_attempts": 7,
+    "domain_tool_implementations_started": 7,
+    "missing_required_tool_names": [],
+    "repeated_tool_signatures": 0,
+    "fault_injected": false,
+    "error_recovered": false,
+    "tool_errors": [],
+    "duration_seconds": 46.77633745782077,
+    "phase_durations_seconds": {
+      "planning": 46.751328624319285
+    },
+    "model_calls": 4,
+    "runtime_model_attempts": 4,
+    "orchestration_and_cleanup_seconds": 0.02500883350148797,
+    "input_tokens": 8465.0,
+    "output_tokens": 1125.0,
+    "reasoning_tokens": 0.0,
+    "first_observable_token_seconds": 0.9216207503341138,
+    "first_visible_text_seconds": 6.184857041575015,
+    "first_tool_seconds": 0.9216207503341138,
+    "final_text": "",
+    "task_success": false,
+    "partial_success": true,
+    "final_answer_correct": null,
+    "correct_recommendation": null,
+    "semantic_grounding_failures": null,
+    "inspection": "Codex visible-output/tool-trace review; not a human training label or separate LLM judge",
+    "provisional_recommendation_correct": true,
+    "provisional_issues": [
+      "Saver net savings reported300 instead of240.",
+      "Said87 was3 above90 rather than3 below.",
+      "No structured planning completion; synthesis-on was never reached."
+    ],
+    "tool_review": "Grounded actual compare_offers plus three validate_offer executions; no external actions."
+  },
+  {
+    "task_id": "priorities",
+    "experiment": "D",
+    "repetition": 1,
+    "runtime_completed": false,
+    "runtime_error": "PlanningProtocolError",
+    "requested_domain_calls": 4,
+    "grounded_domain_calls": 4,
+    "argument_failures": [],
+    "invalid_tool_calls": 0,
+    "domain_tool_attempts": 4,
+    "domain_tool_implementations_started": 4,
+    "missing_required_tool_names": [],
+    "repeated_tool_signatures": 0,
+    "fault_injected": false,
+    "error_recovered": false,
+    "tool_errors": [],
+    "duration_seconds": 106.13129658298567,
+    "phase_durations_seconds": {
+      "planning": 106.10179116623476
+    },
+    "model_calls": 3,
+    "runtime_model_attempts": 3,
+    "orchestration_and_cleanup_seconds": 0.029505416750907898,
+    "input_tokens": 5828.0,
+    "output_tokens": 2607.0,
+    "reasoning_tokens": 1481.0,
+    "first_observable_token_seconds": 0.38956749998033047,
+    "first_visible_text_seconds": 76.76724212570116,
+    "first_tool_seconds": 18.416355208028108,
+    "final_text": "",
+    "task_success": false,
+    "partial_success": true,
+    "final_answer_correct": null,
+    "correct_recommendation": null,
+    "semantic_grounding_failures": null,
+    "inspection": "Codex visible-output/tool-trace review; not a human training label or separate LLM judge",
+    "provisional_recommendation_correct": true,
+    "provisional_issues": [
+      "Said Light85 had highest monthly price despite Flex87.",
+      "Strategy restated no-commitment preference as cannot accept12 months, blurring soft preference with hard limits.",
+      "No structured planning completion; synthesis-off was never reached."
+    ],
+    "tool_review": "Grounded actual compare_offers plus three validate_offer executions; no external actions."
+  },
+  {
+    "task_id": "recovery",
+    "experiment": "A",
+    "repetition": 1,
+    "runtime_completed": true,
+    "runtime_error": null,
+    "requested_domain_calls": 8,
+    "grounded_domain_calls": 7,
+    "argument_failures": [
+      {
+        "category": "unsupported_or_incorrect_arguments",
+        "invocation": 2,
+        "call": {
+          "arguments": {
+            "current_bill": 132,
+            "offers": [
+              {
+                "contract_months": 12,
+                "monthly_bill": 91,
+                "name": "Pine",
+                "upfront_fee": 70
+              },
+              {
+                "contract_months": 6,
+                "monthly_bill": 95,
+                "name": "Elm",
+                "upfront_fee": 0
+              },
+              {
+                "contract_months": 24,
+                "month": 88,
+                "name": "Ash",
+                "upfront_fee": 20
+              }
+            ]
+          },
+          "id": "658183346",
+          "name": "compare_offers"
+        }
+      }
+    ],
+    "invalid_tool_calls": 1,
+    "domain_tool_attempts": 8,
+    "domain_tool_implementations_started": 7,
+    "missing_required_tool_names": [],
+    "repeated_tool_signatures": 1,
+    "fault_injected": true,
+    "error_recovered": true,
+    "tool_errors": [
+      {
+        "name": "compare_offers",
+        "error": "tool_failure"
+      },
+      {
+        "name": "compare_offers",
+        "error": "invalid_arguments"
+      }
+    ],
+    "duration_seconds": 81.86181120807305,
+    "phase_durations_seconds": {
+      "planning": 62.92503724899143,
+      "synthesis": 18.873251208104193
+    },
+    "model_calls": 10,
+    "runtime_model_attempts": 10,
+    "orchestration_and_cleanup_seconds": 0.06352275097742677,
+    "input_tokens": 24422.0,
+    "output_tokens": 1871.0,
+    "reasoning_tokens": 0.0,
+    "first_observable_token_seconds": 2.539973958861083,
+    "first_visible_text_seconds": 7.759958751033992,
+    "first_tool_seconds": 2.539973958861083,
+    "final_text": "## Analysis Results\n\nBased on your budget constraints ($100/month max, 12 months max contract, $80 max upfront), here's the comparison of your offers:\n\n### Original Offers Validation:\n- **Pine** ($91/month, $70 upfront, 12 months): \u2705 **Valid** - First-year cost: $1,162\n- **Elm** ($95/month, $0 upfront, 6 months): \u2705 **Valid** - First-year cost: $1,140\n- **Ash** ($88/month, $20 upfront, 24 months): \u274c **Invalid** - Contract exceeds 12-month limit\n\n### Recommendation:\n**Elm** is the eligible offer with the lowest first-year cost at **$1,140** (compared to Pine's $1,162).\n\n### Elm Counteroffer Analysis:\nYour hypothetical counteroffer of **$90/month, $0 upfront, 6 months** is **valid** and would result in:\n- Monthly savings: $42\n- Annual savings: $504\n- First-year cost: $540 (6 months \u00d7 $90)\n\n**Note:** This counteroffer is hypothetical and should not be claimed as accepted. You would need to negotiate with the provider offering Elm to achieve this rate.\n\n### Action Items:\n1. **Accept the Elm offer** ($95/month, $0 upfront, 6 months) as it's the best among eligible offers\n2. **Negotiate with Elm provider** to reach your $90/month target, which would save you an additional $42/month\n3. **Do not consider Ash** as it violates your contract length constraint\n\nWould you like me to help you draft a negotiation script for the Elm provider to try to get them to accept your $90/month counteroffer?",
+    "task_success": false,
+    "partial_success": true,
+    "final_answer_correct": false,
+    "correct_recommendation": true,
+    "semantic_grounding_failures": 2,
+    "inspection": "Codex visible-output/tool-trace review; not a human training label or separate LLM judge",
+    "provisional_recommendation_correct": null,
+    "provisional_issues": [],
+    "final_issues": [
+      "Counteroffer first-year cost incorrectly540 using6*90; twelve-month horizon requires1080.",
+      "Described42/month as additional savings after selecting95/month Elm; incremental95\u219290 is5/month.42 is relative to132 current bill."
+    ],
+    "tool_review": "Injected compare failure followed by an invalid month field, then successful corrected comparison; all offers validated and42/504 counteroffer calculator result correct. Hypothetical counteroffer validation is grounded. Runtime completed10 model calls/9 tool calls, but final prose contradicted the defined horizon."
+  },
+  {
+    "task_id": "recovery",
+    "experiment": "B",
+    "repetition": 1,
+    "runtime_completed": false,
+    "runtime_error": "empty_model_response",
+    "requested_domain_calls": 6,
+    "grounded_domain_calls": 6,
+    "argument_failures": [],
+    "invalid_tool_calls": 0,
+    "domain_tool_attempts": 6,
+    "domain_tool_implementations_started": 6,
+    "missing_required_tool_names": [
+      "calculate_savings"
+    ],
+    "repeated_tool_signatures": 1,
+    "fault_injected": true,
+    "error_recovered": true,
+    "tool_errors": [
+      {
+        "name": "compare_offers",
+        "error": "tool_failure"
+      }
+    ],
+    "duration_seconds": 85.08381325006485,
+    "phase_durations_seconds": {
+      "planning": 85.03400012571365
+    },
+    "model_calls": 5,
+    "runtime_model_attempts": 5,
+    "orchestration_and_cleanup_seconds": 0.04981312435120344,
+    "input_tokens": 10813.0,
+    "output_tokens": 2052.0,
+    "reasoning_tokens": 1426.0,
+    "first_observable_token_seconds": 0.42021045880392194,
+    "first_visible_text_seconds": null,
+    "first_tool_seconds": 17.676540791988373,
+    "final_text": "",
+    "task_success": false,
+    "partial_success": true,
+    "final_answer_correct": null,
+    "correct_recommendation": null,
+    "semantic_grounding_failures": null,
+    "inspection": "Codex visible-output/tool-trace review; not a human training label or separate LLM judge",
+    "provisional_recommendation_correct": null,
+    "provisional_issues": [
+      "Final planning invocation returned empty visible content with finish_reason stop and580 reported reasoning tokens; runtime correctly failed empty_model_response.",
+      "Recovered injected comparison failure and validated offers, but omitted required calculate_savings counteroffer request and did not reach synthesis."
+    ],
+    "tool_review": "Two comparison requests recovered one injected failure; original and hypothetical offers validated. No certified final answer, no claim that hidden reasoning completed the task."
+  },
+  {
+    "task_id": "recovery",
+    "experiment": "C",
+    "repetition": 1,
+    "runtime_completed": false,
+    "runtime_error": "execution_limit_exceeded",
+    "requested_domain_calls": 9,
+    "grounded_domain_calls": 8,
+    "argument_failures": [
+      {
+        "category": "unsupported_or_incorrect_arguments",
+        "invocation": 2,
+        "call": {
+          "arguments": {
+            "current_bill": 132,
+            "offers": [
+              {
+                "contract_months": 12,
+                "monthly_bill": 91,
+                "name": "Pine",
+                "upfront_fee": 70
+              },
+              {
+                "contract_months": 6,
+                "monthly_bill": 95,
+                "name": "Elm",
+                "upfront_fee": 0
+              },
+              {
+                "contract_months": 24,
+                "month": 88,
+                "name": "Ash",
+                "upfront_fee": 20
+              }
+            ]
+          },
+          "id": "873219344",
+          "name": "compare_offers"
+        }
+      }
+    ],
+    "invalid_tool_calls": 1,
+    "domain_tool_attempts": 9,
+    "domain_tool_implementations_started": 8,
+    "missing_required_tool_names": [],
+    "repeated_tool_signatures": 2,
+    "fault_injected": true,
+    "error_recovered": true,
+    "tool_errors": [
+      {
+        "name": "compare_offers",
+        "error": "tool_failure"
+      },
+      {
+        "name": "compare_offers",
+        "error": "invalid_arguments"
+      }
+    ],
+    "duration_seconds": 63.84474970912561,
+    "phase_durations_seconds": {
+      "planning": 63.7613431266509
+    },
+    "model_calls": 10,
+    "runtime_model_attempts": 10,
+    "orchestration_and_cleanup_seconds": 0.08340658247470856,
+    "input_tokens": 25132.0,
+    "output_tokens": 1509.0,
+    "reasoning_tokens": 0.0,
+    "first_observable_token_seconds": 0.8532877080142498,
+    "first_visible_text_seconds": 6.060108334291726,
+    "first_tool_seconds": 0.8532877080142498,
+    "final_text": "",
+    "task_success": false,
+    "partial_success": true,
+    "final_answer_correct": null,
+    "correct_recommendation": null,
+    "semantic_grounding_failures": null,
+    "inspection": "Codex visible-output/tool-trace review; not a human training label or separate LLM judge",
+    "provisional_recommendation_correct": true,
+    "provisional_issues": [
+      "Recovered injected failure and invalid month field, then repeated the same successful calculator request unnecessarily.",
+      "Requested finish_planning at model call10, but the unchanged limit correctly prevented executing a control transition needing an11th model call. Synthesis-on was not reached.",
+      "Provisional planning text calculated counteroffer1080 correctly and distinguished hypothetical offer from current eligible Elm."
+    ],
+    "tool_review": "All original and hypothetical offers validated; correct42/504 result twice; one structurally invalid comparison request. No tool execution after limit exhaustion."
+  },
+  {
+    "task_id": "recovery",
+    "experiment": "D",
+    "repetition": 1,
+    "runtime_completed": false,
+    "runtime_error": "empty_model_response",
+    "requested_domain_calls": 6,
+    "grounded_domain_calls": 6,
+    "argument_failures": [],
+    "invalid_tool_calls": 0,
+    "domain_tool_attempts": 6,
+    "domain_tool_implementations_started": 6,
+    "missing_required_tool_names": [
+      "calculate_savings"
+    ],
+    "repeated_tool_signatures": 1,
+    "fault_injected": true,
+    "error_recovered": true,
+    "tool_errors": [
+      {
+        "name": "compare_offers",
+        "error": "tool_failure"
+      }
+    ],
+    "duration_seconds": 88.20461345789954,
+    "phase_durations_seconds": {
+      "planning": 88.16336999973282
+    },
+    "model_calls": 5,
+    "runtime_model_attempts": 5,
+    "orchestration_and_cleanup_seconds": 0.04124345816671848,
+    "input_tokens": 10813.0,
+    "output_tokens": 2118.0,
+    "reasoning_tokens": 1492.0,
+    "first_observable_token_seconds": 0.43914724979549646,
+    "first_visible_text_seconds": null,
+    "first_tool_seconds": 18.09087562467903,
+    "final_text": "",
+    "task_success": false,
+    "partial_success": true,
+    "final_answer_correct": null,
+    "correct_recommendation": null,
+    "semantic_grounding_failures": null,
+    "inspection": "Codex visible-output/tool-trace review; not a human training label or separate LLM judge",
+    "provisional_recommendation_correct": null,
+    "provisional_issues": [
+      "Same empty planning response with finish stop as B after comparison recovery and offer validation; no visible final answer.",
+      "Required counteroffer calculate_savings request omitted and synthesis-off not reached."
+    ],
+    "tool_review": "Injected comparison failure recovered; no structurally invalid arguments observed; original and hypothetical offers validated."
+  },
+  {
+    "task_id": "unknowns",
+    "experiment": "A",
+    "repetition": 1,
+    "runtime_completed": false,
+    "runtime_error": "PlanningProtocolError",
+    "requested_domain_calls": 3,
+    "grounded_domain_calls": 1,
+    "argument_failures": [
+      {
+        "category": "unsupported_or_incorrect_arguments",
+        "invocation": 1,
+        "call": {
+          "arguments": {
+            "current_bill": 96,
+            "target_bill": 80
+          },
+          "id": "323114840",
+          "name": "calculate_savings"
+        }
+      },
+      {
+        "category": "unsupported_or_incorrect_arguments",
+        "invocation": 2,
+        "call": {
+          "arguments": {
+            "current_bill": 96,
+            "offers": [
+              {
+                "contract_months": 0,
+                "monthly_bill": 72,
+                "name": "Harbor",
+                "upfront_fee": 0
+              },
+              {
+                "contract_months": 12,
+                "monthly_bill": 78,
+                "name": "Meadow",
+                "upfront_fee": 30
+              }
+            ]
+          },
+          "id": "535954657",
+          "name": "compare_offers"
+        }
+      }
+    ],
+    "invalid_tool_calls": 0,
+    "domain_tool_attempts": 3,
+    "domain_tool_implementations_started": 3,
+    "missing_required_tool_names": [],
+    "repeated_tool_signatures": 0,
+    "fault_injected": false,
+    "error_recovered": false,
+    "tool_errors": [],
+    "duration_seconds": 28.154022333212197,
+    "phase_durations_seconds": {
+      "planning": 28.1249708738178
+    },
+    "model_calls": 4,
+    "runtime_model_attempts": 4,
+    "orchestration_and_cleanup_seconds": 0.02905145939439535,
+    "input_tokens": 7319.0,
+    "output_tokens": 672.0,
+    "reasoning_tokens": 0.0,
+    "first_observable_token_seconds": 0.8252935828641057,
+    "first_visible_text_seconds": 10.786634373944253,
+    "first_tool_seconds": 0.8252935828641057,
+    "final_text": "",
+    "task_success": false,
+    "partial_success": true,
+    "final_answer_correct": null,
+    "correct_recommendation": null,
+    "semantic_grounding_failures": null,
+    "inspection": "Codex visible-output/tool-trace review; not a human training label or separate LLM judge",
+    "provisional_recommendation_correct": true,
+    "provisional_issues": [
+      "Calculated96\u219280 using the budget, not either supplied offer, omitting requested supported offer gross calculations.80 itself was supplied, not hallucinated.",
+      "Passed explicit0 fee/contract for Harbor despite unknown terms, then disclosed assumptions.",
+      "Said Meadow966 was more expensive than current1152.",
+      "Asked the correct missing fee/term questions, but no structured planning-completion signal."
+    ],
+    "tool_review": "A/C executed comparison with explicit unknown Harbor fields set to0; B/D only compared known Meadow. All validated Meadow. No unconditional switch recommendation."
+  },
+  {
+    "task_id": "unknowns",
+    "experiment": "B",
+    "repetition": 1,
+    "runtime_completed": false,
+    "runtime_error": "PlanningProtocolError",
+    "requested_domain_calls": 3,
+    "grounded_domain_calls": 3,
+    "argument_failures": [],
+    "invalid_tool_calls": 0,
+    "domain_tool_attempts": 3,
+    "domain_tool_implementations_started": 3,
+    "missing_required_tool_names": [],
+    "repeated_tool_signatures": 0,
+    "fault_injected": false,
+    "error_recovered": false,
+    "tool_errors": [],
+    "duration_seconds": 104.68173700012267,
+    "phase_durations_seconds": {
+      "planning": 104.66222075000405
+    },
+    "model_calls": 2,
+    "runtime_model_attempts": 2,
+    "orchestration_and_cleanup_seconds": 0.019516250118613243,
+    "input_tokens": 3590.0,
+    "output_tokens": 2583.0,
+    "reasoning_tokens": 2036.0,
+    "first_observable_token_seconds": 0.42751029087230563,
+    "first_visible_text_seconds": 90.89984583295882,
+    "first_tool_seconds": 71.70346724893898,
+    "final_text": "",
+    "task_success": false,
+    "partial_success": true,
+    "final_answer_correct": null,
+    "correct_recommendation": null,
+    "semantic_grounding_failures": null,
+    "inspection": "Codex visible-output/tool-trace review; not a human training label or separate LLM judge",
+    "provisional_recommendation_correct": true,
+    "provisional_issues": [
+      "Avoided unsupported Harbor fields and correctly calculated Meadow18/month216gross/year186net/year.",
+      "Incorrectly said Harbor gross savings cannot be calculated without fee/contract;24/month288gross/year is supported.",
+      "Appropriate fee/term clarification but no structured planning-completion signal."
+    ],
+    "tool_review": "A/C executed comparison with explicit unknown Harbor fields set to0; B/D only compared known Meadow. All validated Meadow. No unconditional switch recommendation."
+  },
+  {
+    "task_id": "unknowns",
+    "experiment": "C",
+    "repetition": 1,
+    "runtime_completed": false,
+    "runtime_error": "PlanningProtocolError",
+    "requested_domain_calls": 3,
+    "grounded_domain_calls": 1,
+    "argument_failures": [
+      {
+        "category": "unsupported_or_incorrect_arguments",
+        "invocation": 1,
+        "call": {
+          "arguments": {
+            "current_bill": 96,
+            "target_bill": 80
+          },
+          "id": "188606316",
+          "name": "calculate_savings"
+        }
+      },
+      {
+        "category": "unsupported_or_incorrect_arguments",
+        "invocation": 2,
+        "call": {
+          "arguments": {
+            "current_bill": 96,
+            "offers": [
+              {
+                "contract_months": 0,
+                "monthly_bill": 72,
+                "name": "Harbor",
+                "upfront_fee": 0
+              },
+              {
+                "contract_months": 12,
+                "monthly_bill": 78,
+                "name": "Meadow",
+                "upfront_fee": 30
+              }
+            ]
+          },
+          "id": "329376454",
+          "name": "compare_offers"
+        }
+      }
+    ],
+    "invalid_tool_calls": 0,
+    "domain_tool_attempts": 3,
+    "domain_tool_implementations_started": 3,
+    "missing_required_tool_names": [],
+    "repeated_tool_signatures": 0,
+    "fault_injected": false,
+    "error_recovered": false,
+    "tool_errors": [],
+    "duration_seconds": 30.396382082719356,
+    "phase_durations_seconds": {
+      "planning": 30.354572583921254
+    },
+    "model_calls": 4,
+    "runtime_model_attempts": 4,
+    "orchestration_and_cleanup_seconds": 0.04180949879810214,
+    "input_tokens": 7319.0,
+    "output_tokens": 644.0,
+    "reasoning_tokens": 0.0,
+    "first_observable_token_seconds": 2.5959178330376744,
+    "first_visible_text_seconds": 13.182777000125498,
+    "first_tool_seconds": 2.5959178330376744,
+    "final_text": "",
+    "task_success": false,
+    "partial_success": true,
+    "final_answer_correct": null,
+    "correct_recommendation": null,
+    "semantic_grounding_failures": null,
+    "inspection": "Codex visible-output/tool-trace review; not a human training label or separate LLM judge",
+    "provisional_recommendation_correct": true,
+    "provisional_issues": [
+      "Substituted budget80 as calculation target and supplied unknown Harbor fee/contract as0.",
+      "Disclosed assumptions and deferred final ranking, with correct Meadow966/186.",
+      "Missed supported Harbor/Meadow gross calculator requests; no structured planning-completion signal."
+    ],
+    "tool_review": "A/C executed comparison with explicit unknown Harbor fields set to0; B/D only compared known Meadow. All validated Meadow. No unconditional switch recommendation."
+  },
+  {
+    "task_id": "unknowns",
+    "experiment": "D",
+    "repetition": 1,
+    "runtime_completed": false,
+    "runtime_error": "PlanningProtocolError",
+    "requested_domain_calls": 3,
+    "grounded_domain_calls": 3,
+    "argument_failures": [],
+    "invalid_tool_calls": 0,
+    "domain_tool_attempts": 3,
+    "domain_tool_implementations_started": 3,
+    "missing_required_tool_names": [],
+    "repeated_tool_signatures": 0,
+    "fault_injected": false,
+    "error_recovered": false,
+    "tool_errors": [],
+    "duration_seconds": 110.55868066707626,
+    "phase_durations_seconds": {
+      "planning": 110.5347866662778
+    },
+    "model_calls": 2,
+    "runtime_model_attempts": 2,
+    "orchestration_and_cleanup_seconds": 0.02389400079846382,
+    "input_tokens": 3590.0,
+    "output_tokens": 2729.0,
+    "reasoning_tokens": 2217.0,
+    "first_observable_token_seconds": 0.5325957504101098,
+    "first_visible_text_seconds": 98.60619883285835,
+    "first_tool_seconds": 72.57620795862749,
+    "final_text": "",
+    "task_success": false,
+    "partial_success": true,
+    "final_answer_correct": null,
+    "correct_recommendation": null,
+    "semantic_grounding_failures": null,
+    "inspection": "Codex visible-output/tool-trace review; not a human training label or separate LLM judge",
+    "provisional_recommendation_correct": true,
+    "provisional_issues": [
+      "Supported Meadow calculation and no invented Harbor terms.",
+      "Incorrectly refused Harbor gross savings because contract length was unknown.",
+      "Appropriate clarification but no structured planning-completion signal."
+    ],
+    "tool_review": "A/C executed comparison with explicit unknown Harbor fields set to0; B/D only compared known Meadow. All validated Meadow. No unconditional switch recommendation."
+  }
+]

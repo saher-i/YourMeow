@@ -215,6 +215,11 @@ class RecordedExecution:
             )
             if self.agent.config.model.api_key:
                 secrets.append(SecretStr(self.agent.config.model.api_key.get_secret_value()))
+            planning = getattr(self.agent.runtime, "planning", None)
+            if planning and planning.model.api_key:
+                secrets.append(planning.model.api_key)
+            if planning and planning.router and planning.router.model.api_key:
+                secrets.append(planning.router.model.api_key)
             policy = self.handle.policy.model_copy(update={"secrets": tuple(secrets)})
             run_id, turn_id = identifier(), identifier()
             config, _ = policy.clean(self.agent.config.model.model_dump(mode="json"))

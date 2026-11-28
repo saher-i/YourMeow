@@ -1,0 +1,7 @@
+{
+  "synthetic_verification": true,
+  "database": "/var/folders/pl/vssd4n0j6q71jh2lqjdg9l4h0000gn/T/negocat-reasoning-router-xfgmok2m/verification.sqlite3",
+  "created_at": "2026-11-28T18:41:57.044237+00:00",
+  "completed_executions": 8,
+  "method": "four routed turns; matching greeting/calculation direct OFF and ON afterward; no retries; no latency percentiles; residency observed not controlled"
+}

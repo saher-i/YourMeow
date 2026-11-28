@@ -1,0 +1,8 @@
+{
+  "task": "recovery",
+  "field": "expected.recommendation",
+  "original_fixture_typo": "Pine",
+  "corrected": "Elm",
+  "reason": "Elm 95*12=1140; Pine 91*12+70=1162. Elm has lower eligible first-year cost.",
+  "timing": "Corrected before recovery task execution and before scoring; no model prompt or scoring criterion changed. Running harness loaded the original expectation, which was never sent to the model. Raw artifacts retain that original expectation; scoring uses the versioned corrected tasks.json."
+}

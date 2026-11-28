@@ -26,6 +26,8 @@ These explain decisions and their costs, not just the features shipped.
 19. [Verification jobs can share state](#15-verification-jobs-can-share-state)
 20. [Dynamic model selection](#16-switching-models-is-configuration-not-a-new-conversation)
 
+21. [PlanCat and future embedding routing](#plancat-advisory-planning-without-a-second-execution-protocol-m48)
+
 ## Evidence and terminology
 
 **Observed** means a report, captured response, test or supplied incident describes it.
@@ -622,3 +624,251 @@ repository's [AGENTS.md](../AGENTS.md) requires meaningful future lessons to be 
 - **Can a zero reasoning count prove thinking is disabled internally?** It is provider-reported evidence, not inspection of private computation. We retain the requested setting and observed count separately and never store hidden reasoning text.
 
 Reconsider recording backpressure, model residency and time to first *visible* output during M5. The live optimized UI still showed a 15.6s first-use run; warm medians must not conceal it.
+
+### Follow-up: consumer defaults versus framework defaults
+
+NegoCat now explicitly defaults its verified LM Studio `qwen/qwen3.5-9b` configuration to thinking off, based on the M4.6 observations above. YourMeow's ModelConfig and provider defaults remain unchanged. NegoCat leaves Liquid and unverified models/providers alone; accepting a generic thinking option is not evidence that every model supports it. Explicit caller inference settings, including an explicit provider-default `None`, take precedence. Studio registration uses the same consumer configuration so its initial displayed setting agrees with the request. This is a consumer policy, not a framework-wide optimization guarantee. NegoCat's offline regression verifies default selection, overrides and caller configuration immutability; no new live-quality claim is made.
+
+NegoCat's Qwen testing preset was subsequently raised to 4096 output tokens, a 180-second model request timeout and a 300-second Studio runtime deadline (temperature stays zero). These limits allow longer diagnostic runs; they are not inference optimizations and can worsen response latency. YourMeow's defaults and other model presets remain unchanged. Explicit caller settings still win; restored conversations can retain earlier explicit token settings. Offline consumer tests verify the preset and overrides; no new live performance claim accompanies this change.
+
+## M4.6.1 — Separate phase control from reasoning quality
+
+**Milestone:** M4.6.1. **Problem:** user-reported complex negotiation runs suggested off helped tools while on helped final prose, but token budgets and timeouts differed. **Observed behavior:** these manual observations were confounded; their exact prompt was unavailable. In the new controlled first task, off/on planning both performed real tool work but ignored an explicit `finish_planning` signal and returned prose prematurely. Another on-planning run exhausted4096 tokens. **Expected behavior:** an explicit validated phase decision should gate a separate tool-disabled synthesis call.
+
+**Evidence:** [adaptive reasoning report](adaptive-reasoning-benchmark-report.md), versioned fixtures/raw invocations, [phase-routing tests](../tests/test_phased.py). **Root cause:** failure to follow the new control protocol is observed; why the model ignored it is not established. More thinking is not a reliable arithmetic or protocol guarantee. **Alternatives considered:** identify “the final call” in hindsight, silently retry the planner, force all text responses into synthesis, or change prompts between configurations. **Decision:** an opt-in native graph with explicit control-tool transition and no tool execution in synthesis, keeping the production loop unchanged and evaluating it separately. A failed transition stays failed. **Trade-offs:** one additional model call/control action at minimum and an extra protocol the model can fail.
+
+**Verification:** deterministic off/on assignment, valid and invalid transitions, prior-turn phase isolation, synthesis tool rejection, cancellation, empty/truncated failure reporting and consumer-owned model availability. Live evidence and pending status are maintained in the report. **Remaining limitations:** small local model, finite8192-token context, approximate preflight token estimator, limited sample count and subjective final-prose inspection.
+
+**Interview explanation:** “We cannot know a future model completion is final before it runs. I introduced an explicit planning-completion protocol for the experiment and compared it with the original loop. That lets us see whether an apparent adaptive-reasoning failure is actually a phase-control failure.”
+
+**Potential follow-up questions:**
+
+- **Why not automatically retry a failed planner?** It changes the experiment, adds latency and can repeat side effects. We retain unsuccessful trajectories instead.
+- **Is a completed HTTP response a successful answer?** No. Empty or output-budget-exhausted responses now fail the agent run with a structured category; their raw output and finish reason remain inspectable, and incomplete turns stay outside active model context.
+- **Why keep Qwen restriction out of the framework?** It is NegoCat's current development policy. Generic Studio accepts an optional registration allowlist; other consumers can use unrestricted providers/models.
+- **Can these trajectories become DPO pairs directly?** No. Different phases/trajectories have different contexts. Only exact shared-context invocation alternatives can form ordinary pairs; replaying recorded tools would be unsafe.
+
+### Completed M4.6.1 evidence
+
+One balanced20-execution repetition plus five original-loop comparisons is now recorded. No experimental configuration passed a complete task. Three synthesis invocations did occur: A/C on the first correction turn (both correct), and A on recovery (incorrect first-year horizon and incremental-savings explanation). Other trajectories failed protocol control, returned empty output, exhausted4096 output tokens or reached the10-call bound. The original OFF loop completed all five at runtime but only recovery passed the full quality rubric (1/5). Tool inputs in the corrected conversation were current and grounded; wrong prose was not a session-restoration bug.
+
+Requested mode and observed reasoning counts must stay separate. Faster failure is not a voice-latency improvement. The measured conditional Pareto points B/C among experiments are not successful production policies; the original OFF loop dominates on the selected descriptive success/argument/latency coordinates. Keep the existing loop and OFF default, then make the experimental completion protocol reliable before drawing adaptive-router conclusions. Raw outputs, failed trials, exact-context fingerprints and attributed Codex reviews remain available; no human preference labels or training examples were invented.
+
+A further measurement lesson: the proxy tokenizer underestimated the largest prompt (1999 estimated versus3229 provider-reported tokens). All observed prompts plus4096 output reservation still fit8192 context, but a512-token margin is not a proven conservative bound. Future larger-context admission needs engine-matched tokenization or an actual upper bound. Do not silently truncate history to make a benchmark pass.
+
+## M4.7.1 — Isolate a model decision before evaluating a router
+
+**Milestone:** M4.7.1. **Problem:** M4.6.1 mixed reasoning-mode assignments with a planning-completion protocol that often failed. **Observed behavior:** model inputs and tool work could be useful while the extra phase transition failed; these trajectories could not establish whether synthesis thinking helped. **Expected behavior:** compare OFF/ON on the same retained original-loop decision without new orchestration or side effects.
+
+**Evidence:** [controlled replay report](offline-reasoning-evaluation-report.md), versioned cases/results/inspection and integrity checks under `docs/examples/reasoning-replay/m471-2026-11-27/`. **Root cause:** the phase protocol was a measured confound; it does not explain every underlying model arithmetic error. **Alternatives considered:** train a router immediately, add a planner, rerun complete trajectories, silently fix old prose or treat the historical response as gold. **Decision:** archive the old phase source/scorer/tests and full dependencies in a verified external source snapshot; retain stable generic improvements. Reuse model-only ExecutionBackend, retained-context validation and inference profiling for four paired decisions. The default runtime SHA remains unchanged from the start of cleanup.
+
+**Trade-offs:** independent replay isolates a decision and cannot prove the rest of a task would succeed. It needs complete retained input and trusted provenance; metadata-only history is insufficient. Token admission uses same-model historical measurements with a stated margin, then checks current reported counts; it is not exact engine-tokenizer accounting. **Verification:** eight actual local requests, one excluded warmup, alternating order, no generated tool/result execution, identical context fingerprints and model settings except thinking. All 244 historical M4.6.1 evidence/report files remained byte-identical. Stable empty/truncated tests moved into the normal regression suite rather than being lost with experimental tests.
+
+**Actual result:** both modes chose the same correct tools/arguments and valid recorded-error retry in three cases. Thinking ON added no correctness there. Both final answers repeated the wrong North first-year formula (`82×24+50` labeled1034 instead of using12 payments). ON fixed the secondary “which offer is cheaper” contradiction but did not satisfy complete mathematical correctness. The four classifications are three “OFF sufficient” and one “neither sufficient,” not a production policy. The final input preserved earlier erroneous assistant prose; observed repetition is consistent with contamination from history, but that causal explanation has not been independently tested.
+
+**Remaining limitations:** one sample per mode, four selected contexts, ambient memory/cache/order effects, one local model and no full workflow execution. Thinking OFF is temporary, not an intended permanent router policy. **Interview explanation:** “I removed the experimental controller as a confound and replayed exact recorded states against the same local model. Model-only replay lets me measure a decision without repeating tool side effects. A historical completion is evidence, not ground truth.”
+
+**Potential follow-up questions:**
+
+- **Why not label every tool stage OFF and final stage ON?** Three structured decisions needed no additional thinking, but the final decision still failed both modes. Four cases cannot support a stage-based production rule.
+- **How did you prove isolation?** Paired model settings differ only in inference mode; exact message/tool fingerprints match, generated outputs are never appended to future requests, and the harness accepts schema data rather than executable functions.
+- **How is the old work recoverable?** A verified local ZIP contains both complete source trees, original wheels, dependency versions, Git patches and hash manifests; historical reports/results remain in the active documentation tree unchanged.
+- **What should a future planner-router evaluation measure?** Held-out frozen states, repeated quality/latency trade-offs, router/decomposition overhead and coverage/confidence, separately from executor errors. No router or additional LLM judge was added here.
+
+## PlanCat: advisory planning without a second execution protocol (M4.8)
+
+- **Problem:** Investigate upfront reasoning recommendations without the archived `finish_planning` protocol failure.
+- **Observed behavior:** Initial Liquid outputs violated the requested JSON schema. One diagnostic wrote prose in `thinking`, nested checklist arrays, and an extra brace. A second prompt-only check still failed. Native JSON Schema requests yielded structurally valid outputs but invented missing bill details for a greeting and listed already-supplied calculation arguments as missing. See [retained artifacts](examples/plancat/) and [verification](plancat-verification.md).
+- **Expected behavior:** A concise, schema-valid and relevant advisory decision, without tool execution or final-answer generation.
+- **Root cause:** Schema nonconformance is observed. Why the model follows target-agent domain behavior instead of planner instructions is a hypothesis; there is no evidence that a larger reasoning budget would fix it. Schema constraints fix output shape, not relevance or grounding.
+- **Alternatives:** Another phase-completion tool, interleaved replanning, a trained router, or prompt-only JSON. The first repeats the previous protocol problem; the next two are outside this milestone. Prompt-only generation remains available for generic backends, but it failed this Liquid smoke.
+- **Decision:** One model-only preflight; optional documented LM Studio JSON Schema output through the existing LiteLLM connector; Pydantic validation; no planner retry. The user explicitly changed Adaptive failure fallback to ON. Explicit ON/OFF still wins, and cancellation stops the request.
+- **Trade-offs:** Extra planner latency and model-switching overhead; a valid but poor plan can distract the executor. No routing quality guarantee is made. A fallback ON request can itself be expensive or unsupported.
+- **Verification:** Scripted tests exercise one/zero planner calls, overrides, isolated request settings, failure/timeout, cancellation, recording privacy and Studio history; live UI traces preserve actual outputs. Total time includes planning, while planner tokens stay separate from executor aggregates.
+- **Remaining limitations:** Small-model instruction following, advisory semantic grounding, context limits, server-side cancellation and hardware residency. No inferred checklist completion, semantic verifier, automatic escalation or replan was introduced.
+- **Interview explanation:** “I kept planning outside the executor loop. The planner recommends a request-scoped policy and checklist, but the existing graph still validates and executes tools. Structured output made the result parseable; it did not make the plan correct, so we retained the bad outputs for manual evaluation.”
+- **Follow-up:** Why not turn the checklist into graph state? It would accumulate stale guidance and risk becoming another mandatory execution protocol. Why ON fallback? An explicit product policy after planner failures, not a result established by the four-case replay study.
+
+### Embedding-based adaptive reasoning routing: future research
+
+**This is not implemented.** An alternative would embed the latest request plus a compact representation of relevant state: known constraints, available tool schemas, prior tool errors/results, remaining budget, and the pending decision. Historical paired ON/OFF evaluations could be retrieved as nearest neighbors. Those pairs must use identical input contexts, model/tool versions, sampling budgets and scoring criteria; different trajectories are not automatically pairs.
+
+A small classifier could learn whether ON improves correctness enough to justify its extra latency. Its target is **reasoning benefit**, not merely task complexity: a long task may be mechanical, while a short question may require difficult constraint reasoning. Labels need independently assessed quality differences, latency, token cost, failure categories, and representative held-out tasks. Four exploratory cases are far too few. Missing or confounded labels should not be treated as reliable supervision.
+
+A local embedder/classifier could avoid generative planner decoding and a second large resident model, reducing latency/memory. That is a hypothesis until measured. Semantic similarity alone cannot establish equivalent reasoning requirements: a changed fee, correction, dependency, tool error, or hard constraint can alter the right policy. Retrieval must track provenance and uncertainty rather than copy a neighbor's decision unconditionally.
+
+| Alternative | Benefit | Cost / limitation |
+|---|---|---|
+| Upfront generative PlanCat | Interpretable checklist and flexible assessment | Extra generation and residency costs; hallucinated constraints |
+| Step-level LLM routing | Can respond to errors or new tool evidence | More calls, overhead and routing/protocol failure opportunities |
+| Embedding + classifier | Potentially low-latency fixed-size prediction | Needs representative paired labels; can fail out of distribution; no free-form checklist |
+
+**Interview questions:**
+
+- **How would you train this router?** Freeze paired contexts, obtain transparent quality and latency outcomes, define the benefit threshold, split by task/source to prevent leakage, and evaluate calibration plus total quality/latency—not classification accuracy alone.
+- **Why not nearest-neighbor similarity alone?** Similar wording can hide different constraints and missing facts. Similarity is evidence retrieval, not proof that thinking helps.
+- **When would you reconsider upfront routing?** After manual PlanCat testing and a larger, controlled paired dataset demonstrate whether its recommendations add value relative to planner overhead. No production policy follows from the preliminary replay cases.
+
+### Subsequent Qwen planner default verification
+
+NegoCat now selects the same installed Qwen model ID for planning and execution. The planner
+explicitly requests thinking OFF even when its recommendation turns executor thinking ON.
+Two real requests produced valid native-schema plans: the greeting had an empty checklist and
+recommended OFF; a constrained three-offer negotiation produced six checklist steps and recommended
+ON. The executor correctly excluded a 24-month offer, selected eligible offer B at $960 first-year
+cost, and computed $540 annual hypothetical savings. This is two smoke cases, not general routing
+validation. Exact outputs and evidence are in [the Qwen report](qwen-planner-verification.md).
+
+Planner latency was 28.363 s for the greeting (58 output tokens) and 14.589 s for negotiation
+(305 output tokens); end-to-end execution was 32.425 s and 97.374 s. Both planner requests reported
+zero reasoning tokens. Qwen was already shown as loaded before the greeting. We have not measured
+server-side scheduling/schema compilation/prefill breakdowns, so a cold-load explanation for the
+first latency would be unsupported. No latency optimization was introduced.
+
+One Qwen loaded instance with the same ID was observed before and after both executions. Separate
+Python connector clients are not separate loaded weight instances; both addressed the same server
+model key. No explicit model loading, unloading, duplication or residency commands were issued.
+Consumer-supplied planner presets keep model-specific thinking options out of the generic UI:
+switching to Liquid clears OFF; switching to Qwen restores OFF.
+
+**Interview follow-up:** Does using the same model imply the planner and executor share reasoning
+settings? No. Each HTTP request has independent parameters. The captured planner requests used
+`reasoning_effort=none`; complex executor calls used `high` against the same model ID. A valid
+recommendation remains advisory, and explicit user overrides plus failure-ON policy remain intact.
+
+## M4.8.1: reasoning benefit is not planning necessity
+
+- **Problem:** Liquid's detailed plans were unreliable and Qwen planning added overhead. The initial
+  planning-skipping router request was superseded before live execution by a reasoning-only router.
+- **Decision:** Keep binary classification, advisory planning and actual execution separate. The router
+  returns only `requires_thinking`; it cannot produce a plan or trigger tools. Explicit ON/OFF avoids
+  an unnecessary router call. PlanCat remains an independent opt-in, disabled by default in NegoCat.
+- **Observed behavior:** Liquid returned true for the greeting, simple savings calculation, complex
+  negotiation and follow-up correction. All outputs were schema-valid, but the simple-case decisions
+  unnecessarily selected ON under the supplied behavioral guidelines. Exact evidence is in the
+  [report](reasoning-router-verification.md); failures were not retried or silently corrected.
+- **Measurements:** Routed greeting 34.842 s versus direct OFF 2.521 s; routed calculation 12.627 s
+  versus direct OFF 4.737 s. Router call overhead was 4.294 s and 1.522 s. These are one sample each,
+  with controls later in the run and uncontrolled warm state; the differences do not isolate router
+  overhead, inference caching, scheduling, reasoning or model switching.
+- **Trade-off:** A nine-token binary response can still add substantial latency and another resident
+  model. Accurate output syntax is not a classifier-quality guarantee. The observed default did not
+  reduce simple-request latency; it is retained as requested for manual evaluation, not promoted as
+  a proven optimization.
+- **Verification:** Tests cover false/true, strict validation, no retries, failure-ON, override bypass,
+  independent optional planning, fixed thinking across tool rounds, cancellation, concurrent requests,
+  full/metadata/off recording, restart recovery and read-only historical UI. The existing profiler
+  forwards native structured-output capabilities so composition does not weaken schema enforcement.
+- **Root cause:** Classification errors are observed. Why Liquid preferred true in every case is
+  unproven; prompt bias, model capability and inference behavior are hypotheses, not established causes.
+- **Remaining limitations:** Tiny development smoke set, growing context costs, best-effort redaction,
+  unknown provider timing breakdowns and server-side cancellation. No trained classifier, automatic
+  escalation/replanning, embedding routing or pipelined execution has been added.
+- **Interview explanation:** “A router predicts whether extra reasoning is worth its cost. A planner
+  proposes advisory steps; the existing graph executes registered tools. I preserved these boundaries,
+  measured the extra router call, and found that valid binary outputs still made poor simple-case
+  decisions. The new feature worked architecturally but did not demonstrate a latency win.”
+- **Follow-up question:** Why not pipeline PlanCat and execution? That changes context ordering,
+  cancellation, provenance and the guarantee that the executor sees a validated plan. It is documented
+  as a possible future optimization, not silently introduced during this milestone.
+
+## M4.8.2: sequence classification changes the inference boundary, not the need for evidence
+
+- **Milestone:** M4.8.2, after the Liquid generative router returned ON for all four M4.8.1 smoke cases.
+- **Problem:** Avoid paying autoregressive routing/reasoning overhead for simple requests without
+  hardcoding domain-specific rules or changing the executor loop.
+- **Observed behavior:** The pretrained Qwen3 classification head selected OFF for greetings and
+  savings; 11/12 provisional routing expectations matched, versus Liquid's 4/12. It missed a dependent
+  cost/eligibility case. A long correction selected OFF and still produced correct arithmetic, with
+  overly absolute negotiation advice. Cold classifier initialization exceeded ten seconds; a long
+  context routing call took 5.876 seconds despite short warm examples taking roughly 48–152ms.
+- **Expected behavior:** A reusable decision component should distinguish where thinking helps,
+  stay off the event loop and avoid claiming a calibrated correctness guarantee.
+- **Evidence:** [Complete report](classifier-router-verification.md),
+  [fixed cases and exact scores](examples/classifier-router/routing-results-v1.json),
+  [actual execution records](examples/classifier-router/smoke-v1/summary.json),
+  [classifier implementation](../yourmeow/planning/classifier.py),
+  [focused tests](../tests/test_classifier_router.py).
+- **Root cause:** Confirmed: the checkpoint has a sequence-classification head, not a causal LM;
+  generative chat completion is the wrong inference interface. Published training excludes multi-turn
+  routing. Why a particular score is wrong and how much memory pressure contributes to latency are
+  unresolved; host swap was substantial, but no causal memory experiment was performed.
+- **Alternatives considered:** Further Liquid prompt engineering; treat the checkpoint as generative;
+  train a new router; MPS-only deployment; force a confidence threshold. None was justified here.
+- **Decision:** Native Transformers forward, local safetensors and remote code disabled; lazy shared
+  CPU model behind the common Router protocol, one worker, one per-request decision. No threshold.
+  Keep Liquid selectable; promote the classifier only as a provisional development default with
+  limitations exposed. Preserve explicit overrides, PlanCat independence and conservative ON failure.
+- **Trade-offs:** Less warm routing overhead and more selective decisions on this set, in exchange
+  for new optional dependencies, about 2 GiB RSS in probes, cold initialization, serialized queueing
+  and out-of-domain contextual classification. No extra reasoning or tools are generated by routing.
+- **Verification:** Native CPU/MPS probes; twelve fixed cases, two context formats; four adaptive
+  execution turns plus matched greeting/calculation ON/OFF controls; fake-loader unit tests, framework
+  regressions on Python 3.11/3.13, frontend/browser checks and read-only historical screenshots.
+- **Remaining limitations:** Scores are uncalibrated. Latest-only and context formatting can change
+  routing; truncating old messages may discard facts. CPU cancellation cannot kill a running native
+  forward. Native inference was verified on Python 3.13, not separately on 3.11. No broad thinking-
+  benefit ground truth, deployment threshold, causal residency benefit or voice latency guarantee.
+- **Interview explanation:** “I separated binary routing from generation, verified the checkpoint's
+  actual architecture and labels, and reused one CPU classifier across requests. It improved our
+  small routing check, but I measured cold startup and retained false predictions rather than
+  presenting softmax scores or completed agent runs as proof of correctness.”
+- **Potential follow-up questions:** Why CPU? Two MPS probes were slower and the executor already uses
+  Metal; it is a measured provisional choice. Why not threshold .8? Post-hoc matches fell from 11/12
+  to 5/12 by over-selecting ON. Why not just classify complexity? A complex correction succeeded OFF;
+  usefulness of reasoning needs paired task outcomes. How is reuse safe? One service owns one model,
+  a worker serializes access/replacement, and request-local traces/configs stay separate. Why no
+  automatic download? Model acquisition/license/code review is explicit; serving is local-cache-only.
+
+This is a historical observation, not a replacement for earlier generative-router evidence. Future
+router work should use paired identical-context ON/OFF executor outcomes and separate initialization,
+context growth and host memory effects before training or tuning a policy. Streaming/pipelined planning,
+voice, batching, caching and speculative decoding remain unimplemented here.
+
+## Arch-Router: engine ownership matters when choosing a routing model
+
+- **Milestone:** Follow-up to M4.8.2, requested by the user after inspecting the CPU implementation.
+- **Problem:** The sequence classifier ran outside LM Studio. The user wanted routing to use the same
+  local serving infrastructure rather than a second Python model lifecycle.
+- **Observed behavior:** The CPU classifier worked structurally but required roughly 2 GiB RSS in
+  probes and substantial cold initialization. Arch-Router, served as GGUF by LM Studio, selected OFF
+  for simple cases and ON for dependent constraints. It matched 11/12 provisional judgments, with
+  an unnecessary ON for an ambiguous help request. A warm adaptive greeting took 4.295s including
+  .678s routing; the first executor request was much slower despite short routing latency.
+- **Expected behavior:** Keep the orchestration generic while delegating inference-engine ownership
+  to the user's chosen server; measure total latency rather than assuming an engine switch is faster.
+- **Evidence:** [Full report](arch-router-verification.md), [raw routing](examples/arch-router/routing-v1/results.json),
+  [actual executions](examples/arch-router/smoke-v1/summary.json),
+  [warm greeting](examples/arch-router/warm-greeting-v1/summary.json),
+  [router implementation](../yourmeow/planning/router.py), [tests](../tests/test_named_router.py).
+- **Root cause:** The earlier model choice used a classification head needing a separate inference
+  interface. That was technically viable but did not match the user's preferred serving boundary.
+  Exact causes of Qwen's initial 24.846s invocation were not isolated; its loaded-state snapshots do
+  not prove cold weight loading, and routing accounted for only .474s of that request.
+- **Alternatives considered:** Retain Torch CPU/MPS serving, convert the classification head without
+  verified LM Studio support, continue Liquid-only routing, or use a routing-trained causal LM.
+- **Decision:** Remove the active classifier/dependency/control path, preserve its evidence and a
+  recoverable code archive, and use Arch-Router's configurable named-route pattern through existing
+  LiteLLM. Normalize the result into the same request-local boolean; retain the existing graph.
+- **Trade-offs:** One serving stack and no Python router weight allocation, in exchange for a small
+  autoregressive routing request, model residency/memory considerations and a routing task that is
+  adapted to thinking benefit rather than specifically trained for Qwen ON/OFF outcomes.
+- **Verification:** Twelve fixed model-only cases; four adaptive executions, two direct OFF controls
+  with identical first executor inputs, a separate warm greeting, strict schema/privacy/override
+  tests, framework regressions, actual browser tools/context/error checks and historical inspection.
+- **Remaining limitations:** Unvalidated thinking-benefit generalization, unnecessary ON for ambiguity,
+  no controlled long-task ON/OFF quality experiment, variable executor latency and server cancellation
+  uncertainty. LM Studio-reported flags do not by themselves prove an acceleration speedup.
+- **Interview explanation:** “I revised the inference boundary to match our deployment environment.
+  Instead of keeping a separate Torch classifier, we serve a routing-trained generative model through
+  LM Studio and normalize its named routes at the existing backend boundary. I preserved the previous
+  results and measured routing separately from total response latency.”
+- **Potential follow-up questions:** Why preserve old metadata? Historical records must remain readable
+  without keeping executable code. Why allow `other`? It records an unmatched route and falls back ON
+  rather than pretending a valid recommendation. Why not declare 11/12 accuracy? The expected labels
+  are provisional judgments, not measured reasoning-benefit ground truth. Why not use the router's
+  checklist? It has none; planning remains an optional independent component. What next? Compare
+  identical executor states under ON/OFF before learning or tuning a benefit policy.
+
+This supersedes the classifier as an active development default, not its historical measurements.
+The current integration adds no new cache, speculative decoding, batching, trained policy or voice work.

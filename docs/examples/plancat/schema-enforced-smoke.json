@@ -1,0 +1,76 @@
+{
+  "purpose": "Explicit LM Studio native JSON Schema follow-up, same v2 prompt and context; initial invalid outputs retained",
+  "trace": {
+    "schema_version": "1.0",
+    "status": "completed",
+    "provider": "lmstudio",
+    "model": "liquid/lfm2.5-1.2b",
+    "actual_model": "lm_studio/liquid/lfm2.5-1.2b",
+    "output_text": "{\"complexity\": \"simple\", \"thinking\": \"off\", \"justification\": \"No immediate need to analyze; waiting for user clarification before proceeding.\", \"checklist\": [\"Confirm current bill amount\", \"Clarify target bill or budget limit\"], \"constraints\": [\"Response must be one valid output\", \"No extra tools called\"], \"missing_information\": [\"What is the current monthly bill?\", \"What is the target or budget amount?\"]}",
+    "output_format": "json_schema",
+    "finish_reason": "stop",
+    "prompt_fingerprint": "5875c240ca3c72df138a55aad0ef5f8f11effb4e5ab4dbe71b60ba97e05cdd08",
+    "model_config_snapshot": {
+      "provider": "lmstudio",
+      "name": "liquid/lfm2.5-1.2b",
+      "base_url": "http://127.0.0.1:1234/v1",
+      "temperature": 0.0,
+      "max_tokens": 1024,
+      "request_timeout": 30.0,
+      "inference": null
+    },
+    "reasoning_mode": "adaptive",
+    "applied_thinking": null,
+    "decision": {
+      "complexity": "simple",
+      "thinking": "off",
+      "justification": "No immediate need to analyze; waiting for user clarification before proceeding.",
+      "checklist": [
+        "Confirm current bill amount",
+        "Clarify target bill or budget limit"
+      ],
+      "constraints": [
+        "Response must be one valid output",
+        "No extra tools called"
+      ],
+      "missing_information": [
+        "What is the current monthly bill?",
+        "What is the target or budget amount?"
+      ]
+    },
+    "fallback_reason": null,
+    "duration_seconds": 2.4861679999157786,
+    "usage": {
+      "prompt_tokens": 1858,
+      "completion_tokens": 98,
+      "total_tokens": 1956
+    },
+    "inference_metrics": {
+      "schema_version": "1.0",
+      "requested_thinking": null,
+      "values": {
+        "input_tokens": {
+          "value": 1858.0,
+          "unit": "tokens",
+          "source": "provider_reported"
+        },
+        "output_tokens": {
+          "value": 98.0,
+          "unit": "tokens",
+          "source": "provider_reported"
+        },
+        "reasoning_tokens": {
+          "value": 0.0,
+          "unit": "tokens",
+          "source": "provider_reported"
+        },
+        "end_to_end_seconds": {
+          "value": 2.485540125053376,
+          "unit": "seconds",
+          "source": "client_measured"
+        }
+      },
+      "thinking_observation": "reasoning_tokens_zero"
+    }
+  }
+}

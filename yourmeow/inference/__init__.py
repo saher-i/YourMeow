@@ -6,8 +6,11 @@ __all__ = [
     "InferenceMetrics",
     "Measurement",
     "ProfilingBackend",
+    "ReplayCase",
+    "ReplayResult",
     "aggregate",
     "profile",
+    "replay_pairs",
     "run_benchmark",
 ]
 
@@ -17,6 +20,10 @@ def __getattr__(name: str):
         from . import profiler
 
         return getattr(profiler, name)
+    if name in ("ReplayCase", "ReplayResult", "replay_pairs"):
+        from importlib import import_module
+
+        return getattr(import_module(".replay", __name__), name)
     if name in ("run_benchmark", "aggregate"):
         from importlib import import_module
 

@@ -1,0 +1,330 @@
+[
+  {
+    "case": "greeting",
+    "run_id": "8033f46d-1b06-4033-a3be-35441cc622df",
+    "status": "completed",
+    "error": null,
+    "routing": {
+      "status": "completed",
+      "provider": "lmstudio",
+      "model": "liquid/lfm2.5-1.2b",
+      "actual_model": "lm_studio/liquid/lfm2.5-1.2b",
+      "decision": {
+        "requires_thinking": true
+      },
+      "skip_reason": null,
+      "fallback_reason": null,
+      "duration_seconds": 4.293720374815166,
+      "usage": {
+        "prompt_tokens": 149,
+        "completion_tokens": 9,
+        "total_tokens": 158
+      },
+      "inference_metrics": {
+        "schema_version": "1.0",
+        "requested_thinking": null,
+        "values": {
+          "input_tokens": {
+            "value": 149.0,
+            "unit": "tokens",
+            "source": "provider_reported"
+          },
+          "output_tokens": {
+            "value": 9.0,
+            "unit": "tokens",
+            "source": "provider_reported"
+          },
+          "reasoning_tokens": {
+            "value": 0.0,
+            "unit": "tokens",
+            "source": "provider_reported"
+          },
+          "end_to_end_seconds": {
+            "value": 4.29353337502107,
+            "unit": "seconds",
+            "source": "client_measured"
+          }
+        },
+        "thinking_observation": "reasoning_tokens_zero"
+      },
+      "output_text": "{\"requires_thinking\": true}",
+      "output_format": "json_schema",
+      "prompt_fingerprint": "b8777e0eb9e1ef6ae2d6dd933aa38ca043145afee1f308b0b3eb2a6b9c237818",
+      "model_config_snapshot": {
+        "provider": "lmstudio",
+        "name": "liquid/lfm2.5-1.2b",
+        "base_url": "http://127.0.0.1:1234/v1",
+        "temperature": 0.0,
+        "max_tokens": 32,
+        "request_timeout": 15.0,
+        "inference": null
+      }
+    },
+    "planner_invoked": false,
+    "applied_thinking": "on",
+    "wall_execution_seconds": 34.84177554119378,
+    "model_calls": 1,
+    "tool_calls": 0,
+    "final_response": "\n\nHello! I'm doing well, thank you for asking! I'm here to help you with bill negotiations and savings strategies. \n\nIs there something specific you'd like to work on today? Whether it's comparing service offers, calculating potential savings, or checking if an offer fits your budget, I'm ready to assist!"
+  },
+  {
+    "case": "calculation",
+    "run_id": "a8d47929-666d-45dd-b615-7eed2f9a6326",
+    "status": "completed",
+    "error": null,
+    "routing": {
+      "status": "completed",
+      "provider": "lmstudio",
+      "model": "liquid/lfm2.5-1.2b",
+      "actual_model": "lm_studio/liquid/lfm2.5-1.2b",
+      "decision": {
+        "requires_thinking": true
+      },
+      "skip_reason": null,
+      "fallback_reason": null,
+      "duration_seconds": 1.5224277498200536,
+      "usage": {
+        "prompt_tokens": 159,
+        "completion_tokens": 9,
+        "total_tokens": 168
+      },
+      "inference_metrics": {
+        "schema_version": "1.0",
+        "requested_thinking": null,
+        "values": {
+          "input_tokens": {
+            "value": 159.0,
+            "unit": "tokens",
+            "source": "provider_reported"
+          },
+          "output_tokens": {
+            "value": 9.0,
+            "unit": "tokens",
+            "source": "provider_reported"
+          },
+          "reasoning_tokens": {
+            "value": 0.0,
+            "unit": "tokens",
+            "source": "provider_reported"
+          },
+          "end_to_end_seconds": {
+            "value": 1.5207472499459982,
+            "unit": "seconds",
+            "source": "client_measured"
+          }
+        },
+        "thinking_observation": "reasoning_tokens_zero"
+      },
+      "output_text": "{\"requires_thinking\": true}",
+      "output_format": "json_schema",
+      "prompt_fingerprint": "b8777e0eb9e1ef6ae2d6dd933aa38ca043145afee1f308b0b3eb2a6b9c237818",
+      "model_config_snapshot": {
+        "provider": "lmstudio",
+        "name": "liquid/lfm2.5-1.2b",
+        "base_url": "http://127.0.0.1:1234/v1",
+        "temperature": 0.0,
+        "max_tokens": 32,
+        "request_timeout": 15.0,
+        "inference": null
+      }
+    },
+    "planner_invoked": false,
+    "applied_thinking": "on",
+    "wall_execution_seconds": 12.626510832924396,
+    "model_calls": 2,
+    "tool_calls": 1,
+    "final_response": "\n\nGreat! If your internet bill decreases from $90 to $65, you would save:\n\n*   **$25 per month**\n*   **$300 per year**\n\nWould you like me to help you find ways to negotiate this lower rate with your current provider, or do you have other offers you'd like me to compare?"
+  },
+  {
+    "case": "complex_negotiation",
+    "run_id": "235700e1-6bb8-42c6-90a6-bcef6423f5aa",
+    "status": "completed",
+    "error": null,
+    "routing": {
+      "status": "completed",
+      "provider": "lmstudio",
+      "model": "liquid/lfm2.5-1.2b",
+      "actual_model": "lm_studio/liquid/lfm2.5-1.2b",
+      "decision": {
+        "requires_thinking": true
+      },
+      "skip_reason": null,
+      "fallback_reason": null,
+      "duration_seconds": 0.46119116712361574,
+      "usage": {
+        "prompt_tokens": 298,
+        "completion_tokens": 9,
+        "total_tokens": 307
+      },
+      "inference_metrics": {
+        "schema_version": "1.0",
+        "requested_thinking": null,
+        "values": {
+          "input_tokens": {
+            "value": 298.0,
+            "unit": "tokens",
+            "source": "provider_reported"
+          },
+          "output_tokens": {
+            "value": 9.0,
+            "unit": "tokens",
+            "source": "provider_reported"
+          },
+          "reasoning_tokens": {
+            "value": 0.0,
+            "unit": "tokens",
+            "source": "provider_reported"
+          },
+          "end_to_end_seconds": {
+            "value": 0.4608665001578629,
+            "unit": "seconds",
+            "source": "client_measured"
+          }
+        },
+        "thinking_observation": "reasoning_tokens_zero"
+      },
+      "output_text": "{\"requires_thinking\": true}",
+      "output_format": "json_schema",
+      "prompt_fingerprint": "b8777e0eb9e1ef6ae2d6dd933aa38ca043145afee1f308b0b3eb2a6b9c237818",
+      "model_config_snapshot": {
+        "provider": "lmstudio",
+        "name": "liquid/lfm2.5-1.2b",
+        "base_url": "http://127.0.0.1:1234/v1",
+        "temperature": 0.0,
+        "max_tokens": 32,
+        "request_timeout": 15.0,
+        "inference": null
+      }
+    },
+    "planner_invoked": false,
+    "applied_thinking": "on",
+    "wall_execution_seconds": 74.55959983402863,
+    "model_calls": 3,
+    "tool_calls": 5,
+    "final_response": "\n\nBased on your constraints (max $85 monthly, max 12-month contract), here's the analysis:\n\n## Offer Validation Results\n- **Offer A ($70/mo, $180 upfront, 24-month contract)**: \u274c **Invalid** - Contract exceeds your 12-month limit\n- **Offer B ($80/mo, $0 upfront, 12-month contract)**: \u2705 **Valid**\n- **Offer C ($65/mo, $300 upfront, 12-month contract)**: \u2705 **Valid**\n\n## Comparison of Eligible Offers (B & C)\n| Offer | Monthly | Upfront | Contract | First-Year Cost |\n|-------|--------|---------|----------|-----------------|\n| B | $80 | $0 | 12 months | **$960** |\n| C | $65 | $300 | 12 months | **$1,080** |\n\n**Recommendation**: **Offer B** has the lowest first-year total cost ($960 vs $1,080).\n\n## Hypothetical Counteroffer Analysis\n- **Counteroffer**: $75/mo, $0 upfront, 12 months\n- **Monthly Savings**: $45 ($120 - $75)\n- **Annual Savings**: $540\n\n**Important Note**: This counteroffer is **hypothetical** and not part of your confirmed offers. If negotiated successfully, it would be valid (within your $85 monthly limit and 12-month contract constraint).\n\n## Summary\n- **Best confirmed offer**: Offer B ($960 first-year cost)\n- **Best hypothetical offer**: $75/mo counteroffer ($540 annual savings vs current bill)\n\nWould you like me to help you negotiate for the $75 counteroffer, or would you prefer to proceed with Offer B?"
+  },
+  {
+    "case": "correction",
+    "run_id": "eccf7c3f-7748-4e87-9daa-3894dcec7dcb",
+    "status": "completed",
+    "error": null,
+    "routing": {
+      "status": "completed",
+      "provider": "lmstudio",
+      "model": "liquid/lfm2.5-1.2b",
+      "actual_model": "lm_studio/liquid/lfm2.5-1.2b",
+      "decision": {
+        "requires_thinking": true
+      },
+      "skip_reason": null,
+      "fallback_reason": null,
+      "duration_seconds": 3.5095712919719517,
+      "usage": {
+        "prompt_tokens": 1719,
+        "completion_tokens": 9,
+        "total_tokens": 1728
+      },
+      "inference_metrics": {
+        "schema_version": "1.0",
+        "requested_thinking": null,
+        "values": {
+          "input_tokens": {
+            "value": 1719.0,
+            "unit": "tokens",
+            "source": "provider_reported"
+          },
+          "output_tokens": {
+            "value": 9.0,
+            "unit": "tokens",
+            "source": "provider_reported"
+          },
+          "reasoning_tokens": {
+            "value": 0.0,
+            "unit": "tokens",
+            "source": "provider_reported"
+          },
+          "end_to_end_seconds": {
+            "value": 3.5078576249070466,
+            "unit": "seconds",
+            "source": "client_measured"
+          }
+        },
+        "thinking_observation": "reasoning_tokens_zero"
+      },
+      "output_text": "{\"requires_thinking\": true}",
+      "output_format": "json_schema",
+      "prompt_fingerprint": "b8777e0eb9e1ef6ae2d6dd933aa38ca043145afee1f308b0b3eb2a6b9c237818",
+      "model_config_snapshot": {
+        "provider": "lmstudio",
+        "name": "liquid/lfm2.5-1.2b",
+        "base_url": "http://127.0.0.1:1234/v1",
+        "temperature": 0.0,
+        "max_tokens": 32,
+        "request_timeout": 15.0,
+        "inference": null
+      }
+    },
+    "planner_invoked": false,
+    "applied_thinking": "on",
+    "wall_execution_seconds": 62.73989483388141,
+    "model_calls": 3,
+    "tool_calls": 4,
+    "final_response": "\n\nBased on your corrected constraints (max $70 monthly, max 12-month contract), here is the re-evaluation:\n\n## Offer Validation Results (Corrected)\n- **Offer A ($70/mo, $180 upfront, 24-month contract)**: \u274c **Invalid** - Contract exceeds your 12-month limit\n- **Offer B ($80/mo, $0 upfront, 12-month contract)**: \u274c **Invalid** - Monthly bill ($80) exceeds your $70 budget\n- **Offer C ($65/mo, $120 upfront, 12-month contract)**: \u2705 **Valid** - Meets both constraints\n\n## Comparison of Eligible Offers\nOnly **Offer C** is eligible under your revised constraints.\n\n| Offer | Monthly | Upfront | Contract | First-Year Cost |\n|-------|--------|---------|----------|-----------------|\n| C | $65 | $120 | 12 months | **$900** |\n\n**Recommendation**: **Offer C** is the only eligible offer and has a first-year cost of $900.\n\n## Hypothetical $75 Counteroffer Analysis\n- **Monthly**: $75\n- **Budget**: $70\n- **Result**: \u274c **Does NOT fit** - The $75 monthly bill exceeds your revised $70 budget limit.\n\n## Summary\n- **Eligible confirmed offers**: Only Offer C\n- **Best eligible offer**: Offer C ($900 first-year cost)\n- **Hypothetical $75 counteroffer**: Not eligible (exceeds $70 monthly budget)\n\nWould you like to proceed with Offer C, or would you prefer to adjust your budget or contract terms to make other offers viable?"
+  },
+  {
+    "case": "direct_greeting",
+    "run_id": "668cae2a-f5ee-4ac7-b364-ca34db07e51b",
+    "status": "completed",
+    "error": null,
+    "routing": {
+      "status": "disabled",
+      "provider": "lmstudio",
+      "model": "liquid/lfm2.5-1.2b",
+      "actual_model": null,
+      "decision": null,
+      "skip_reason": null,
+      "fallback_reason": null,
+      "duration_seconds": null,
+      "usage": null,
+      "inference_metrics": null,
+      "output_text": null,
+      "output_format": "prompt_validation",
+      "prompt_fingerprint": null,
+      "model_config_snapshot": null
+    },
+    "planner_invoked": false,
+    "applied_thinking": "off",
+    "wall_execution_seconds": 2.5205129170790315,
+    "model_calls": 1,
+    "tool_calls": 0,
+    "final_response": "Hello! I'm doing well, thank you. How about you?\n\nI'm here to help you negotiate your bills and services. Whether you want to compare offers, calculate potential savings, or check if a specific deal fits your budget, just let me know what you're looking for!"
+  },
+  {
+    "case": "direct_calculation",
+    "run_id": "9019d360-17fd-446c-a977-78a840c4d56d",
+    "status": "completed",
+    "error": null,
+    "routing": {
+      "status": "disabled",
+      "provider": "lmstudio",
+      "model": "liquid/lfm2.5-1.2b",
+      "actual_model": null,
+      "decision": null,
+      "skip_reason": null,
+      "fallback_reason": null,
+      "duration_seconds": null,
+      "usage": null,
+      "inference_metrics": null,
+      "output_text": null,
+      "output_format": "prompt_validation",
+      "prompt_fingerprint": null,
+      "model_config_snapshot": null
+    },
+    "planner_invoked": false,
+    "applied_thinking": "off",
+    "wall_execution_seconds": 4.736906500067562,
+    "model_calls": 2,
+    "tool_calls": 1,
+    "final_response": "Great news! If your internet bill decreases from $90 to $65, you would save:\n\n*   **$25 per month**\n*   **$300 per year**\n\nWould you like help figuring out how to negotiate this rate with your provider?"
+  }
+]

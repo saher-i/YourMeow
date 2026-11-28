@@ -295,3 +295,112 @@ describe("invocation inspection", () => {
     expect(screen.queryByText("Actual system")).not.toBeInTheDocument();
   });
 });
+
+it("shows historical PlanCat guidance separately without marking checklist work completed", async () => {
+  const recorded = fixture();
+  recorded.run.planning = {
+    status: "completed",
+    provider: "mock",
+    model: "planner",
+    reasoning_mode: "adaptive",
+    applied_thinking: "on",
+    duration_seconds: 0.2,
+    decision: {
+      complexity: "complex",
+      thinking: "on",
+      justification: "Several constraints",
+      checklist: ["Check constraints"],
+      constraints: ["Latest budget"],
+      missing_information: [],
+    },
+  };
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => ({ ok: true, json: async () => recorded })),
+  );
+  render(<Trace turn={turn} recordingMode="full" onClose={() => {}} />);
+  await screen.findByText("PlanCat · completed");
+  fireEvent.click(screen.getByText("PlanCat · completed"));
+  expect(screen.getByText("Several constraints")).toBeVisible();
+  fireEvent.click(screen.getByText("Execution checklist · advisory"));
+  expect(screen.getByText("Check constraints")).toBeVisible();
+  expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+});
+
+it("shows metadata-only planner status without reconstructing its missing decision", async () => {
+  const recorded = fixture();
+  recorded.run.planning = {
+    status: "fallback",
+    provider: "mock",
+    model: "planner",
+    reasoning_mode: "adaptive",
+    applied_thinking: "off",
+    fallback_reason: "invalid_planner_output",
+  };
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => ({ ok: true, json: async () => recorded })),
+  );
+  render(<Trace turn={turn} recordingMode="metadata" onClose={() => {}} />);
+  await screen.findByText("PlanCat · fallback");
+  fireEvent.click(screen.getByText("PlanCat · fallback"));
+  expect(screen.getByText(/No retained plan content/)).toBeVisible();
+  expect(screen.getByText(/Fallback: invalid_planner_output/)).toBeVisible();
+});
+
+it("shows the named route and applied mode in restored traces", async () => {
+  const recorded = fixture();
+  recorded.run.planning = {
+    status: "disabled",
+    provider: "mock",
+    model: "unused",
+    reasoning_mode: "adaptive",
+    applied_thinking: "off",
+    planner_invoked: false,
+    router: {
+      status: "completed",
+      provider: "lmstudio",
+      model: "arch-router-1.5b.gguf",
+      route_format: "named_routes",
+      selected_route: "thinking_off",
+      decision: { requires_thinking: false },
+      duration_seconds: 0.15,
+    },
+  };
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => ({ ok: true, json: async () => recorded })),
+  );
+  render(<Trace turn={turn} recordingMode="full" onClose={() => {}} />);
+  fireEvent.click(await screen.findByText("Reasoning Router · completed"));
+  expect(screen.getByText("thinking_off")).toBeVisible();
+  expect(screen.getByText("named_routes")).toBeVisible();
+  expect(screen.getByText(/Applied executor thinking:/)).toHaveTextContent(
+    "off",
+  );
+});
+
+it("identifies historical classifier records without offering a classifier backend", async () => {
+  const recorded = fixture();
+  recorded.run.planning = {
+    status: "disabled",
+    provider: "mock",
+    model: "unused",
+    reasoning_mode: "adaptive",
+    applied_thinking: "off",
+    router: {
+      status: "completed",
+      provider: "transformers",
+      model: "old-router",
+      implementation: "classifier",
+      decision: { requires_thinking: false },
+    },
+  };
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => ({ ok: true, json: async () => recorded })),
+  );
+  render(<Trace turn={turn} recordingMode="full" onClose={() => {}} />);
+  fireEvent.click(await screen.findByText("Reasoning Router · completed"));
+  expect(screen.getByText("Historical classifier")).toBeVisible();
+});

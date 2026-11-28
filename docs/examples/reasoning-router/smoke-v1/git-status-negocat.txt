@@ -1,0 +1,14 @@
+ M README.md
+ M examples/chat.py
+ M examples/evaluate_reliability.py
+ M examples/sessions.py
+ M examples/studio.py
+ M examples/verify_preferences.py
+ M examples/verify_sessions.py
+ M examples/verify_tools.py
+ M negocat/agent.py
+ M tests/test_agent.py
+?? examples/score_reasoning_replay.py
+?? examples/verify_plancat.py
+?? examples/verify_reasoning_router.py
+?? tests/test_reasoning_replay.py

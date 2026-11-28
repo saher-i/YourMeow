@@ -1,0 +1,24 @@
+{
+  "status": "exact prompt and exports not supplied; not executable without inventing context",
+  "source": "user-reported manual Studio comparison",
+  "current_bill": 120,
+  "off": {
+    "latency_seconds": 55.8,
+    "model_calls": 3,
+    "invalid_calls": 0,
+    "reasoning_tokens": 0,
+    "first_visible_text_seconds": 21.43
+  },
+  "on": {
+    "latency_seconds": 115.03,
+    "model_calls": 4,
+    "invalid_calls": 1,
+    "reasoning_tokens": 1350,
+    "first_visible_text_seconds": 42.57
+  },
+  "confounds": [
+    "different token budgets",
+    "different runtime timeouts"
+  ],
+  "included_in_five_tasks": false
+}

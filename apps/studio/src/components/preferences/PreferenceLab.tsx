@@ -196,11 +196,13 @@ function ModelFields({
   model,
   onChange,
   disabled = false,
+  modelLocked = false,
 }: {
   title: string;
   model: ModelSettings;
   onChange: (m: ModelSettings) => void;
   disabled?: boolean;
+  modelLocked?: boolean;
 }) {
   return (
     <fieldset className="candidate-settings" disabled={disabled}>
@@ -209,6 +211,7 @@ function ModelFields({
         Provider
         <input
           aria-label={`${title} provider`}
+          disabled={modelLocked}
           value={model.provider}
           onChange={(e) =>
             onChange({
@@ -223,6 +226,7 @@ function ModelFields({
         Model identifier
         <input
           aria-label={`${title} model`}
+          disabled={modelLocked}
           value={model.name}
           onChange={(e) => onChange({ ...model, name: e.target.value })}
         />
@@ -1639,12 +1643,14 @@ export function PreferenceLab({
                       <div className="candidate-configurations">
                         <ModelFields
                           title="Candidate setup 1"
+                          modelLocked={!!agent?.allowed_models}
                           model={configA}
                           onChange={setConfigA}
                           disabled={inputMode === "recorded" && original}
                         />
                         <ModelFields
                           title="Candidate setup 2"
+                          modelLocked={!!agent?.allowed_models}
                           model={configB}
                           onChange={setConfigB}
                         />

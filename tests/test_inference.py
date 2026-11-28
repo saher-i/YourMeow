@@ -242,3 +242,31 @@ async def test_transport_metrics_discard_reasoning_and_measure_stream(monkeypatc
     assert values["first_stream_event_seconds"].value <= values["first_token_seconds"].value
     assert values["first_token_seconds"].value <= values["first_visible_text_seconds"].value
     await backend.aclose()
+
+
+def test_requested_thinking_is_distinct_from_observed_metrics_and_survives_merge():
+    from yourmeow.inference.models import InferenceMetrics
+    from yourmeow.inference.normalization import client_metrics
+
+    metrics = (
+        InferenceMetrics(requested_thinking="off")
+        .merged(provider_metrics({"usage": {"completion_tokens_details": {"reasoning_tokens": 5}}}))
+        .merged(client_metrics(end_to_end_seconds=1))
+    )
+    assert metrics.requested_thinking == "off"
+    assert metrics.thinking_observation == "reasoning_tokens_observed"
+    assert metrics.values["reasoning_tokens"].value == 5
+    assert InferenceMetrics.model_validate({"values": {}}).requested_thinking is None
+
+
+def test_preference_output_identity_does_not_treat_inference_settings_as_response_diversity():
+    from yourmeow.inference.models import InferenceMetrics
+    from yourmeow.preferences.export import output_identity
+
+    left = AgentResponse(
+        content="Same answer", inference_metrics=InferenceMetrics(requested_thinking="off")
+    )
+    right = AgentResponse(
+        content="Same answer", inference_metrics=InferenceMetrics(requested_thinking="on")
+    )
+    assert output_identity(left) == output_identity(right)

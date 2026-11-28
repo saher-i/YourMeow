@@ -1,0 +1,357 @@
+* Creating isolated environment: venv+pip...
+* Installing packages in isolated environment:
+  - setuptools>=77
+* Getting build dependencies for sdist...
+running egg_info
+writing yourmeow.egg-info/PKG-INFO
+writing dependency_links to yourmeow.egg-info/dependency_links.txt
+writing requirements to yourmeow.egg-info/requires.txt
+writing top-level names to yourmeow.egg-info/top_level.txt
+reading manifest file 'yourmeow.egg-info/SOURCES.txt'
+writing manifest file 'yourmeow.egg-info/SOURCES.txt'
+* Installed build dependency versions:
+  - setuptools==84.2.1
+* Building sdist...
+running sdist
+running egg_info
+writing yourmeow.egg-info/PKG-INFO
+writing dependency_links to yourmeow.egg-info/dependency_links.txt
+writing requirements to yourmeow.egg-info/requires.txt
+writing top-level names to yourmeow.egg-info/top_level.txt
+reading manifest file 'yourmeow.egg-info/SOURCES.txt'
+writing manifest file 'yourmeow.egg-info/SOURCES.txt'
+running check
+creating yourmeow-0.1.0
+creating yourmeow-0.1.0/tests
+creating yourmeow-0.1.0/yourmeow
+creating yourmeow-0.1.0/yourmeow.egg-info
+creating yourmeow-0.1.0/yourmeow/backends
+creating yourmeow-0.1.0/yourmeow/core
+creating yourmeow-0.1.0/yourmeow/inference
+creating yourmeow-0.1.0/yourmeow/llm
+creating yourmeow-0.1.0/yourmeow/planning
+creating yourmeow-0.1.0/yourmeow/preferences
+creating yourmeow-0.1.0/yourmeow/runtime
+creating yourmeow-0.1.0/yourmeow/sessions
+creating yourmeow-0.1.0/yourmeow/studio
+creating yourmeow-0.1.0/yourmeow/tools
+copying files to yourmeow-0.1.0...
+copying README.md -> yourmeow-0.1.0
+copying pyproject.toml -> yourmeow-0.1.0
+copying tests/test_classifier_router.py -> yourmeow-0.1.0/tests
+copying tests/test_completion_outcomes.py -> yourmeow-0.1.0/tests
+copying tests/test_inference.py -> yourmeow-0.1.0/tests
+copying tests/test_invocation_inspection.py -> yourmeow-0.1.0/tests
+copying tests/test_llm.py -> yourmeow-0.1.0/tests
+copying tests/test_planning.py -> yourmeow-0.1.0/tests
+copying tests/test_planning_studio.py -> yourmeow-0.1.0/tests
+copying tests/test_preferences.py -> yourmeow-0.1.0/tests
+copying tests/test_public.py -> yourmeow-0.1.0/tests
+copying tests/test_reasoning_replay.py -> yourmeow-0.1.0/tests
+copying tests/test_reasoning_router.py -> yourmeow-0.1.0/tests
+copying tests/test_reasoning_router_studio.py -> yourmeow-0.1.0/tests
+copying tests/test_runtime.py -> yourmeow-0.1.0/tests
+copying tests/test_session_storage.py -> yourmeow-0.1.0/tests
+copying tests/test_sessions.py -> yourmeow-0.1.0/tests
+copying tests/test_studio.py -> yourmeow-0.1.0/tests
+copying tests/test_studio_models.py -> yourmeow-0.1.0/tests
+copying tests/test_studio_preferences.py -> yourmeow-0.1.0/tests
+copying tests/test_studio_sessions.py -> yourmeow-0.1.0/tests
+copying yourmeow/__init__.py -> yourmeow-0.1.0/yourmeow
+copying yourmeow.egg-info/PKG-INFO -> yourmeow-0.1.0/yourmeow.egg-info
+copying yourmeow.egg-info/SOURCES.txt -> yourmeow-0.1.0/yourmeow.egg-info
+copying yourmeow.egg-info/dependency_links.txt -> yourmeow-0.1.0/yourmeow.egg-info
+copying yourmeow.egg-info/requires.txt -> yourmeow-0.1.0/yourmeow.egg-info
+copying yourmeow.egg-info/top_level.txt -> yourmeow-0.1.0/yourmeow.egg-info
+copying yourmeow/backends/__init__.py -> yourmeow-0.1.0/yourmeow/backends
+copying yourmeow/backends/litellm.py -> yourmeow-0.1.0/yourmeow/backends
+copying yourmeow/backends/mock.py -> yourmeow-0.1.0/yourmeow/backends
+copying yourmeow/core/__init__.py -> yourmeow-0.1.0/yourmeow/core
+copying yourmeow/core/agent.py -> yourmeow-0.1.0/yourmeow/core
+copying yourmeow/core/config.py -> yourmeow-0.1.0/yourmeow/core
+copying yourmeow/core/interfaces.py -> yourmeow-0.1.0/yourmeow/core
+copying yourmeow/core/models.py -> yourmeow-0.1.0/yourmeow/core
+copying yourmeow/inference/__init__.py -> yourmeow-0.1.0/yourmeow/inference
+copying yourmeow/inference/benchmark.py -> yourmeow-0.1.0/yourmeow/inference
+copying yourmeow/inference/capabilities.py -> yourmeow-0.1.0/yourmeow/inference
+copying yourmeow/inference/memory.py -> yourmeow-0.1.0/yourmeow/inference
+copying yourmeow/inference/models.py -> yourmeow-0.1.0/yourmeow/inference
+copying yourmeow/inference/normalization.py -> yourmeow-0.1.0/yourmeow/inference
+copying yourmeow/inference/profiler.py -> yourmeow-0.1.0/yourmeow/inference
+copying yourmeow/inference/replay.py -> yourmeow-0.1.0/yourmeow/inference
+copying yourmeow/llm/__init__.py -> yourmeow-0.1.0/yourmeow/llm
+copying yourmeow/llm/errors.py -> yourmeow-0.1.0/yourmeow/llm
+copying yourmeow/llm/normalization.py -> yourmeow-0.1.0/yourmeow/llm
+copying yourmeow/llm/providers.py -> yourmeow-0.1.0/yourmeow/llm
+copying yourmeow/planning/__init__.py -> yourmeow-0.1.0/yourmeow/planning
+copying yourmeow/planning/classifier.py -> yourmeow-0.1.0/yourmeow/planning
+copying yourmeow/planning/contracts.py -> yourmeow-0.1.0/yourmeow/planning
+copying yourmeow/planning/models.py -> yourmeow-0.1.0/yourmeow/planning
+copying yourmeow/planning/planner.py -> yourmeow-0.1.0/yourmeow/planning
+copying yourmeow/planning/router.py -> yourmeow-0.1.0/yourmeow/planning
+copying yourmeow/preferences/__init__.py -> yourmeow-0.1.0/yourmeow/preferences
+copying yourmeow/preferences/export.py -> yourmeow-0.1.0/yourmeow/preferences
+copying yourmeow/preferences/generator.py -> yourmeow-0.1.0/yourmeow/preferences
+copying yourmeow/preferences/models.py -> yourmeow-0.1.0/yourmeow/preferences
+copying yourmeow/preferences/repository.py -> yourmeow-0.1.0/yourmeow/preferences
+copying yourmeow/preferences/schema.py -> yourmeow-0.1.0/yourmeow/preferences
+copying yourmeow/preferences/service.py -> yourmeow-0.1.0/yourmeow/preferences
+copying yourmeow/preferences/sqlite.py -> yourmeow-0.1.0/yourmeow/preferences
+copying yourmeow/runtime/__init__.py -> yourmeow-0.1.0/yourmeow/runtime
+copying yourmeow/runtime/graph.py -> yourmeow-0.1.0/yourmeow/runtime
+copying yourmeow/runtime/models.py -> yourmeow-0.1.0/yourmeow/runtime
+copying yourmeow/sessions/__init__.py -> yourmeow-0.1.0/yourmeow/sessions
+copying yourmeow/sessions/export.py -> yourmeow-0.1.0/yourmeow/sessions
+copying yourmeow/sessions/memory.py -> yourmeow-0.1.0/yourmeow/sessions
+copying yourmeow/sessions/models.py -> yourmeow-0.1.0/yourmeow/sessions
+copying yourmeow/sessions/policy.py -> yourmeow-0.1.0/yourmeow/sessions
+copying yourmeow/sessions/recorder.py -> yourmeow-0.1.0/yourmeow/sessions
+copying yourmeow/sessions/repository.py -> yourmeow-0.1.0/yourmeow/sessions
+copying yourmeow/sessions/service.py -> yourmeow-0.1.0/yourmeow/sessions
+copying yourmeow/sessions/sqlite.py -> yourmeow-0.1.0/yourmeow/sessions
+copying yourmeow/studio/__init__.py -> yourmeow-0.1.0/yourmeow/studio
+copying yourmeow/studio/models.py -> yourmeow-0.1.0/yourmeow/studio
+copying yourmeow/studio/preferences.py -> yourmeow-0.1.0/yourmeow/studio
+copying yourmeow/studio/protocol.py -> yourmeow-0.1.0/yourmeow/studio
+copying yourmeow/studio/registry.py -> yourmeow-0.1.0/yourmeow/studio
+copying yourmeow/studio/server.py -> yourmeow-0.1.0/yourmeow/studio
+copying yourmeow/studio/sessions.py -> yourmeow-0.1.0/yourmeow/studio
+copying yourmeow/tools/__init__.py -> yourmeow-0.1.0/yourmeow/tools
+copying yourmeow/tools/executor.py -> yourmeow-0.1.0/yourmeow/tools
+copying yourmeow/tools/registry.py -> yourmeow-0.1.0/yourmeow/tools
+Writing yourmeow-0.1.0/setup.cfg
+Creating tar archive
+removing 'yourmeow-0.1.0' (and everything under it)
+* Building wheel from sdist
+* Creating isolated environment: venv+pip...
+* Installing packages in isolated environment:
+  - setuptools>=77
+* Getting build dependencies for wheel...
+running egg_info
+writing yourmeow.egg-info/PKG-INFO
+writing dependency_links to yourmeow.egg-info/dependency_links.txt
+writing requirements to yourmeow.egg-info/requires.txt
+writing top-level names to yourmeow.egg-info/top_level.txt
+reading manifest file 'yourmeow.egg-info/SOURCES.txt'
+writing manifest file 'yourmeow.egg-info/SOURCES.txt'
+* Installed build dependency versions:
+  - setuptools==84.2.1
+* Building wheel...
+running bdist_wheel
+running build
+running build_py
+creating build/lib/yourmeow
+copying yourmeow/__init__.py -> build/lib/yourmeow
+creating build/lib/yourmeow/studio
+copying yourmeow/studio/sessions.py -> build/lib/yourmeow/studio
+copying yourmeow/studio/server.py -> build/lib/yourmeow/studio
+copying yourmeow/studio/models.py -> build/lib/yourmeow/studio
+copying yourmeow/studio/registry.py -> build/lib/yourmeow/studio
+copying yourmeow/studio/protocol.py -> build/lib/yourmeow/studio
+copying yourmeow/studio/preferences.py -> build/lib/yourmeow/studio
+copying yourmeow/studio/__init__.py -> build/lib/yourmeow/studio
+creating build/lib/yourmeow/preferences
+copying yourmeow/preferences/service.py -> build/lib/yourmeow/preferences
+copying yourmeow/preferences/models.py -> build/lib/yourmeow/preferences
+copying yourmeow/preferences/__init__.py -> build/lib/yourmeow/preferences
+copying yourmeow/preferences/export.py -> build/lib/yourmeow/preferences
+copying yourmeow/preferences/sqlite.py -> build/lib/yourmeow/preferences
+copying yourmeow/preferences/generator.py -> build/lib/yourmeow/preferences
+copying yourmeow/preferences/repository.py -> build/lib/yourmeow/preferences
+copying yourmeow/preferences/schema.py -> build/lib/yourmeow/preferences
+creating build/lib/yourmeow/tools
+copying yourmeow/tools/registry.py -> build/lib/yourmeow/tools
+copying yourmeow/tools/__init__.py -> build/lib/yourmeow/tools
+copying yourmeow/tools/executor.py -> build/lib/yourmeow/tools
+creating build/lib/yourmeow/llm
+copying yourmeow/llm/__init__.py -> build/lib/yourmeow/llm
+copying yourmeow/llm/providers.py -> build/lib/yourmeow/llm
+copying yourmeow/llm/errors.py -> build/lib/yourmeow/llm
+copying yourmeow/llm/normalization.py -> build/lib/yourmeow/llm
+creating build/lib/yourmeow/core
+copying yourmeow/core/interfaces.py -> build/lib/yourmeow/core
+copying yourmeow/core/config.py -> build/lib/yourmeow/core
+copying yourmeow/core/models.py -> build/lib/yourmeow/core
+copying yourmeow/core/__init__.py -> build/lib/yourmeow/core
+copying yourmeow/core/agent.py -> build/lib/yourmeow/core
+creating build/lib/yourmeow/backends
+copying yourmeow/backends/__init__.py -> build/lib/yourmeow/backends
+copying yourmeow/backends/litellm.py -> build/lib/yourmeow/backends
+copying yourmeow/backends/mock.py -> build/lib/yourmeow/backends
+creating build/lib/yourmeow/runtime
+copying yourmeow/runtime/models.py -> build/lib/yourmeow/runtime
+copying yourmeow/runtime/graph.py -> build/lib/yourmeow/runtime
+copying yourmeow/runtime/__init__.py -> build/lib/yourmeow/runtime
+creating build/lib/yourmeow/planning
+copying yourmeow/planning/planner.py -> build/lib/yourmeow/planning
+copying yourmeow/planning/classifier.py -> build/lib/yourmeow/planning
+copying yourmeow/planning/models.py -> build/lib/yourmeow/planning
+copying yourmeow/planning/__init__.py -> build/lib/yourmeow/planning
+copying yourmeow/planning/contracts.py -> build/lib/yourmeow/planning
+copying yourmeow/planning/router.py -> build/lib/yourmeow/planning
+creating build/lib/yourmeow/sessions
+copying yourmeow/sessions/service.py -> build/lib/yourmeow/sessions
+copying yourmeow/sessions/models.py -> build/lib/yourmeow/sessions
+copying yourmeow/sessions/memory.py -> build/lib/yourmeow/sessions
+copying yourmeow/sessions/recorder.py -> build/lib/yourmeow/sessions
+copying yourmeow/sessions/policy.py -> build/lib/yourmeow/sessions
+copying yourmeow/sessions/__init__.py -> build/lib/yourmeow/sessions
+copying yourmeow/sessions/export.py -> build/lib/yourmeow/sessions
+copying yourmeow/sessions/sqlite.py -> build/lib/yourmeow/sessions
+copying yourmeow/sessions/repository.py -> build/lib/yourmeow/sessions
+creating build/lib/yourmeow/inference
+copying yourmeow/inference/benchmark.py -> build/lib/yourmeow/inference
+copying yourmeow/inference/models.py -> build/lib/yourmeow/inference
+copying yourmeow/inference/memory.py -> build/lib/yourmeow/inference
+copying yourmeow/inference/__init__.py -> build/lib/yourmeow/inference
+copying yourmeow/inference/replay.py -> build/lib/yourmeow/inference
+copying yourmeow/inference/capabilities.py -> build/lib/yourmeow/inference
+copying yourmeow/inference/profiler.py -> build/lib/yourmeow/inference
+copying yourmeow/inference/normalization.py -> build/lib/yourmeow/inference
+running egg_info
+writing yourmeow.egg-info/PKG-INFO
+writing dependency_links to yourmeow.egg-info/dependency_links.txt
+writing requirements to yourmeow.egg-info/requires.txt
+writing top-level names to yourmeow.egg-info/top_level.txt
+reading manifest file 'yourmeow.egg-info/SOURCES.txt'
+writing manifest file 'yourmeow.egg-info/SOURCES.txt'
+installing to build/bdist.macosx-26.0-arm64/wheel
+running install
+running install_lib
+creating build/bdist.macosx-26.0-arm64/wheel
+creating build/bdist.macosx-26.0-arm64/wheel/yourmeow
+creating build/bdist.macosx-26.0-arm64/wheel/yourmeow/studio
+copying build/lib/yourmeow/studio/sessions.py -> build/bdist.macosx-26.0-arm64/wheel/./yourmeow/studio
+copying build/lib/yourmeow/studio/server.py -> build/bdist.macosx-26.0-arm64/wheel/./yourmeow/studio
+copying build/lib/yourmeow/studio/models.py -> build/bdist.macosx-26.0-arm64/wheel/./yourmeow/studio
+copying build/lib/yourmeow/studio/registry.py -> build/bdist.macosx-26.0-arm64/wheel/./yourmeow/studio
+copying build/lib/yourmeow/studio/protocol.py -> build/bdist.macosx-26.0-arm64/wheel/./yourmeow/studio
+copying build/lib/yourmeow/studio/preferences.py -> build/bdist.macosx-26.0-arm64/wheel/./yourmeow/studio
+copying build/lib/yourmeow/studio/__init__.py -> build/bdist.macosx-26.0-arm64/wheel/./yourmeow/studio
+creating build/bdist.macosx-26.0-arm64/wheel/yourmeow/preferences
+copying build/lib/yourmeow/preferences/service.py -> build/bdist.macosx-26.0-arm64/wheel/./yourmeow/preferences
+copying build/lib/yourmeow/preferences/models.py -> build/bdist.macosx-26.0-arm64/wheel/./yourmeow/preferences
+copying build/lib/yourmeow/preferences/__init__.py -> build/bdist.macosx-26.0-arm64/wheel/./yourmeow/preferences
+copying build/lib/yourmeow/preferences/export.py -> build/bdist.macosx-26.0-arm64/wheel/./yourmeow/preferences
+copying build/lib/yourmeow/preferences/sqlite.py -> build/bdist.macosx-26.0-arm64/wheel/./yourmeow/preferences
+copying build/lib/yourmeow/preferences/generator.py -> build/bdist.macosx-26.0-arm64/wheel/./yourmeow/preferences
+copying build/lib/yourmeow/preferences/repository.py -> build/bdist.macosx-26.0-arm64/wheel/./yourmeow/preferences
+copying build/lib/yourmeow/preferences/schema.py -> build/bdist.macosx-26.0-arm64/wheel/./yourmeow/preferences
+creating build/bdist.macosx-26.0-arm64/wheel/yourmeow/tools
+copying build/lib/yourmeow/tools/registry.py -> build/bdist.macosx-26.0-arm64/wheel/./yourmeow/tools
+copying build/lib/yourmeow/tools/__init__.py -> build/bdist.macosx-26.0-arm64/wheel/./yourmeow/tools
+copying build/lib/yourmeow/tools/executor.py -> build/bdist.macosx-26.0-arm64/wheel/./yourmeow/tools
+creating build/bdist.macosx-26.0-arm64/wheel/yourmeow/llm
+copying build/lib/yourmeow/llm/__init__.py -> build/bdist.macosx-26.0-arm64/wheel/./yourmeow/llm
+copying build/lib/yourmeow/llm/providers.py -> build/bdist.macosx-26.0-arm64/wheel/./yourmeow/llm
+copying build/lib/yourmeow/llm/errors.py -> build/bdist.macosx-26.0-arm64/wheel/./yourmeow/llm
+copying build/lib/yourmeow/llm/normalization.py -> build/bdist.macosx-26.0-arm64/wheel/./yourmeow/llm
+creating build/bdist.macosx-26.0-arm64/wheel/yourmeow/core
+copying build/lib/yourmeow/core/interfaces.py -> build/bdist.macosx-26.0-arm64/wheel/./yourmeow/core
+copying build/lib/yourmeow/core/config.py -> build/bdist.macosx-26.0-arm64/wheel/./yourmeow/core
+copying build/lib/yourmeow/core/models.py -> build/bdist.macosx-26.0-arm64/wheel/./yourmeow/core
+copying build/lib/yourmeow/core/__init__.py -> build/bdist.macosx-26.0-arm64/wheel/./yourmeow/core
+copying build/lib/yourmeow/core/agent.py -> build/bdist.macosx-26.0-arm64/wheel/./yourmeow/core
+creating build/bdist.macosx-26.0-arm64/wheel/yourmeow/backends
+copying build/lib/yourmeow/backends/__init__.py -> build/bdist.macosx-26.0-arm64/wheel/./yourmeow/backends
+copying build/lib/yourmeow/backends/litellm.py -> build/bdist.macosx-26.0-arm64/wheel/./yourmeow/backends
+copying build/lib/yourmeow/backends/mock.py -> build/bdist.macosx-26.0-arm64/wheel/./yourmeow/backends
+creating build/bdist.macosx-26.0-arm64/wheel/yourmeow/runtime
+copying build/lib/yourmeow/runtime/models.py -> build/bdist.macosx-26.0-arm64/wheel/./yourmeow/runtime
+copying build/lib/yourmeow/runtime/graph.py -> build/bdist.macosx-26.0-arm64/wheel/./yourmeow/runtime
+copying build/lib/yourmeow/runtime/__init__.py -> build/bdist.macosx-26.0-arm64/wheel/./yourmeow/runtime
+creating build/bdist.macosx-26.0-arm64/wheel/yourmeow/planning
+copying build/lib/yourmeow/planning/planner.py -> build/bdist.macosx-26.0-arm64/wheel/./yourmeow/planning
+copying build/lib/yourmeow/planning/classifier.py -> build/bdist.macosx-26.0-arm64/wheel/./yourmeow/planning
+copying build/lib/yourmeow/planning/models.py -> build/bdist.macosx-26.0-arm64/wheel/./yourmeow/planning
+copying build/lib/yourmeow/planning/__init__.py -> build/bdist.macosx-26.0-arm64/wheel/./yourmeow/planning
+copying build/lib/yourmeow/planning/contracts.py -> build/bdist.macosx-26.0-arm64/wheel/./yourmeow/planning
+copying build/lib/yourmeow/planning/router.py -> build/bdist.macosx-26.0-arm64/wheel/./yourmeow/planning
+copying build/lib/yourmeow/__init__.py -> build/bdist.macosx-26.0-arm64/wheel/./yourmeow
+creating build/bdist.macosx-26.0-arm64/wheel/yourmeow/sessions
+copying build/lib/yourmeow/sessions/service.py -> build/bdist.macosx-26.0-arm64/wheel/./yourmeow/sessions
+copying build/lib/yourmeow/sessions/models.py -> build/bdist.macosx-26.0-arm64/wheel/./yourmeow/sessions
+copying build/lib/yourmeow/sessions/memory.py -> build/bdist.macosx-26.0-arm64/wheel/./yourmeow/sessions
+copying build/lib/yourmeow/sessions/recorder.py -> build/bdist.macosx-26.0-arm64/wheel/./yourmeow/sessions
+copying build/lib/yourmeow/sessions/policy.py -> build/bdist.macosx-26.0-arm64/wheel/./yourmeow/sessions
+copying build/lib/yourmeow/sessions/__init__.py -> build/bdist.macosx-26.0-arm64/wheel/./yourmeow/sessions
+copying build/lib/yourmeow/sessions/export.py -> build/bdist.macosx-26.0-arm64/wheel/./yourmeow/sessions
+copying build/lib/yourmeow/sessions/sqlite.py -> build/bdist.macosx-26.0-arm64/wheel/./yourmeow/sessions
+copying build/lib/yourmeow/sessions/repository.py -> build/bdist.macosx-26.0-arm64/wheel/./yourmeow/sessions
+creating build/bdist.macosx-26.0-arm64/wheel/yourmeow/inference
+copying build/lib/yourmeow/inference/benchmark.py -> build/bdist.macosx-26.0-arm64/wheel/./yourmeow/inference
+copying build/lib/yourmeow/inference/models.py -> build/bdist.macosx-26.0-arm64/wheel/./yourmeow/inference
+copying build/lib/yourmeow/inference/memory.py -> build/bdist.macosx-26.0-arm64/wheel/./yourmeow/inference
+copying build/lib/yourmeow/inference/__init__.py -> build/bdist.macosx-26.0-arm64/wheel/./yourmeow/inference
+copying build/lib/yourmeow/inference/replay.py -> build/bdist.macosx-26.0-arm64/wheel/./yourmeow/inference
+copying build/lib/yourmeow/inference/capabilities.py -> build/bdist.macosx-26.0-arm64/wheel/./yourmeow/inference
+copying build/lib/yourmeow/inference/profiler.py -> build/bdist.macosx-26.0-arm64/wheel/./yourmeow/inference
+copying build/lib/yourmeow/inference/normalization.py -> build/bdist.macosx-26.0-arm64/wheel/./yourmeow/inference
+running install_egg_info
+Copying yourmeow.egg-info to build/bdist.macosx-26.0-arm64/wheel/./yourmeow-0.1.0-py3.13.egg-info
+running install_scripts
+creating build/bdist.macosx-26.0-arm64/wheel/yourmeow-0.1.0.dist-info/WHEEL
+creating '/Users/kitty333/Desktop/YourMeow/dist/.tmp-kd4ekzx1/yourmeow-0.1.0-py3-none-any.whl' and adding 'build/bdist.macosx-26.0-arm64/wheel' to it
+adding 'yourmeow/__init__.py'
+adding 'yourmeow/backends/__init__.py'
+adding 'yourmeow/backends/litellm.py'
+adding 'yourmeow/backends/mock.py'
+adding 'yourmeow/core/__init__.py'
+adding 'yourmeow/core/agent.py'
+adding 'yourmeow/core/config.py'
+adding 'yourmeow/core/interfaces.py'
+adding 'yourmeow/core/models.py'
+adding 'yourmeow/inference/__init__.py'
+adding 'yourmeow/inference/benchmark.py'
+adding 'yourmeow/inference/capabilities.py'
+adding 'yourmeow/inference/memory.py'
+adding 'yourmeow/inference/models.py'
+adding 'yourmeow/inference/normalization.py'
+adding 'yourmeow/inference/profiler.py'
+adding 'yourmeow/inference/replay.py'
+adding 'yourmeow/llm/__init__.py'
+adding 'yourmeow/llm/errors.py'
+adding 'yourmeow/llm/normalization.py'
+adding 'yourmeow/llm/providers.py'
+adding 'yourmeow/planning/__init__.py'
+adding 'yourmeow/planning/classifier.py'
+adding 'yourmeow/planning/contracts.py'
+adding 'yourmeow/planning/models.py'
+adding 'yourmeow/planning/planner.py'
+adding 'yourmeow/planning/router.py'
+adding 'yourmeow/preferences/__init__.py'
+adding 'yourmeow/preferences/export.py'
+adding 'yourmeow/preferences/generator.py'
+adding 'yourmeow/preferences/models.py'
+adding 'yourmeow/preferences/repository.py'
+adding 'yourmeow/preferences/schema.py'
+adding 'yourmeow/preferences/service.py'
+adding 'yourmeow/preferences/sqlite.py'
+adding 'yourmeow/runtime/__init__.py'
+adding 'yourmeow/runtime/graph.py'
+adding 'yourmeow/runtime/models.py'
+adding 'yourmeow/sessions/__init__.py'
+adding 'yourmeow/sessions/export.py'
+adding 'yourmeow/sessions/memory.py'
+adding 'yourmeow/sessions/models.py'
+adding 'yourmeow/sessions/policy.py'
+adding 'yourmeow/sessions/recorder.py'
+adding 'yourmeow/sessions/repository.py'
+adding 'yourmeow/sessions/service.py'
+adding 'yourmeow/sessions/sqlite.py'
+adding 'yourmeow/studio/__init__.py'
+adding 'yourmeow/studio/models.py'
+adding 'yourmeow/studio/preferences.py'
+adding 'yourmeow/studio/protocol.py'
+adding 'yourmeow/studio/registry.py'
+adding 'yourmeow/studio/server.py'
+adding 'yourmeow/studio/sessions.py'
+adding 'yourmeow/tools/__init__.py'
+adding 'yourmeow/tools/executor.py'
+adding 'yourmeow/tools/registry.py'
+adding 'yourmeow-0.1.0.dist-info/METADATA'
+adding 'yourmeow-0.1.0.dist-info/WHEEL'
+adding 'yourmeow-0.1.0.dist-info/top_level.txt'
+adding 'yourmeow-0.1.0.dist-info/RECORD'
+removing build/bdist.macosx-26.0-arm64/wheel
+Successfully built yourmeow-0.1.0.tar.gz and yourmeow-0.1.0-py3-none-any.whl

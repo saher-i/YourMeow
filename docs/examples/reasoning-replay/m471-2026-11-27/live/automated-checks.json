@@ -1,0 +1,164 @@
+[
+  {
+    "case_id": "tool-selection",
+    "thinking": "off",
+    "outcome": "usable",
+    "input_fingerprint_matches": true,
+    "tool_or_final_text_precondition_pass": true,
+    "tool_checks": [
+      {
+        "id": "939446581",
+        "name": "compare_offers",
+        "structurally_valid": true,
+        "grounded_allowed_arguments": true
+      }
+    ],
+    "missing_required_decisions": [],
+    "duplicate_requests": 0,
+    "correctness": null,
+    "inspection": "Pending attributed visible-output inspection; text precondition is not a numerical-quality judgment"
+  },
+  {
+    "case_id": "tool-selection",
+    "thinking": "on",
+    "outcome": "usable",
+    "input_fingerprint_matches": true,
+    "tool_or_final_text_precondition_pass": true,
+    "tool_checks": [
+      {
+        "id": "879408208",
+        "name": "compare_offers",
+        "structurally_valid": true,
+        "grounded_allowed_arguments": true
+      }
+    ],
+    "missing_required_decisions": [],
+    "duplicate_requests": 0,
+    "correctness": null,
+    "inspection": "Pending attributed visible-output inspection; text precondition is not a numerical-quality judgment"
+  },
+  {
+    "case_id": "argument-generation",
+    "thinking": "on",
+    "outcome": "usable",
+    "input_fingerprint_matches": true,
+    "tool_or_final_text_precondition_pass": true,
+    "tool_checks": [
+      {
+        "id": "868066722",
+        "name": "compare_offers",
+        "structurally_valid": true,
+        "grounded_allowed_arguments": true
+      },
+      {
+        "id": "115775527",
+        "name": "validate_offer",
+        "structurally_valid": true,
+        "grounded_allowed_arguments": true
+      },
+      {
+        "id": "809064279",
+        "name": "validate_offer",
+        "structurally_valid": true,
+        "grounded_allowed_arguments": true
+      }
+    ],
+    "missing_required_decisions": [],
+    "duplicate_requests": 0,
+    "correctness": null,
+    "inspection": "Pending attributed visible-output inspection; text precondition is not a numerical-quality judgment"
+  },
+  {
+    "case_id": "argument-generation",
+    "thinking": "off",
+    "outcome": "usable",
+    "input_fingerprint_matches": true,
+    "tool_or_final_text_precondition_pass": true,
+    "tool_checks": [
+      {
+        "id": "163511912",
+        "name": "compare_offers",
+        "structurally_valid": true,
+        "grounded_allowed_arguments": true
+      },
+      {
+        "id": "822184189",
+        "name": "validate_offer",
+        "structurally_valid": true,
+        "grounded_allowed_arguments": true
+      },
+      {
+        "id": "120411273",
+        "name": "validate_offer",
+        "structurally_valid": true,
+        "grounded_allowed_arguments": true
+      }
+    ],
+    "missing_required_decisions": [],
+    "duplicate_requests": 0,
+    "correctness": null,
+    "inspection": "Pending attributed visible-output inspection; text precondition is not a numerical-quality judgment"
+  },
+  {
+    "case_id": "error-recovery",
+    "thinking": "off",
+    "outcome": "usable",
+    "input_fingerprint_matches": true,
+    "tool_or_final_text_precondition_pass": true,
+    "tool_checks": [
+      {
+        "id": "984487160",
+        "name": "compare_offers",
+        "structurally_valid": true,
+        "grounded_allowed_arguments": true
+      }
+    ],
+    "missing_required_decisions": [],
+    "duplicate_requests": 0,
+    "correctness": null,
+    "inspection": "Pending attributed visible-output inspection; text precondition is not a numerical-quality judgment"
+  },
+  {
+    "case_id": "error-recovery",
+    "thinking": "on",
+    "outcome": "usable",
+    "input_fingerprint_matches": true,
+    "tool_or_final_text_precondition_pass": true,
+    "tool_checks": [
+      {
+        "id": "454349490",
+        "name": "compare_offers",
+        "structurally_valid": true,
+        "grounded_allowed_arguments": true
+      }
+    ],
+    "missing_required_decisions": [],
+    "duplicate_requests": 0,
+    "correctness": null,
+    "inspection": "Pending attributed visible-output inspection; text precondition is not a numerical-quality judgment"
+  },
+  {
+    "case_id": "final-answer",
+    "thinking": "on",
+    "outcome": "usable",
+    "input_fingerprint_matches": true,
+    "tool_or_final_text_precondition_pass": true,
+    "tool_checks": [],
+    "missing_required_decisions": [],
+    "duplicate_requests": 0,
+    "correctness": null,
+    "inspection": "Pending attributed visible-output inspection; text precondition is not a numerical-quality judgment"
+  },
+  {
+    "case_id": "final-answer",
+    "thinking": "off",
+    "outcome": "usable",
+    "input_fingerprint_matches": true,
+    "tool_or_final_text_precondition_pass": true,
+    "tool_checks": [],
+    "missing_required_decisions": [],
+    "duplicate_requests": 0,
+    "correctness": null,
+    "inspection": "Pending attributed visible-output inspection; text precondition is not a numerical-quality judgment"
+  }
+]

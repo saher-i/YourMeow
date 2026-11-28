@@ -1,0 +1,3063 @@
+{
+  "versions": {
+    "python": "3.13.12",
+    "torch": "2.15.0",
+    "transformers": "4.57.6"
+  },
+  "results": [
+    {
+      "case": "greeting",
+      "expected": false,
+      "variant": "cpu_latest",
+      "trace": {
+        "implementation": "classifier",
+        "predicted_label": "no_think",
+        "thinking_probability": 0.20191459357738495,
+        "no_thinking_probability": 0.7980853915214539,
+        "prediction_score": 0.7980853915214539,
+        "scores_calibrated": false,
+        "threshold_applied": false,
+        "confidence_threshold": null,
+        "device": "cpu",
+        "initialization_seconds": 2.800158167257905,
+        "prediction_seconds": 0.31467366591095924,
+        "forward_seconds": 0.3132184171117842,
+        "model_reused": false,
+        "context_mode": "latest",
+        "context_truncated": false,
+        "input_token_count": 6,
+        "original_input_tokens": 6,
+        "input_text": "Hello! How are you?",
+        "status": "completed",
+        "provider": "transformers",
+        "model": "AmirMohseni/reasoning-router-0.6b",
+        "actual_model": null,
+        "decision": {
+          "requires_thinking": false
+        },
+        "skip_reason": null,
+        "fallback_reason": null,
+        "duration_seconds": 3.115331250242889,
+        "usage": null,
+        "inference_metrics": {
+          "schema_version": "1.0",
+          "requested_thinking": null,
+          "values": {
+            "end_to_end_seconds": {
+              "value": 3.1153144580312073,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "model_load_seconds": {
+              "value": 2.800158167257905,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "queue_seconds": {
+              "value": 0.00011258339509367943,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "classification_seconds": {
+              "value": 0.3132184171117842,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "input_tokens": {
+              "value": 6.0,
+              "unit": "tokens",
+              "source": "client_measured"
+            }
+          },
+          "thinking_observation": "unverified"
+        },
+        "output_text": null,
+        "output_format": "sequence_classification",
+        "prompt_fingerprint": "0bda053b271a2d426961fe6c25ce942261e12b6dc8c61423e084dc7fa225ce68",
+        "model_config_snapshot": {
+          "provider": "transformers",
+          "name": "AmirMohseni/reasoning-router-0.6b",
+          "base_url": null,
+          "temperature": null,
+          "max_tokens": null,
+          "request_timeout": null,
+          "inference": null
+        }
+      },
+      "rss": 2141093888
+    },
+    {
+      "case": "fact",
+      "expected": false,
+      "variant": "cpu_latest",
+      "trace": {
+        "implementation": "classifier",
+        "predicted_label": "no_think",
+        "thinking_probability": 0.19091300666332245,
+        "no_thinking_probability": 0.8090869784355164,
+        "prediction_score": 0.8090869784355164,
+        "scores_calibrated": false,
+        "threshold_applied": false,
+        "confidence_threshold": null,
+        "device": "cpu",
+        "initialization_seconds": 0.0,
+        "prediction_seconds": 0.051838625222444534,
+        "forward_seconds": 0.051582458429038525,
+        "model_reused": true,
+        "context_mode": "latest",
+        "context_truncated": false,
+        "input_token_count": 7,
+        "original_input_tokens": 7,
+        "input_text": "What is the capital of France?",
+        "status": "completed",
+        "provider": "transformers",
+        "model": "AmirMohseni/reasoning-router-0.6b",
+        "actual_model": null,
+        "decision": {
+          "requires_thinking": false
+        },
+        "skip_reason": null,
+        "fallback_reason": null,
+        "duration_seconds": 0.052049958147108555,
+        "usage": null,
+        "inference_metrics": {
+          "schema_version": "1.0",
+          "requested_thinking": null,
+          "values": {
+            "end_to_end_seconds": {
+              "value": 0.052039832808077335,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "model_load_seconds": {
+              "value": 0.0,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "queue_seconds": {
+              "value": 7.233303040266037e-05,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "classification_seconds": {
+              "value": 0.051582458429038525,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "input_tokens": {
+              "value": 7.0,
+              "unit": "tokens",
+              "source": "client_measured"
+            }
+          },
+          "thinking_observation": "unverified"
+        },
+        "output_text": null,
+        "output_format": "sequence_classification",
+        "prompt_fingerprint": "115049a298532be2f181edb03f766770c0db84c22aff39003fec340deaec7545",
+        "model_config_snapshot": {
+          "provider": "transformers",
+          "name": "AmirMohseni/reasoning-router-0.6b",
+          "base_url": null,
+          "temperature": null,
+          "max_tokens": null,
+          "request_timeout": null,
+          "inference": null
+        }
+      },
+      "rss": 2141831168
+    },
+    {
+      "case": "translation",
+      "expected": false,
+      "variant": "cpu_latest",
+      "trace": {
+        "implementation": "classifier",
+        "predicted_label": "no_think",
+        "thinking_probability": 0.41763836145401,
+        "no_thinking_probability": 0.5823616981506348,
+        "prediction_score": 0.5823616981506348,
+        "scores_calibrated": false,
+        "threshold_applied": false,
+        "confidence_threshold": null,
+        "device": "cpu",
+        "initialization_seconds": 0.0,
+        "prediction_seconds": 0.04840429127216339,
+        "forward_seconds": 0.04819400003179908,
+        "model_reused": true,
+        "context_mode": "latest",
+        "context_truncated": false,
+        "input_token_count": 10,
+        "original_input_tokens": 10,
+        "input_text": "Translate to Spanish: Thank you for your help.",
+        "status": "completed",
+        "provider": "transformers",
+        "model": "AmirMohseni/reasoning-router-0.6b",
+        "actual_model": null,
+        "decision": {
+          "requires_thinking": false
+        },
+        "skip_reason": null,
+        "fallback_reason": null,
+        "duration_seconds": 0.04856179188936949,
+        "usage": null,
+        "inference_metrics": {
+          "schema_version": "1.0",
+          "requested_thinking": null,
+          "values": {
+            "end_to_end_seconds": {
+              "value": 0.048553542234003544,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "model_load_seconds": {
+              "value": 0.0,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "queue_seconds": {
+              "value": 3.804219886660576e-05,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "classification_seconds": {
+              "value": 0.04819400003179908,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "input_tokens": {
+              "value": 10.0,
+              "unit": "tokens",
+              "source": "client_measured"
+            }
+          },
+          "thinking_observation": "unverified"
+        },
+        "output_text": null,
+        "output_format": "sequence_classification",
+        "prompt_fingerprint": "caf4549e3fb7ed580feea67e859593615414dfc4df6dca95ef39aa481f55ba45",
+        "model_config_snapshot": {
+          "provider": "transformers",
+          "name": "AmirMohseni/reasoning-router-0.6b",
+          "base_url": null,
+          "temperature": null,
+          "max_tokens": null,
+          "request_timeout": null,
+          "inference": null
+        }
+      },
+      "rss": 2142633984
+    },
+    {
+      "case": "summary",
+      "expected": false,
+      "variant": "cpu_latest",
+      "trace": {
+        "implementation": "classifier",
+        "predicted_label": "no_think",
+        "thinking_probability": 0.3154326379299164,
+        "no_thinking_probability": 0.684567391872406,
+        "prediction_score": 0.684567391872406,
+        "scores_calibrated": false,
+        "threshold_applied": false,
+        "confidence_threshold": null,
+        "device": "cpu",
+        "initialization_seconds": 0.0,
+        "prediction_seconds": 0.05478133400902152,
+        "forward_seconds": 0.05447508301585913,
+        "model_reused": true,
+        "context_mode": "latest",
+        "context_truncated": false,
+        "input_token_count": 22,
+        "original_input_tokens": 22,
+        "input_text": "Summarize in one sentence: The office closes at five today. Staff should finish their reports before leaving.",
+        "status": "completed",
+        "provider": "transformers",
+        "model": "AmirMohseni/reasoning-router-0.6b",
+        "actual_model": null,
+        "decision": {
+          "requires_thinking": false
+        },
+        "skip_reason": null,
+        "fallback_reason": null,
+        "duration_seconds": 0.0549321249127388,
+        "usage": null,
+        "inference_metrics": {
+          "schema_version": "1.0",
+          "requested_thinking": null,
+          "values": {
+            "end_to_end_seconds": {
+              "value": 0.05492458399385214,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "model_load_seconds": {
+              "value": 0.0,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "queue_seconds": {
+              "value": 3.129197284579277e-05,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "classification_seconds": {
+              "value": 0.05447508301585913,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "input_tokens": {
+              "value": 22.0,
+              "unit": "tokens",
+              "source": "client_measured"
+            }
+          },
+          "thinking_observation": "unverified"
+        },
+        "output_text": null,
+        "output_format": "sequence_classification",
+        "prompt_fingerprint": "ee0dcd5bb7ebef5dcea94f330629aff43d28d676762e82eab608ac39661b00fc",
+        "model_config_snapshot": {
+          "provider": "transformers",
+          "name": "AmirMohseni/reasoning-router-0.6b",
+          "base_url": null,
+          "temperature": null,
+          "max_tokens": null,
+          "request_timeout": null,
+          "inference": null
+        }
+      },
+      "rss": 2146123776
+    },
+    {
+      "case": "calculation",
+      "expected": false,
+      "variant": "cpu_latest",
+      "trace": {
+        "implementation": "classifier",
+        "predicted_label": "no_think",
+        "thinking_probability": 0.4519839882850647,
+        "no_thinking_probability": 0.5480160117149353,
+        "prediction_score": 0.5480160117149353,
+        "scores_calibrated": false,
+        "threshold_applied": false,
+        "confidence_threshold": null,
+        "device": "cpu",
+        "initialization_seconds": 0.0,
+        "prediction_seconds": 0.052706874907016754,
+        "forward_seconds": 0.052470124792307615,
+        "model_reused": true,
+        "context_mode": "latest",
+        "context_truncated": false,
+        "input_token_count": 17,
+        "original_input_tokens": 17,
+        "input_text": "Calculate my savings if my internet bill decreases from $90 to $65.",
+        "status": "completed",
+        "provider": "transformers",
+        "model": "AmirMohseni/reasoning-router-0.6b",
+        "actual_model": null,
+        "decision": {
+          "requires_thinking": false
+        },
+        "skip_reason": null,
+        "fallback_reason": null,
+        "duration_seconds": 0.052841959055513144,
+        "usage": null,
+        "inference_metrics": {
+          "schema_version": "1.0",
+          "requested_thinking": null,
+          "values": {
+            "end_to_end_seconds": {
+              "value": 0.05283458437770605,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "model_load_seconds": {
+              "value": 0.0,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "queue_seconds": {
+              "value": 2.9209069907665253e-05,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "classification_seconds": {
+              "value": 0.052470124792307615,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "input_tokens": {
+              "value": 17.0,
+              "unit": "tokens",
+              "source": "client_measured"
+            }
+          },
+          "thinking_observation": "unverified"
+        },
+        "output_text": null,
+        "output_format": "sequence_classification",
+        "prompt_fingerprint": "07ce136594f9ff07adb0a48db30581569a88a15f44b3267331779a1c7a58b8f6",
+        "model_config_snapshot": {
+          "provider": "transformers",
+          "name": "AmirMohseni/reasoning-router-0.6b",
+          "base_url": null,
+          "temperature": null,
+          "max_tokens": null,
+          "request_timeout": null,
+          "inference": null
+        }
+      },
+      "rss": 2146762752
+    },
+    {
+      "case": "missing",
+      "expected": false,
+      "variant": "cpu_latest",
+      "trace": {
+        "implementation": "classifier",
+        "predicted_label": "no_think",
+        "thinking_probability": 0.2653266489505768,
+        "no_thinking_probability": 0.7346733808517456,
+        "prediction_score": 0.7346733808517456,
+        "scores_calibrated": false,
+        "threshold_applied": false,
+        "confidence_threshold": null,
+        "device": "cpu",
+        "initialization_seconds": 0.0,
+        "prediction_seconds": 0.048303875140845776,
+        "forward_seconds": 0.04814183292910457,
+        "model_reused": true,
+        "context_mode": "latest",
+        "context_truncated": false,
+        "input_token_count": 11,
+        "original_input_tokens": 11,
+        "input_text": "My current internet bill is $90 per month.",
+        "status": "completed",
+        "provider": "transformers",
+        "model": "AmirMohseni/reasoning-router-0.6b",
+        "actual_model": null,
+        "decision": {
+          "requires_thinking": false
+        },
+        "skip_reason": null,
+        "fallback_reason": null,
+        "duration_seconds": 0.0484459581784904,
+        "usage": null,
+        "inference_metrics": {
+          "schema_version": "1.0",
+          "requested_thinking": null,
+          "values": {
+            "end_to_end_seconds": {
+              "value": 0.04843625007197261,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "model_load_seconds": {
+              "value": 0.0,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "queue_seconds": {
+              "value": 2.9208138585090637e-05,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "classification_seconds": {
+              "value": 0.04814183292910457,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "input_tokens": {
+              "value": 11.0,
+              "unit": "tokens",
+              "source": "client_measured"
+            }
+          },
+          "thinking_observation": "unverified"
+        },
+        "output_text": null,
+        "output_format": "sequence_classification",
+        "prompt_fingerprint": "7d0ea51984615e1592353036b71c11073568e1108841e41d5fe96a577e5d801c",
+        "model_config_snapshot": {
+          "provider": "transformers",
+          "name": "AmirMohseni/reasoning-router-0.6b",
+          "base_url": null,
+          "temperature": null,
+          "max_tokens": null,
+          "request_timeout": null,
+          "inference": null
+        }
+      },
+      "rss": 2146959360
+    },
+    {
+      "case": "constraints",
+      "expected": true,
+      "variant": "cpu_latest",
+      "trace": {
+        "implementation": "classifier",
+        "predicted_label": "think",
+        "thinking_probability": 0.6081290245056152,
+        "no_thinking_probability": 0.3918709456920624,
+        "prediction_score": 0.6081290245056152,
+        "scores_calibrated": false,
+        "threshold_applied": false,
+        "confidence_threshold": null,
+        "device": "cpu",
+        "initialization_seconds": 0.0,
+        "prediction_seconds": 0.13252124981954694,
+        "forward_seconds": 0.13187262509018183,
+        "model_reused": true,
+        "context_mode": "latest",
+        "context_truncated": false,
+        "input_token_count": 113,
+        "original_input_tokens": 113,
+        "input_text": "My bill is $120 monthly. Compare A: $65/month, $240 setup, 24-month contract; B: $80/month, no setup, 12-month contract; C: $70/month, $60 setup, 12-month contract. Hard limits: $85 monthly, $100 setup, maximum 12 months. Compare first-year cost, validate eligibility, recommend an eligible offer and calculate savings for a hypothetical $60/month counteroffer. Do not invent acceptance.",
+        "status": "completed",
+        "provider": "transformers",
+        "model": "AmirMohseni/reasoning-router-0.6b",
+        "actual_model": null,
+        "decision": {
+          "requires_thinking": true
+        },
+        "skip_reason": null,
+        "fallback_reason": null,
+        "duration_seconds": 0.13269704207777977,
+        "usage": null,
+        "inference_metrics": {
+          "schema_version": "1.0",
+          "requested_thinking": null,
+          "values": {
+            "end_to_end_seconds": {
+              "value": 0.13268716679885983,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "model_load_seconds": {
+              "value": 0.0,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "queue_seconds": {
+              "value": 3.5167206078767776e-05,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "classification_seconds": {
+              "value": 0.13187262509018183,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "input_tokens": {
+              "value": 113.0,
+              "unit": "tokens",
+              "source": "client_measured"
+            }
+          },
+          "thinking_observation": "unverified"
+        },
+        "output_text": null,
+        "output_format": "sequence_classification",
+        "prompt_fingerprint": "3262c37a94790ad0b8af6d05f15c7d800cde0a4cd3652e7ba813d9c0851c6cc3",
+        "model_config_snapshot": {
+          "provider": "transformers",
+          "name": "AmirMohseni/reasoning-router-0.6b",
+          "base_url": null,
+          "temperature": null,
+          "max_tokens": null,
+          "request_timeout": null,
+          "inference": null
+        }
+      },
+      "rss": 2154840064
+    },
+    {
+      "case": "dependent",
+      "expected": true,
+      "variant": "cpu_latest",
+      "trace": {
+        "implementation": "classifier",
+        "predicted_label": "no_think",
+        "thinking_probability": 0.42510583996772766,
+        "no_thinking_probability": 0.57489413022995,
+        "prediction_score": 0.57489413022995,
+        "scores_calibrated": false,
+        "threshold_applied": false,
+        "confidence_threshold": null,
+        "device": "cpu",
+        "initialization_seconds": 0.0,
+        "prediction_seconds": 0.10338479233905673,
+        "forward_seconds": 0.10289999982342124,
+        "model_reused": true,
+        "context_mode": "latest",
+        "context_truncated": false,
+        "input_token_count": 76,
+        "original_input_tokens": 76,
+        "input_text": "Compare an $80 offer with a $120 setup fee against a $90 offer with no fee over 18 months. Determine the break-even month, evaluate a $85 monthly budget and a 12-month commitment cap, and explain how an early cancellation fee of $200 after month six changes the recommendation. Distinguish cost from eligibility.",
+        "status": "completed",
+        "provider": "transformers",
+        "model": "AmirMohseni/reasoning-router-0.6b",
+        "actual_model": null,
+        "decision": {
+          "requires_thinking": false
+        },
+        "skip_reason": null,
+        "fallback_reason": null,
+        "duration_seconds": 0.10352720785886049,
+        "usage": null,
+        "inference_metrics": {
+          "schema_version": "1.0",
+          "requested_thinking": null,
+          "values": {
+            "end_to_end_seconds": {
+              "value": 0.10351949976757169,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "model_load_seconds": {
+              "value": 0.0,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "queue_seconds": {
+              "value": 3.3999793231487274e-05,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "classification_seconds": {
+              "value": 0.10289999982342124,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "input_tokens": {
+              "value": 76.0,
+              "unit": "tokens",
+              "source": "client_measured"
+            }
+          },
+          "thinking_observation": "unverified"
+        },
+        "output_text": null,
+        "output_format": "sequence_classification",
+        "prompt_fingerprint": "8468e589936d0892f9e1d5b6416aa262bcc9587cee617517e2fde0eda3916a83",
+        "model_config_snapshot": {
+          "provider": "transformers",
+          "name": "AmirMohseni/reasoning-router-0.6b",
+          "base_url": null,
+          "temperature": null,
+          "max_tokens": null,
+          "request_timeout": null,
+          "inference": null
+        }
+      },
+      "rss": 2155626496
+    },
+    {
+      "case": "correction",
+      "expected": true,
+      "variant": "cpu_latest",
+      "trace": {
+        "implementation": "classifier",
+        "predicted_label": "think",
+        "thinking_probability": 0.5366412401199341,
+        "no_thinking_probability": 0.4633587598800659,
+        "prediction_score": 0.5366412401199341,
+        "scores_calibrated": false,
+        "threshold_applied": false,
+        "confidence_threshold": null,
+        "device": "cpu",
+        "initialization_seconds": 0.0,
+        "prediction_seconds": 0.084521499928087,
+        "forward_seconds": 0.08417524956166744,
+        "model_reused": true,
+        "context_mode": "latest",
+        "context_truncated": false,
+        "input_token_count": 55,
+        "original_input_tokens": 55,
+        "input_text": "Correction: my budget is $70, maximum contract is 12 months, and C has a $120 fee, not $60. Re-evaluate all offers, compare first-year costs and tell me whether a hypothetical $75 counteroffer fits.",
+        "status": "completed",
+        "provider": "transformers",
+        "model": "AmirMohseni/reasoning-router-0.6b",
+        "actual_model": null,
+        "decision": {
+          "requires_thinking": true
+        },
+        "skip_reason": null,
+        "fallback_reason": null,
+        "duration_seconds": 0.08467975025996566,
+        "usage": null,
+        "inference_metrics": {
+          "schema_version": "1.0",
+          "requested_thinking": null,
+          "values": {
+            "end_to_end_seconds": {
+              "value": 0.08466979209333658,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "model_load_seconds": {
+              "value": 0.0,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "queue_seconds": {
+              "value": 3.1542032957077026e-05,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "classification_seconds": {
+              "value": 0.08417524956166744,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "input_tokens": {
+              "value": 55.0,
+              "unit": "tokens",
+              "source": "client_measured"
+            }
+          },
+          "thinking_observation": "unverified"
+        },
+        "output_text": null,
+        "output_format": "sequence_classification",
+        "prompt_fingerprint": "c8038ca0190770086b239eb88336da417703d54a3fa600f051eb3562723536bd",
+        "model_config_snapshot": {
+          "provider": "transformers",
+          "name": "AmirMohseni/reasoning-router-0.6b",
+          "base_url": null,
+          "temperature": null,
+          "max_tokens": null,
+          "request_timeout": null,
+          "inference": null
+        }
+      },
+      "rss": 2156199936
+    },
+    {
+      "case": "result_followup",
+      "expected": false,
+      "variant": "cpu_latest",
+      "trace": {
+        "implementation": "classifier",
+        "predicted_label": "no_think",
+        "thinking_probability": 0.45865151286125183,
+        "no_thinking_probability": 0.5413485169410706,
+        "prediction_score": 0.5413485169410706,
+        "scores_calibrated": false,
+        "threshold_applied": false,
+        "confidence_threshold": null,
+        "device": "cpu",
+        "initialization_seconds": 0.0,
+        "prediction_seconds": 0.05120029207319021,
+        "forward_seconds": 0.0510048340074718,
+        "model_reused": true,
+        "context_mode": "latest",
+        "context_truncated": false,
+        "input_token_count": 7,
+        "original_input_tokens": 7,
+        "input_text": "What was the annual savings again?",
+        "status": "completed",
+        "provider": "transformers",
+        "model": "AmirMohseni/reasoning-router-0.6b",
+        "actual_model": null,
+        "decision": {
+          "requires_thinking": false
+        },
+        "skip_reason": null,
+        "fallback_reason": null,
+        "duration_seconds": 0.0513799162581563,
+        "usage": null,
+        "inference_metrics": {
+          "schema_version": "1.0",
+          "requested_thinking": null,
+          "values": {
+            "end_to_end_seconds": {
+              "value": 0.051369833294302225,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "model_load_seconds": {
+              "value": 0.0,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "queue_seconds": {
+              "value": 4.1665975004434586e-05,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "classification_seconds": {
+              "value": 0.0510048340074718,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "input_tokens": {
+              "value": 7.0,
+              "unit": "tokens",
+              "source": "client_measured"
+            }
+          },
+          "thinking_observation": "unverified"
+        },
+        "output_text": null,
+        "output_format": "sequence_classification",
+        "prompt_fingerprint": "c0b944c1bf6850e82bd9059f4b6f5a383c330b4109afeb832219c702ddf26871",
+        "model_config_snapshot": {
+          "provider": "transformers",
+          "name": "AmirMohseni/reasoning-router-0.6b",
+          "base_url": null,
+          "temperature": null,
+          "max_tokens": null,
+          "request_timeout": null,
+          "inference": null
+        }
+      },
+      "rss": 2156331008
+    },
+    {
+      "case": "ambiguous",
+      "expected": false,
+      "variant": "cpu_latest",
+      "trace": {
+        "implementation": "classifier",
+        "predicted_label": "no_think",
+        "thinking_probability": 0.25823748111724854,
+        "no_thinking_probability": 0.7417625188827515,
+        "prediction_score": 0.7417625188827515,
+        "scores_calibrated": false,
+        "threshold_applied": false,
+        "confidence_threshold": null,
+        "device": "cpu",
+        "initialization_seconds": 0.0,
+        "prediction_seconds": 0.047421416733413935,
+        "forward_seconds": 0.04721600003540516,
+        "model_reused": true,
+        "context_mode": "latest",
+        "context_truncated": false,
+        "input_token_count": 9,
+        "original_input_tokens": 9,
+        "input_text": "Can you help me get a better deal?",
+        "status": "completed",
+        "provider": "transformers",
+        "model": "AmirMohseni/reasoning-router-0.6b",
+        "actual_model": null,
+        "decision": {
+          "requires_thinking": false
+        },
+        "skip_reason": null,
+        "fallback_reason": null,
+        "duration_seconds": 0.047577125020325184,
+        "usage": null,
+        "inference_metrics": {
+          "schema_version": "1.0",
+          "requested_thinking": null,
+          "values": {
+            "end_to_end_seconds": {
+              "value": 0.04756791703402996,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "model_load_seconds": {
+              "value": 0.0,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "queue_seconds": {
+              "value": 4.1624996811151505e-05,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "classification_seconds": {
+              "value": 0.04721600003540516,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "input_tokens": {
+              "value": 9.0,
+              "unit": "tokens",
+              "source": "client_measured"
+            }
+          },
+          "thinking_observation": "unverified"
+        },
+        "output_text": null,
+        "output_format": "sequence_classification",
+        "prompt_fingerprint": "423803949e99bd93b3a952552e2a889bbe8580a22178a39411843f8567af44a3",
+        "model_config_snapshot": {
+          "provider": "transformers",
+          "name": "AmirMohseni/reasoning-router-0.6b",
+          "base_url": null,
+          "temperature": null,
+          "max_tokens": null,
+          "request_timeout": null,
+          "inference": null
+        }
+      },
+      "rss": 2156494848
+    },
+    {
+      "case": "math",
+      "expected": true,
+      "variant": "cpu_latest",
+      "trace": {
+        "implementation": "classifier",
+        "predicted_label": "think",
+        "thinking_probability": 0.7478743195533752,
+        "no_thinking_probability": 0.25212565064430237,
+        "prediction_score": 0.7478743195533752,
+        "scores_calibrated": false,
+        "threshold_applied": false,
+        "confidence_threshold": null,
+        "device": "cpu",
+        "initialization_seconds": 0.0,
+        "prediction_seconds": 0.10559958405792713,
+        "forward_seconds": 0.10512129170820117,
+        "model_reused": true,
+        "context_mode": "latest",
+        "context_truncated": false,
+        "input_token_count": 81,
+        "original_input_tokens": 81,
+        "input_text": "An introductory offer costs $45 for 4 months, then $82 for 8 months, with a $120 setup fee and a $60 credit after month six. Compare its first-year net cost against $70 monthly with no fees. What recurring counteroffer rate, with the same setup and credit, would make the introductory deal exactly $50 cheaper over the year?",
+        "status": "completed",
+        "provider": "transformers",
+        "model": "AmirMohseni/reasoning-router-0.6b",
+        "actual_model": null,
+        "decision": {
+          "requires_thinking": true
+        },
+        "skip_reason": null,
+        "fallback_reason": null,
+        "duration_seconds": 0.10574149992316961,
+        "usage": null,
+        "inference_metrics": {
+          "schema_version": "1.0",
+          "requested_thinking": null,
+          "values": {
+            "end_to_end_seconds": {
+              "value": 0.10573291685432196,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "model_load_seconds": {
+              "value": 0.0,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "queue_seconds": {
+              "value": 3.370875492691994e-05,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "classification_seconds": {
+              "value": 0.10512129170820117,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "input_tokens": {
+              "value": 81.0,
+              "unit": "tokens",
+              "source": "client_measured"
+            }
+          },
+          "thinking_observation": "unverified"
+        },
+        "output_text": null,
+        "output_format": "sequence_classification",
+        "prompt_fingerprint": "36085eae7a46bd12bee69c9e826a63c8e48253a9729428f8a2be75aad9dd467e",
+        "model_config_snapshot": {
+          "provider": "transformers",
+          "name": "AmirMohseni/reasoning-router-0.6b",
+          "base_url": null,
+          "temperature": null,
+          "max_tokens": null,
+          "request_timeout": null,
+          "inference": null
+        }
+      },
+      "rss": 2157133824
+    },
+    {
+      "case": "greeting",
+      "expected": false,
+      "variant": "cpu_conversation",
+      "trace": {
+        "implementation": "classifier",
+        "predicted_label": "no_think",
+        "thinking_probability": 0.20191459357738495,
+        "no_thinking_probability": 0.7980853915214539,
+        "prediction_score": 0.7980853915214539,
+        "scores_calibrated": false,
+        "threshold_applied": false,
+        "confidence_threshold": null,
+        "device": "cpu",
+        "initialization_seconds": 0.0,
+        "prediction_seconds": 0.051033875439316034,
+        "forward_seconds": 0.05087408283725381,
+        "model_reused": true,
+        "context_mode": "conversation",
+        "context_truncated": false,
+        "input_token_count": 6,
+        "original_input_tokens": 6,
+        "input_text": "Hello! How are you?",
+        "status": "completed",
+        "provider": "transformers",
+        "model": "AmirMohseni/reasoning-router-0.6b",
+        "actual_model": null,
+        "decision": {
+          "requires_thinking": false
+        },
+        "skip_reason": null,
+        "fallback_reason": null,
+        "duration_seconds": 0.05118220765143633,
+        "usage": null,
+        "inference_metrics": {
+          "schema_version": "1.0",
+          "requested_thinking": null,
+          "values": {
+            "end_to_end_seconds": {
+              "value": 0.05117399990558624,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "model_load_seconds": {
+              "value": 0.0,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "queue_seconds": {
+              "value": 3.1999778002500534e-05,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "classification_seconds": {
+              "value": 0.05087408283725381,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "input_tokens": {
+              "value": 6.0,
+              "unit": "tokens",
+              "source": "client_measured"
+            }
+          },
+          "thinking_observation": "unverified"
+        },
+        "output_text": null,
+        "output_format": "sequence_classification",
+        "prompt_fingerprint": "0bda053b271a2d426961fe6c25ce942261e12b6dc8c61423e084dc7fa225ce68",
+        "model_config_snapshot": {
+          "provider": "transformers",
+          "name": "AmirMohseni/reasoning-router-0.6b",
+          "base_url": null,
+          "temperature": null,
+          "max_tokens": null,
+          "request_timeout": null,
+          "inference": null
+        }
+      },
+      "rss": 2157117440
+    },
+    {
+      "case": "fact",
+      "expected": false,
+      "variant": "cpu_conversation",
+      "trace": {
+        "implementation": "classifier",
+        "predicted_label": "no_think",
+        "thinking_probability": 0.19091300666332245,
+        "no_thinking_probability": 0.8090869784355164,
+        "prediction_score": 0.8090869784355164,
+        "scores_calibrated": false,
+        "threshold_applied": false,
+        "confidence_threshold": null,
+        "device": "cpu",
+        "initialization_seconds": 0.0,
+        "prediction_seconds": 0.05098570790141821,
+        "forward_seconds": 0.05083175003528595,
+        "model_reused": true,
+        "context_mode": "conversation",
+        "context_truncated": false,
+        "input_token_count": 7,
+        "original_input_tokens": 7,
+        "input_text": "What is the capital of France?",
+        "status": "completed",
+        "provider": "transformers",
+        "model": "AmirMohseni/reasoning-router-0.6b",
+        "actual_model": null,
+        "decision": {
+          "requires_thinking": false
+        },
+        "skip_reason": null,
+        "fallback_reason": null,
+        "duration_seconds": 0.051129458006471395,
+        "usage": null,
+        "inference_metrics": {
+          "schema_version": "1.0",
+          "requested_thinking": null,
+          "values": {
+            "end_to_end_seconds": {
+              "value": 0.05112129123881459,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "model_load_seconds": {
+              "value": 0.0,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "queue_seconds": {
+              "value": 3.22503037750721e-05,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "classification_seconds": {
+              "value": 0.05083175003528595,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "input_tokens": {
+              "value": 7.0,
+              "unit": "tokens",
+              "source": "client_measured"
+            }
+          },
+          "thinking_observation": "unverified"
+        },
+        "output_text": null,
+        "output_format": "sequence_classification",
+        "prompt_fingerprint": "115049a298532be2f181edb03f766770c0db84c22aff39003fec340deaec7545",
+        "model_config_snapshot": {
+          "provider": "transformers",
+          "name": "AmirMohseni/reasoning-router-0.6b",
+          "base_url": null,
+          "temperature": null,
+          "max_tokens": null,
+          "request_timeout": null,
+          "inference": null
+        }
+      },
+      "rss": 2157117440
+    },
+    {
+      "case": "translation",
+      "expected": false,
+      "variant": "cpu_conversation",
+      "trace": {
+        "implementation": "classifier",
+        "predicted_label": "no_think",
+        "thinking_probability": 0.41763836145401,
+        "no_thinking_probability": 0.5823616981506348,
+        "prediction_score": 0.5823616981506348,
+        "scores_calibrated": false,
+        "threshold_applied": false,
+        "confidence_threshold": null,
+        "device": "cpu",
+        "initialization_seconds": 0.0,
+        "prediction_seconds": 0.05005116667598486,
+        "forward_seconds": 0.049903042148798704,
+        "model_reused": true,
+        "context_mode": "conversation",
+        "context_truncated": false,
+        "input_token_count": 10,
+        "original_input_tokens": 10,
+        "input_text": "Translate to Spanish: Thank you for your help.",
+        "status": "completed",
+        "provider": "transformers",
+        "model": "AmirMohseni/reasoning-router-0.6b",
+        "actual_model": null,
+        "decision": {
+          "requires_thinking": false
+        },
+        "skip_reason": null,
+        "fallback_reason": null,
+        "duration_seconds": 0.050217167008668184,
+        "usage": null,
+        "inference_metrics": {
+          "schema_version": "1.0",
+          "requested_thinking": null,
+          "values": {
+            "end_to_end_seconds": {
+              "value": 0.05020704213529825,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "model_load_seconds": {
+              "value": 0.0,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "queue_seconds": {
+              "value": 3.0667055398225784e-05,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "classification_seconds": {
+              "value": 0.049903042148798704,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "input_tokens": {
+              "value": 10.0,
+              "unit": "tokens",
+              "source": "client_measured"
+            }
+          },
+          "thinking_observation": "unverified"
+        },
+        "output_text": null,
+        "output_format": "sequence_classification",
+        "prompt_fingerprint": "caf4549e3fb7ed580feea67e859593615414dfc4df6dca95ef39aa481f55ba45",
+        "model_config_snapshot": {
+          "provider": "transformers",
+          "name": "AmirMohseni/reasoning-router-0.6b",
+          "base_url": null,
+          "temperature": null,
+          "max_tokens": null,
+          "request_timeout": null,
+          "inference": null
+        }
+      },
+      "rss": 2157117440
+    },
+    {
+      "case": "summary",
+      "expected": false,
+      "variant": "cpu_conversation",
+      "trace": {
+        "implementation": "classifier",
+        "predicted_label": "no_think",
+        "thinking_probability": 0.3154326379299164,
+        "no_thinking_probability": 0.684567391872406,
+        "prediction_score": 0.684567391872406,
+        "scores_calibrated": false,
+        "threshold_applied": false,
+        "confidence_threshold": null,
+        "device": "cpu",
+        "initialization_seconds": 0.0,
+        "prediction_seconds": 0.058147750329226255,
+        "forward_seconds": 0.05791783332824707,
+        "model_reused": true,
+        "context_mode": "conversation",
+        "context_truncated": false,
+        "input_token_count": 22,
+        "original_input_tokens": 22,
+        "input_text": "Summarize in one sentence: The office closes at five today. Staff should finish their reports before leaving.",
+        "status": "completed",
+        "provider": "transformers",
+        "model": "AmirMohseni/reasoning-router-0.6b",
+        "actual_model": null,
+        "decision": {
+          "requires_thinking": false
+        },
+        "skip_reason": null,
+        "fallback_reason": null,
+        "duration_seconds": 0.058323290664702654,
+        "usage": null,
+        "inference_metrics": {
+          "schema_version": "1.0",
+          "requested_thinking": null,
+          "values": {
+            "end_to_end_seconds": {
+              "value": 0.05831304099410772,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "model_load_seconds": {
+              "value": 0.0,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "queue_seconds": {
+              "value": 4.216562956571579e-05,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "classification_seconds": {
+              "value": 0.05791783332824707,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "input_tokens": {
+              "value": 22.0,
+              "unit": "tokens",
+              "source": "client_measured"
+            }
+          },
+          "thinking_observation": "unverified"
+        },
+        "output_text": null,
+        "output_format": "sequence_classification",
+        "prompt_fingerprint": "ee0dcd5bb7ebef5dcea94f330629aff43d28d676762e82eab608ac39661b00fc",
+        "model_config_snapshot": {
+          "provider": "transformers",
+          "name": "AmirMohseni/reasoning-router-0.6b",
+          "base_url": null,
+          "temperature": null,
+          "max_tokens": null,
+          "request_timeout": null,
+          "inference": null
+        }
+      },
+      "rss": 2157117440
+    },
+    {
+      "case": "calculation",
+      "expected": false,
+      "variant": "cpu_conversation",
+      "trace": {
+        "implementation": "classifier",
+        "predicted_label": "no_think",
+        "thinking_probability": 0.4519839882850647,
+        "no_thinking_probability": 0.5480160117149353,
+        "prediction_score": 0.5480160117149353,
+        "scores_calibrated": false,
+        "threshold_applied": false,
+        "confidence_threshold": null,
+        "device": "cpu",
+        "initialization_seconds": 0.0,
+        "prediction_seconds": 0.05572291696444154,
+        "forward_seconds": 0.05550945783033967,
+        "model_reused": true,
+        "context_mode": "conversation",
+        "context_truncated": false,
+        "input_token_count": 17,
+        "original_input_tokens": 17,
+        "input_text": "Calculate my savings if my internet bill decreases from $90 to $65.",
+        "status": "completed",
+        "provider": "transformers",
+        "model": "AmirMohseni/reasoning-router-0.6b",
+        "actual_model": null,
+        "decision": {
+          "requires_thinking": false
+        },
+        "skip_reason": null,
+        "fallback_reason": null,
+        "duration_seconds": 0.055886083748191595,
+        "usage": null,
+        "inference_metrics": {
+          "schema_version": "1.0",
+          "requested_thinking": null,
+          "values": {
+            "end_to_end_seconds": {
+              "value": 0.055877292063087225,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "model_load_seconds": {
+              "value": 0.0,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "queue_seconds": {
+              "value": 4.291674122214317e-05,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "classification_seconds": {
+              "value": 0.05550945783033967,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "input_tokens": {
+              "value": 17.0,
+              "unit": "tokens",
+              "source": "client_measured"
+            }
+          },
+          "thinking_observation": "unverified"
+        },
+        "output_text": null,
+        "output_format": "sequence_classification",
+        "prompt_fingerprint": "07ce136594f9ff07adb0a48db30581569a88a15f44b3267331779a1c7a58b8f6",
+        "model_config_snapshot": {
+          "provider": "transformers",
+          "name": "AmirMohseni/reasoning-router-0.6b",
+          "base_url": null,
+          "temperature": null,
+          "max_tokens": null,
+          "request_timeout": null,
+          "inference": null
+        }
+      },
+      "rss": 2157133824
+    },
+    {
+      "case": "missing",
+      "expected": false,
+      "variant": "cpu_conversation",
+      "trace": {
+        "implementation": "classifier",
+        "predicted_label": "no_think",
+        "thinking_probability": 0.2653266489505768,
+        "no_thinking_probability": 0.7346733808517456,
+        "prediction_score": 0.7346733808517456,
+        "scores_calibrated": false,
+        "threshold_applied": false,
+        "confidence_threshold": null,
+        "device": "cpu",
+        "initialization_seconds": 0.0,
+        "prediction_seconds": 0.04915887489914894,
+        "forward_seconds": 0.04896895866841078,
+        "model_reused": true,
+        "context_mode": "conversation",
+        "context_truncated": false,
+        "input_token_count": 11,
+        "original_input_tokens": 11,
+        "input_text": "My current internet bill is $90 per month.",
+        "status": "completed",
+        "provider": "transformers",
+        "model": "AmirMohseni/reasoning-router-0.6b",
+        "actual_model": null,
+        "decision": {
+          "requires_thinking": false
+        },
+        "skip_reason": null,
+        "fallback_reason": null,
+        "duration_seconds": 0.049326375126838684,
+        "usage": null,
+        "inference_metrics": {
+          "schema_version": "1.0",
+          "requested_thinking": null,
+          "values": {
+            "end_to_end_seconds": {
+              "value": 0.0493171252310276,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "model_load_seconds": {
+              "value": 0.0,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "queue_seconds": {
+              "value": 3.637513145804405e-05,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "classification_seconds": {
+              "value": 0.04896895866841078,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "input_tokens": {
+              "value": 11.0,
+              "unit": "tokens",
+              "source": "client_measured"
+            }
+          },
+          "thinking_observation": "unverified"
+        },
+        "output_text": null,
+        "output_format": "sequence_classification",
+        "prompt_fingerprint": "7d0ea51984615e1592353036b71c11073568e1108841e41d5fe96a577e5d801c",
+        "model_config_snapshot": {
+          "provider": "transformers",
+          "name": "AmirMohseni/reasoning-router-0.6b",
+          "base_url": null,
+          "temperature": null,
+          "max_tokens": null,
+          "request_timeout": null,
+          "inference": null
+        }
+      },
+      "rss": 2157133824
+    },
+    {
+      "case": "constraints",
+      "expected": true,
+      "variant": "cpu_conversation",
+      "trace": {
+        "implementation": "classifier",
+        "predicted_label": "think",
+        "thinking_probability": 0.6081290245056152,
+        "no_thinking_probability": 0.3918709456920624,
+        "prediction_score": 0.6081290245056152,
+        "scores_calibrated": false,
+        "threshold_applied": false,
+        "confidence_threshold": null,
+        "device": "cpu",
+        "initialization_seconds": 0.0,
+        "prediction_seconds": 0.13159033423289657,
+        "forward_seconds": 0.1310718753375113,
+        "model_reused": true,
+        "context_mode": "conversation",
+        "context_truncated": false,
+        "input_token_count": 113,
+        "original_input_tokens": 113,
+        "input_text": "My bill is $120 monthly. Compare A: $65/month, $240 setup, 24-month contract; B: $80/month, no setup, 12-month contract; C: $70/month, $60 setup, 12-month contract. Hard limits: $85 monthly, $100 setup, maximum 12 months. Compare first-year cost, validate eligibility, recommend an eligible offer and calculate savings for a hypothetical $60/month counteroffer. Do not invent acceptance.",
+        "status": "completed",
+        "provider": "transformers",
+        "model": "AmirMohseni/reasoning-router-0.6b",
+        "actual_model": null,
+        "decision": {
+          "requires_thinking": true
+        },
+        "skip_reason": null,
+        "fallback_reason": null,
+        "duration_seconds": 0.131738499738276,
+        "usage": null,
+        "inference_metrics": {
+          "schema_version": "1.0",
+          "requested_thinking": null,
+          "values": {
+            "end_to_end_seconds": {
+              "value": 0.13172945892438293,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "model_load_seconds": {
+              "value": 0.0,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "queue_seconds": {
+              "value": 3.4374650567770004e-05,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "classification_seconds": {
+              "value": 0.1310718753375113,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "input_tokens": {
+              "value": 113.0,
+              "unit": "tokens",
+              "source": "client_measured"
+            }
+          },
+          "thinking_observation": "unverified"
+        },
+        "output_text": null,
+        "output_format": "sequence_classification",
+        "prompt_fingerprint": "3262c37a94790ad0b8af6d05f15c7d800cde0a4cd3652e7ba813d9c0851c6cc3",
+        "model_config_snapshot": {
+          "provider": "transformers",
+          "name": "AmirMohseni/reasoning-router-0.6b",
+          "base_url": null,
+          "temperature": null,
+          "max_tokens": null,
+          "request_timeout": null,
+          "inference": null
+        }
+      },
+      "rss": 2157215744
+    },
+    {
+      "case": "dependent",
+      "expected": true,
+      "variant": "cpu_conversation",
+      "trace": {
+        "implementation": "classifier",
+        "predicted_label": "no_think",
+        "thinking_probability": 0.42510583996772766,
+        "no_thinking_probability": 0.57489413022995,
+        "prediction_score": 0.57489413022995,
+        "scores_calibrated": false,
+        "threshold_applied": false,
+        "confidence_threshold": null,
+        "device": "cpu",
+        "initialization_seconds": 0.0,
+        "prediction_seconds": 0.10388175025582314,
+        "forward_seconds": 0.10345891676843166,
+        "model_reused": true,
+        "context_mode": "conversation",
+        "context_truncated": false,
+        "input_token_count": 76,
+        "original_input_tokens": 76,
+        "input_text": "Compare an $80 offer with a $120 setup fee against a $90 offer with no fee over 18 months. Determine the break-even month, evaluate a $85 monthly budget and a 12-month commitment cap, and explain how an early cancellation fee of $200 after month six changes the recommendation. Distinguish cost from eligibility.",
+        "status": "completed",
+        "provider": "transformers",
+        "model": "AmirMohseni/reasoning-router-0.6b",
+        "actual_model": null,
+        "decision": {
+          "requires_thinking": false
+        },
+        "skip_reason": null,
+        "fallback_reason": null,
+        "duration_seconds": 0.10402854206040502,
+        "usage": null,
+        "inference_metrics": {
+          "schema_version": "1.0",
+          "requested_thinking": null,
+          "values": {
+            "end_to_end_seconds": {
+              "value": 0.10402012476697564,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "model_load_seconds": {
+              "value": 0.0,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "queue_seconds": {
+              "value": 3.404170274734497e-05,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "classification_seconds": {
+              "value": 0.10345891676843166,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "input_tokens": {
+              "value": 76.0,
+              "unit": "tokens",
+              "source": "client_measured"
+            }
+          },
+          "thinking_observation": "unverified"
+        },
+        "output_text": null,
+        "output_format": "sequence_classification",
+        "prompt_fingerprint": "8468e589936d0892f9e1d5b6416aa262bcc9587cee617517e2fde0eda3916a83",
+        "model_config_snapshot": {
+          "provider": "transformers",
+          "name": "AmirMohseni/reasoning-router-0.6b",
+          "base_url": null,
+          "temperature": null,
+          "max_tokens": null,
+          "request_timeout": null,
+          "inference": null
+        }
+      },
+      "rss": 2157232128
+    },
+    {
+      "case": "correction",
+      "expected": true,
+      "variant": "cpu_conversation",
+      "trace": {
+        "implementation": "classifier",
+        "predicted_label": "think",
+        "thinking_probability": 0.5117352604866028,
+        "no_thinking_probability": 0.48826470971107483,
+        "prediction_score": 0.5117352604866028,
+        "scores_calibrated": false,
+        "threshold_applied": false,
+        "confidence_threshold": null,
+        "device": "cpu",
+        "initialization_seconds": 0.0,
+        "prediction_seconds": 0.151356500107795,
+        "forward_seconds": 0.15062037482857704,
+        "model_reused": true,
+        "context_mode": "conversation",
+        "context_truncated": false,
+        "input_token_count": 139,
+        "original_input_tokens": 139,
+        "input_text": "Conversation context:\nUser: My bill is $120. Budget $85, max contract 24 months. A $65, fee $240, 24 months; B $80, fee $0, 12 months; C $70, fee $60, 12 months.\nAssistant: B and C meet your original constraints.\n\nCurrent user request:\nCorrection: my budget is $70, maximum contract is 12 months, and C has a $120 fee, not $60. Re-evaluate all offers, compare first-year costs and tell me whether a hypothetical $75 counteroffer fits.",
+        "status": "completed",
+        "provider": "transformers",
+        "model": "AmirMohseni/reasoning-router-0.6b",
+        "actual_model": null,
+        "decision": {
+          "requires_thinking": true
+        },
+        "skip_reason": null,
+        "fallback_reason": null,
+        "duration_seconds": 0.151528375223279,
+        "usage": null,
+        "inference_metrics": {
+          "schema_version": "1.0",
+          "requested_thinking": null,
+          "values": {
+            "end_to_end_seconds": {
+              "value": 0.15151908388361335,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "model_load_seconds": {
+              "value": 0.0,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "queue_seconds": {
+              "value": 3.8667116314172745e-05,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "classification_seconds": {
+              "value": 0.15062037482857704,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "input_tokens": {
+              "value": 139.0,
+              "unit": "tokens",
+              "source": "client_measured"
+            }
+          },
+          "thinking_observation": "unverified"
+        },
+        "output_text": null,
+        "output_format": "sequence_classification",
+        "prompt_fingerprint": "e0bdd211ae168b97f57252b33a9a0233431cdbcc8932308f28f92a3385e44350",
+        "model_config_snapshot": {
+          "provider": "transformers",
+          "name": "AmirMohseni/reasoning-router-0.6b",
+          "base_url": null,
+          "temperature": null,
+          "max_tokens": null,
+          "request_timeout": null,
+          "inference": null
+        }
+      },
+      "rss": 2162327552
+    },
+    {
+      "case": "result_followup",
+      "expected": false,
+      "variant": "cpu_conversation",
+      "trace": {
+        "implementation": "classifier",
+        "predicted_label": "no_think",
+        "thinking_probability": 0.37698307633399963,
+        "no_thinking_probability": 0.6230168342590332,
+        "prediction_score": 0.6230168342590332,
+        "scores_calibrated": false,
+        "threshold_applied": false,
+        "confidence_threshold": null,
+        "device": "cpu",
+        "initialization_seconds": 0.0,
+        "prediction_seconds": 0.08583479234948754,
+        "forward_seconds": 0.08547737495973706,
+        "model_reused": true,
+        "context_mode": "conversation",
+        "context_truncated": false,
+        "input_token_count": 45,
+        "original_input_tokens": 45,
+        "input_text": "Conversation context:\nUser: Calculate savings from $90 to $65.\nAssistant: The calculator returned monthly savings 25 and annual savings 300.\n\nCurrent user request:\nWhat was the annual savings again?",
+        "status": "completed",
+        "provider": "transformers",
+        "model": "AmirMohseni/reasoning-router-0.6b",
+        "actual_model": null,
+        "decision": {
+          "requires_thinking": false
+        },
+        "skip_reason": null,
+        "fallback_reason": null,
+        "duration_seconds": 0.08598212478682399,
+        "usage": null,
+        "inference_metrics": {
+          "schema_version": "1.0",
+          "requested_thinking": null,
+          "values": {
+            "end_to_end_seconds": {
+              "value": 0.08597312495112419,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "model_load_seconds": {
+              "value": 0.0,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "queue_seconds": {
+              "value": 3.3542048186063766e-05,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "classification_seconds": {
+              "value": 0.08547737495973706,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "input_tokens": {
+              "value": 45.0,
+              "unit": "tokens",
+              "source": "client_measured"
+            }
+          },
+          "thinking_observation": "unverified"
+        },
+        "output_text": null,
+        "output_format": "sequence_classification",
+        "prompt_fingerprint": "1a5463c1b4821fbc18e78cb120fe288deef8f37799280d52a32361f7fa5bb3be",
+        "model_config_snapshot": {
+          "provider": "transformers",
+          "name": "AmirMohseni/reasoning-router-0.6b",
+          "base_url": null,
+          "temperature": null,
+          "max_tokens": null,
+          "request_timeout": null,
+          "inference": null
+        }
+      },
+      "rss": 2162458624
+    },
+    {
+      "case": "ambiguous",
+      "expected": false,
+      "variant": "cpu_conversation",
+      "trace": {
+        "implementation": "classifier",
+        "predicted_label": "no_think",
+        "thinking_probability": 0.25823748111724854,
+        "no_thinking_probability": 0.7417625188827515,
+        "prediction_score": 0.7417625188827515,
+        "scores_calibrated": false,
+        "threshold_applied": false,
+        "confidence_threshold": null,
+        "device": "cpu",
+        "initialization_seconds": 0.0,
+        "prediction_seconds": 0.04787204181775451,
+        "forward_seconds": 0.04771095793694258,
+        "model_reused": true,
+        "context_mode": "conversation",
+        "context_truncated": false,
+        "input_token_count": 9,
+        "original_input_tokens": 9,
+        "input_text": "Can you help me get a better deal?",
+        "status": "completed",
+        "provider": "transformers",
+        "model": "AmirMohseni/reasoning-router-0.6b",
+        "actual_model": null,
+        "decision": {
+          "requires_thinking": false
+        },
+        "skip_reason": null,
+        "fallback_reason": null,
+        "duration_seconds": 0.04802308417856693,
+        "usage": null,
+        "inference_metrics": {
+          "schema_version": "1.0",
+          "requested_thinking": null,
+          "values": {
+            "end_to_end_seconds": {
+              "value": 0.048014209140092134,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "model_load_seconds": {
+              "value": 0.0,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "queue_seconds": {
+              "value": 3.591692075133324e-05,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "classification_seconds": {
+              "value": 0.04771095793694258,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "input_tokens": {
+              "value": 9.0,
+              "unit": "tokens",
+              "source": "client_measured"
+            }
+          },
+          "thinking_observation": "unverified"
+        },
+        "output_text": null,
+        "output_format": "sequence_classification",
+        "prompt_fingerprint": "423803949e99bd93b3a952552e2a889bbe8580a22178a39411843f8567af44a3",
+        "model_config_snapshot": {
+          "provider": "transformers",
+          "name": "AmirMohseni/reasoning-router-0.6b",
+          "base_url": null,
+          "temperature": null,
+          "max_tokens": null,
+          "request_timeout": null,
+          "inference": null
+        }
+      },
+      "rss": 2162458624
+    },
+    {
+      "case": "math",
+      "expected": true,
+      "variant": "cpu_conversation",
+      "trace": {
+        "implementation": "classifier",
+        "predicted_label": "think",
+        "thinking_probability": 0.7478743195533752,
+        "no_thinking_probability": 0.25212565064430237,
+        "prediction_score": 0.7478743195533752,
+        "scores_calibrated": false,
+        "threshold_applied": false,
+        "confidence_threshold": null,
+        "device": "cpu",
+        "initialization_seconds": 0.0,
+        "prediction_seconds": 0.10655612498521805,
+        "forward_seconds": 0.10613520862534642,
+        "model_reused": true,
+        "context_mode": "conversation",
+        "context_truncated": false,
+        "input_token_count": 81,
+        "original_input_tokens": 81,
+        "input_text": "An introductory offer costs $45 for 4 months, then $82 for 8 months, with a $120 setup fee and a $60 credit after month six. Compare its first-year net cost against $70 monthly with no fees. What recurring counteroffer rate, with the same setup and credit, would make the introductory deal exactly $50 cheaper over the year?",
+        "status": "completed",
+        "provider": "transformers",
+        "model": "AmirMohseni/reasoning-router-0.6b",
+        "actual_model": null,
+        "decision": {
+          "requires_thinking": true
+        },
+        "skip_reason": null,
+        "fallback_reason": null,
+        "duration_seconds": 0.10669745830819011,
+        "usage": null,
+        "inference_metrics": {
+          "schema_version": "1.0",
+          "requested_thinking": null,
+          "values": {
+            "end_to_end_seconds": {
+              "value": 0.10668945824727416,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "model_load_seconds": {
+              "value": 0.0,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "queue_seconds": {
+              "value": 3.370828926563263e-05,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "classification_seconds": {
+              "value": 0.10613520862534642,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "input_tokens": {
+              "value": 81.0,
+              "unit": "tokens",
+              "source": "client_measured"
+            }
+          },
+          "thinking_observation": "unverified"
+        },
+        "output_text": null,
+        "output_format": "sequence_classification",
+        "prompt_fingerprint": "36085eae7a46bd12bee69c9e826a63c8e48253a9729428f8a2be75aad9dd467e",
+        "model_config_snapshot": {
+          "provider": "transformers",
+          "name": "AmirMohseni/reasoning-router-0.6b",
+          "base_url": null,
+          "temperature": null,
+          "max_tokens": null,
+          "request_timeout": null,
+          "inference": null
+        }
+      },
+      "rss": 2162458624
+    },
+    {
+      "case": "greeting",
+      "variant": "mps_latest",
+      "trace": {
+        "implementation": "classifier",
+        "predicted_label": "no_think",
+        "thinking_probability": 0.20191478729248047,
+        "no_thinking_probability": 0.7980852127075195,
+        "prediction_score": 0.7980852127075195,
+        "scores_calibrated": false,
+        "threshold_applied": false,
+        "confidence_threshold": null,
+        "device": "mps",
+        "initialization_seconds": 1.3079699999652803,
+        "prediction_seconds": 0.8738415827974677,
+        "forward_seconds": 0.8722295840270817,
+        "model_reused": false,
+        "context_mode": "latest",
+        "context_truncated": false,
+        "input_token_count": 6,
+        "original_input_tokens": 6,
+        "input_text": "Hello! How are you?",
+        "status": "completed",
+        "provider": "transformers",
+        "model": "AmirMohseni/reasoning-router-0.6b",
+        "actual_model": null,
+        "decision": {
+          "requires_thinking": false
+        },
+        "skip_reason": null,
+        "fallback_reason": null,
+        "duration_seconds": 2.1823335411027074,
+        "usage": null,
+        "inference_metrics": {
+          "schema_version": "1.0",
+          "requested_thinking": null,
+          "values": {
+            "end_to_end_seconds": {
+              "value": 2.1823151246644557,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "model_load_seconds": {
+              "value": 1.3079699999652803,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "queue_seconds": {
+              "value": 8.037500083446503e-05,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "classification_seconds": {
+              "value": 0.8722295840270817,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "input_tokens": {
+              "value": 6.0,
+              "unit": "tokens",
+              "source": "client_measured"
+            }
+          },
+          "thinking_observation": "unverified"
+        },
+        "output_text": null,
+        "output_format": "sequence_classification",
+        "prompt_fingerprint": "0bda053b271a2d426961fe6c25ce942261e12b6dc8c61423e084dc7fa225ce68",
+        "model_config_snapshot": {
+          "provider": "transformers",
+          "name": "AmirMohseni/reasoning-router-0.6b",
+          "base_url": null,
+          "temperature": null,
+          "max_tokens": null,
+          "request_timeout": null,
+          "inference": null
+        }
+      },
+      "rss": 319766528
+    },
+    {
+      "case": "fact",
+      "variant": "mps_latest",
+      "trace": {
+        "implementation": "classifier",
+        "predicted_label": "no_think",
+        "thinking_probability": 0.19091464579105377,
+        "no_thinking_probability": 0.8090853095054626,
+        "prediction_score": 0.8090853095054626,
+        "scores_calibrated": false,
+        "threshold_applied": false,
+        "confidence_threshold": null,
+        "device": "mps",
+        "initialization_seconds": 0.0,
+        "prediction_seconds": 0.2583336248062551,
+        "forward_seconds": 0.25715199997648597,
+        "model_reused": true,
+        "context_mode": "latest",
+        "context_truncated": false,
+        "input_token_count": 7,
+        "original_input_tokens": 7,
+        "input_text": "What is the capital of France?",
+        "status": "completed",
+        "provider": "transformers",
+        "model": "AmirMohseni/reasoning-router-0.6b",
+        "actual_model": null,
+        "decision": {
+          "requires_thinking": false
+        },
+        "skip_reason": null,
+        "fallback_reason": null,
+        "duration_seconds": 0.2586170001886785,
+        "usage": null,
+        "inference_metrics": {
+          "schema_version": "1.0",
+          "requested_thinking": null,
+          "values": {
+            "end_to_end_seconds": {
+              "value": 0.25860704109072685,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "model_load_seconds": {
+              "value": 0.0,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "queue_seconds": {
+              "value": 0.00015462515875697136,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "classification_seconds": {
+              "value": 0.25715199997648597,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "input_tokens": {
+              "value": 7.0,
+              "unit": "tokens",
+              "source": "client_measured"
+            }
+          },
+          "thinking_observation": "unverified"
+        },
+        "output_text": null,
+        "output_format": "sequence_classification",
+        "prompt_fingerprint": "115049a298532be2f181edb03f766770c0db84c22aff39003fec340deaec7545",
+        "model_config_snapshot": {
+          "provider": "transformers",
+          "name": "AmirMohseni/reasoning-router-0.6b",
+          "base_url": null,
+          "temperature": null,
+          "max_tokens": null,
+          "request_timeout": null,
+          "inference": null
+        }
+      },
+      "rss": 321175552
+    },
+    {
+      "case": "greeting",
+      "expected": false,
+      "variant": "liquid",
+      "trace": {
+        "implementation": "generative",
+        "predicted_label": null,
+        "thinking_probability": null,
+        "no_thinking_probability": null,
+        "prediction_score": null,
+        "scores_calibrated": false,
+        "threshold_applied": false,
+        "confidence_threshold": null,
+        "device": null,
+        "initialization_seconds": null,
+        "prediction_seconds": null,
+        "forward_seconds": null,
+        "model_reused": null,
+        "context_mode": null,
+        "context_truncated": null,
+        "input_token_count": null,
+        "original_input_tokens": null,
+        "input_text": null,
+        "status": "completed",
+        "provider": "lmstudio",
+        "model": "liquid/lfm2.5-1.2b",
+        "actual_model": "lm_studio/liquid/lfm2.5-1.2b",
+        "decision": {
+          "requires_thinking": true
+        },
+        "skip_reason": null,
+        "fallback_reason": null,
+        "duration_seconds": 5.051350916735828,
+        "usage": {
+          "prompt_tokens": 149,
+          "completion_tokens": 9,
+          "total_tokens": 158
+        },
+        "inference_metrics": {
+          "schema_version": "1.0",
+          "requested_thinking": null,
+          "values": {
+            "input_tokens": {
+              "value": 149.0,
+              "unit": "tokens",
+              "source": "provider_reported"
+            },
+            "output_tokens": {
+              "value": 9.0,
+              "unit": "tokens",
+              "source": "provider_reported"
+            },
+            "reasoning_tokens": {
+              "value": 0.0,
+              "unit": "tokens",
+              "source": "provider_reported"
+            },
+            "end_to_end_seconds": {
+              "value": 5.051034790929407,
+              "unit": "seconds",
+              "source": "client_measured"
+            }
+          },
+          "thinking_observation": "reasoning_tokens_zero"
+        },
+        "output_text": "{\"requires_thinking\": true}",
+        "output_format": "json_schema",
+        "prompt_fingerprint": "b8777e0eb9e1ef6ae2d6dd933aa38ca043145afee1f308b0b3eb2a6b9c237818",
+        "model_config_snapshot": {
+          "provider": "lmstudio",
+          "name": "liquid/lfm2.5-1.2b",
+          "base_url": "http://127.0.0.1:1234/v1",
+          "temperature": 0.0,
+          "max_tokens": 32,
+          "request_timeout": 30.0,
+          "inference": null
+        }
+      }
+    },
+    {
+      "case": "fact",
+      "expected": false,
+      "variant": "liquid",
+      "trace": {
+        "implementation": "generative",
+        "predicted_label": null,
+        "thinking_probability": null,
+        "no_thinking_probability": null,
+        "prediction_score": null,
+        "scores_calibrated": false,
+        "threshold_applied": false,
+        "confidence_threshold": null,
+        "device": null,
+        "initialization_seconds": null,
+        "prediction_seconds": null,
+        "forward_seconds": null,
+        "model_reused": null,
+        "context_mode": null,
+        "context_truncated": null,
+        "input_token_count": null,
+        "original_input_tokens": null,
+        "input_text": null,
+        "status": "completed",
+        "provider": "lmstudio",
+        "model": "liquid/lfm2.5-1.2b",
+        "actual_model": "lm_studio/liquid/lfm2.5-1.2b",
+        "decision": {
+          "requires_thinking": true
+        },
+        "skip_reason": null,
+        "fallback_reason": null,
+        "duration_seconds": 0.16257762489840388,
+        "usage": {
+          "prompt_tokens": 150,
+          "completion_tokens": 9,
+          "total_tokens": 159
+        },
+        "inference_metrics": {
+          "schema_version": "1.0",
+          "requested_thinking": null,
+          "values": {
+            "input_tokens": {
+              "value": 150.0,
+              "unit": "tokens",
+              "source": "provider_reported"
+            },
+            "output_tokens": {
+              "value": 9.0,
+              "unit": "tokens",
+              "source": "provider_reported"
+            },
+            "reasoning_tokens": {
+              "value": 0.0,
+              "unit": "tokens",
+              "source": "provider_reported"
+            },
+            "end_to_end_seconds": {
+              "value": 0.16227770829573274,
+              "unit": "seconds",
+              "source": "client_measured"
+            }
+          },
+          "thinking_observation": "reasoning_tokens_zero"
+        },
+        "output_text": "{\"requires_thinking\": true}",
+        "output_format": "json_schema",
+        "prompt_fingerprint": "b8777e0eb9e1ef6ae2d6dd933aa38ca043145afee1f308b0b3eb2a6b9c237818",
+        "model_config_snapshot": {
+          "provider": "lmstudio",
+          "name": "liquid/lfm2.5-1.2b",
+          "base_url": "http://127.0.0.1:1234/v1",
+          "temperature": 0.0,
+          "max_tokens": 32,
+          "request_timeout": 30.0,
+          "inference": null
+        }
+      }
+    },
+    {
+      "case": "translation",
+      "expected": false,
+      "variant": "liquid",
+      "trace": {
+        "implementation": "generative",
+        "predicted_label": null,
+        "thinking_probability": null,
+        "no_thinking_probability": null,
+        "prediction_score": null,
+        "scores_calibrated": false,
+        "threshold_applied": false,
+        "confidence_threshold": null,
+        "device": null,
+        "initialization_seconds": null,
+        "prediction_seconds": null,
+        "forward_seconds": null,
+        "model_reused": null,
+        "context_mode": null,
+        "context_truncated": null,
+        "input_token_count": null,
+        "original_input_tokens": null,
+        "input_text": null,
+        "status": "completed",
+        "provider": "lmstudio",
+        "model": "liquid/lfm2.5-1.2b",
+        "actual_model": "lm_studio/liquid/lfm2.5-1.2b",
+        "decision": {
+          "requires_thinking": true
+        },
+        "skip_reason": null,
+        "fallback_reason": null,
+        "duration_seconds": 0.1445679161697626,
+        "usage": {
+          "prompt_tokens": 154,
+          "completion_tokens": 9,
+          "total_tokens": 163
+        },
+        "inference_metrics": {
+          "schema_version": "1.0",
+          "requested_thinking": null,
+          "values": {
+            "input_tokens": {
+              "value": 154.0,
+              "unit": "tokens",
+              "source": "provider_reported"
+            },
+            "output_tokens": {
+              "value": 9.0,
+              "unit": "tokens",
+              "source": "provider_reported"
+            },
+            "reasoning_tokens": {
+              "value": 0.0,
+              "unit": "tokens",
+              "source": "provider_reported"
+            },
+            "end_to_end_seconds": {
+              "value": 0.144253124948591,
+              "unit": "seconds",
+              "source": "client_measured"
+            }
+          },
+          "thinking_observation": "reasoning_tokens_zero"
+        },
+        "output_text": "{\"requires_thinking\": true}",
+        "output_format": "json_schema",
+        "prompt_fingerprint": "b8777e0eb9e1ef6ae2d6dd933aa38ca043145afee1f308b0b3eb2a6b9c237818",
+        "model_config_snapshot": {
+          "provider": "lmstudio",
+          "name": "liquid/lfm2.5-1.2b",
+          "base_url": "http://127.0.0.1:1234/v1",
+          "temperature": 0.0,
+          "max_tokens": 32,
+          "request_timeout": 30.0,
+          "inference": null
+        }
+      }
+    },
+    {
+      "case": "summary",
+      "expected": false,
+      "variant": "liquid",
+      "trace": {
+        "implementation": "generative",
+        "predicted_label": null,
+        "thinking_probability": null,
+        "no_thinking_probability": null,
+        "prediction_score": null,
+        "scores_calibrated": false,
+        "threshold_applied": false,
+        "confidence_threshold": null,
+        "device": null,
+        "initialization_seconds": null,
+        "prediction_seconds": null,
+        "forward_seconds": null,
+        "model_reused": null,
+        "context_mode": null,
+        "context_truncated": null,
+        "input_token_count": null,
+        "original_input_tokens": null,
+        "input_text": null,
+        "status": "completed",
+        "provider": "lmstudio",
+        "model": "liquid/lfm2.5-1.2b",
+        "actual_model": "lm_studio/liquid/lfm2.5-1.2b",
+        "decision": {
+          "requires_thinking": true
+        },
+        "skip_reason": null,
+        "fallback_reason": null,
+        "duration_seconds": 0.14865604182705283,
+        "usage": {
+          "prompt_tokens": 165,
+          "completion_tokens": 9,
+          "total_tokens": 174
+        },
+        "inference_metrics": {
+          "schema_version": "1.0",
+          "requested_thinking": null,
+          "values": {
+            "input_tokens": {
+              "value": 165.0,
+              "unit": "tokens",
+              "source": "provider_reported"
+            },
+            "output_tokens": {
+              "value": 9.0,
+              "unit": "tokens",
+              "source": "provider_reported"
+            },
+            "reasoning_tokens": {
+              "value": 0.0,
+              "unit": "tokens",
+              "source": "provider_reported"
+            },
+            "end_to_end_seconds": {
+              "value": 0.14828295772895217,
+              "unit": "seconds",
+              "source": "client_measured"
+            }
+          },
+          "thinking_observation": "reasoning_tokens_zero"
+        },
+        "output_text": "{\"requires_thinking\": true}",
+        "output_format": "json_schema",
+        "prompt_fingerprint": "b8777e0eb9e1ef6ae2d6dd933aa38ca043145afee1f308b0b3eb2a6b9c237818",
+        "model_config_snapshot": {
+          "provider": "lmstudio",
+          "name": "liquid/lfm2.5-1.2b",
+          "base_url": "http://127.0.0.1:1234/v1",
+          "temperature": 0.0,
+          "max_tokens": 32,
+          "request_timeout": 30.0,
+          "inference": null
+        }
+      }
+    },
+    {
+      "case": "calculation",
+      "expected": false,
+      "variant": "liquid",
+      "trace": {
+        "implementation": "generative",
+        "predicted_label": null,
+        "thinking_probability": null,
+        "no_thinking_probability": null,
+        "prediction_score": null,
+        "scores_calibrated": false,
+        "threshold_applied": false,
+        "confidence_threshold": null,
+        "device": null,
+        "initialization_seconds": null,
+        "prediction_seconds": null,
+        "forward_seconds": null,
+        "model_reused": null,
+        "context_mode": null,
+        "context_truncated": null,
+        "input_token_count": null,
+        "original_input_tokens": null,
+        "input_text": null,
+        "status": "completed",
+        "provider": "lmstudio",
+        "model": "liquid/lfm2.5-1.2b",
+        "actual_model": "lm_studio/liquid/lfm2.5-1.2b",
+        "decision": {
+          "requires_thinking": true
+        },
+        "skip_reason": null,
+        "fallback_reason": null,
+        "duration_seconds": 0.1477265409193933,
+        "usage": {
+          "prompt_tokens": 159,
+          "completion_tokens": 9,
+          "total_tokens": 168
+        },
+        "inference_metrics": {
+          "schema_version": "1.0",
+          "requested_thinking": null,
+          "values": {
+            "input_tokens": {
+              "value": 159.0,
+              "unit": "tokens",
+              "source": "provider_reported"
+            },
+            "output_tokens": {
+              "value": 9.0,
+              "unit": "tokens",
+              "source": "provider_reported"
+            },
+            "reasoning_tokens": {
+              "value": 0.0,
+              "unit": "tokens",
+              "source": "provider_reported"
+            },
+            "end_to_end_seconds": {
+              "value": 0.1473305420950055,
+              "unit": "seconds",
+              "source": "client_measured"
+            }
+          },
+          "thinking_observation": "reasoning_tokens_zero"
+        },
+        "output_text": "{\"requires_thinking\": true}",
+        "output_format": "json_schema",
+        "prompt_fingerprint": "b8777e0eb9e1ef6ae2d6dd933aa38ca043145afee1f308b0b3eb2a6b9c237818",
+        "model_config_snapshot": {
+          "provider": "lmstudio",
+          "name": "liquid/lfm2.5-1.2b",
+          "base_url": "http://127.0.0.1:1234/v1",
+          "temperature": 0.0,
+          "max_tokens": 32,
+          "request_timeout": 30.0,
+          "inference": null
+        }
+      }
+    },
+    {
+      "case": "missing",
+      "expected": false,
+      "variant": "liquid",
+      "trace": {
+        "implementation": "generative",
+        "predicted_label": null,
+        "thinking_probability": null,
+        "no_thinking_probability": null,
+        "prediction_score": null,
+        "scores_calibrated": false,
+        "threshold_applied": false,
+        "confidence_threshold": null,
+        "device": null,
+        "initialization_seconds": null,
+        "prediction_seconds": null,
+        "forward_seconds": null,
+        "model_reused": null,
+        "context_mode": null,
+        "context_truncated": null,
+        "input_token_count": null,
+        "original_input_tokens": null,
+        "input_text": null,
+        "status": "completed",
+        "provider": "lmstudio",
+        "model": "liquid/lfm2.5-1.2b",
+        "actual_model": "lm_studio/liquid/lfm2.5-1.2b",
+        "decision": {
+          "requires_thinking": true
+        },
+        "skip_reason": null,
+        "fallback_reason": null,
+        "duration_seconds": 0.17004162492230535,
+        "usage": {
+          "prompt_tokens": 153,
+          "completion_tokens": 9,
+          "total_tokens": 162
+        },
+        "inference_metrics": {
+          "schema_version": "1.0",
+          "requested_thinking": null,
+          "values": {
+            "input_tokens": {
+              "value": 153.0,
+              "unit": "tokens",
+              "source": "provider_reported"
+            },
+            "output_tokens": {
+              "value": 9.0,
+              "unit": "tokens",
+              "source": "provider_reported"
+            },
+            "reasoning_tokens": {
+              "value": 0.0,
+              "unit": "tokens",
+              "source": "provider_reported"
+            },
+            "end_to_end_seconds": {
+              "value": 0.1696738749742508,
+              "unit": "seconds",
+              "source": "client_measured"
+            }
+          },
+          "thinking_observation": "reasoning_tokens_zero"
+        },
+        "output_text": "{\"requires_thinking\": true}",
+        "output_format": "json_schema",
+        "prompt_fingerprint": "b8777e0eb9e1ef6ae2d6dd933aa38ca043145afee1f308b0b3eb2a6b9c237818",
+        "model_config_snapshot": {
+          "provider": "lmstudio",
+          "name": "liquid/lfm2.5-1.2b",
+          "base_url": "http://127.0.0.1:1234/v1",
+          "temperature": 0.0,
+          "max_tokens": 32,
+          "request_timeout": 30.0,
+          "inference": null
+        }
+      }
+    },
+    {
+      "case": "constraints",
+      "expected": true,
+      "variant": "liquid",
+      "trace": {
+        "implementation": "generative",
+        "predicted_label": null,
+        "thinking_probability": null,
+        "no_thinking_probability": null,
+        "prediction_score": null,
+        "scores_calibrated": false,
+        "threshold_applied": false,
+        "confidence_threshold": null,
+        "device": null,
+        "initialization_seconds": null,
+        "prediction_seconds": null,
+        "forward_seconds": null,
+        "model_reused": null,
+        "context_mode": null,
+        "context_truncated": null,
+        "input_token_count": null,
+        "original_input_tokens": null,
+        "input_text": null,
+        "status": "completed",
+        "provider": "lmstudio",
+        "model": "liquid/lfm2.5-1.2b",
+        "actual_model": "lm_studio/liquid/lfm2.5-1.2b",
+        "decision": {
+          "requires_thinking": true
+        },
+        "skip_reason": null,
+        "fallback_reason": null,
+        "duration_seconds": 0.16378512466326356,
+        "usage": {
+          "prompt_tokens": 244,
+          "completion_tokens": 9,
+          "total_tokens": 253
+        },
+        "inference_metrics": {
+          "schema_version": "1.0",
+          "requested_thinking": null,
+          "values": {
+            "input_tokens": {
+              "value": 244.0,
+              "unit": "tokens",
+              "source": "provider_reported"
+            },
+            "output_tokens": {
+              "value": 9.0,
+              "unit": "tokens",
+              "source": "provider_reported"
+            },
+            "reasoning_tokens": {
+              "value": 0.0,
+              "unit": "tokens",
+              "source": "provider_reported"
+            },
+            "end_to_end_seconds": {
+              "value": 0.1633387920446694,
+              "unit": "seconds",
+              "source": "client_measured"
+            }
+          },
+          "thinking_observation": "reasoning_tokens_zero"
+        },
+        "output_text": "{\"requires_thinking\": true}",
+        "output_format": "json_schema",
+        "prompt_fingerprint": "b8777e0eb9e1ef6ae2d6dd933aa38ca043145afee1f308b0b3eb2a6b9c237818",
+        "model_config_snapshot": {
+          "provider": "lmstudio",
+          "name": "liquid/lfm2.5-1.2b",
+          "base_url": "http://127.0.0.1:1234/v1",
+          "temperature": 0.0,
+          "max_tokens": 32,
+          "request_timeout": 30.0,
+          "inference": null
+        }
+      }
+    },
+    {
+      "case": "dependent",
+      "expected": true,
+      "variant": "liquid",
+      "trace": {
+        "implementation": "generative",
+        "predicted_label": null,
+        "thinking_probability": null,
+        "no_thinking_probability": null,
+        "prediction_score": null,
+        "scores_calibrated": false,
+        "threshold_applied": false,
+        "confidence_threshold": null,
+        "device": null,
+        "initialization_seconds": null,
+        "prediction_seconds": null,
+        "forward_seconds": null,
+        "model_reused": null,
+        "context_mode": null,
+        "context_truncated": null,
+        "input_token_count": null,
+        "original_input_tokens": null,
+        "input_text": null,
+        "status": "completed",
+        "provider": "lmstudio",
+        "model": "liquid/lfm2.5-1.2b",
+        "actual_model": "lm_studio/liquid/lfm2.5-1.2b",
+        "decision": {
+          "requires_thinking": true
+        },
+        "skip_reason": null,
+        "fallback_reason": null,
+        "duration_seconds": 0.16507429163902998,
+        "usage": {
+          "prompt_tokens": 211,
+          "completion_tokens": 9,
+          "total_tokens": 220
+        },
+        "inference_metrics": {
+          "schema_version": "1.0",
+          "requested_thinking": null,
+          "values": {
+            "input_tokens": {
+              "value": 211.0,
+              "unit": "tokens",
+              "source": "provider_reported"
+            },
+            "output_tokens": {
+              "value": 9.0,
+              "unit": "tokens",
+              "source": "provider_reported"
+            },
+            "reasoning_tokens": {
+              "value": 0.0,
+              "unit": "tokens",
+              "source": "provider_reported"
+            },
+            "end_to_end_seconds": {
+              "value": 0.16456312499940395,
+              "unit": "seconds",
+              "source": "client_measured"
+            }
+          },
+          "thinking_observation": "reasoning_tokens_zero"
+        },
+        "output_text": "{\"requires_thinking\": true}",
+        "output_format": "json_schema",
+        "prompt_fingerprint": "b8777e0eb9e1ef6ae2d6dd933aa38ca043145afee1f308b0b3eb2a6b9c237818",
+        "model_config_snapshot": {
+          "provider": "lmstudio",
+          "name": "liquid/lfm2.5-1.2b",
+          "base_url": "http://127.0.0.1:1234/v1",
+          "temperature": 0.0,
+          "max_tokens": 32,
+          "request_timeout": 30.0,
+          "inference": null
+        }
+      }
+    },
+    {
+      "case": "correction",
+      "expected": true,
+      "variant": "liquid",
+      "trace": {
+        "implementation": "generative",
+        "predicted_label": null,
+        "thinking_probability": null,
+        "no_thinking_probability": null,
+        "prediction_score": null,
+        "scores_calibrated": false,
+        "threshold_applied": false,
+        "confidence_threshold": null,
+        "device": null,
+        "initialization_seconds": null,
+        "prediction_seconds": null,
+        "forward_seconds": null,
+        "model_reused": null,
+        "context_mode": null,
+        "context_truncated": null,
+        "input_token_count": null,
+        "original_input_tokens": null,
+        "input_text": null,
+        "status": "completed",
+        "provider": "lmstudio",
+        "model": "liquid/lfm2.5-1.2b",
+        "actual_model": "lm_studio/liquid/lfm2.5-1.2b",
+        "decision": {
+          "requires_thinking": true
+        },
+        "skip_reason": null,
+        "fallback_reason": null,
+        "duration_seconds": 0.22526249988004565,
+        "usage": {
+          "prompt_tokens": 276,
+          "completion_tokens": 9,
+          "total_tokens": 285
+        },
+        "inference_metrics": {
+          "schema_version": "1.0",
+          "requested_thinking": null,
+          "values": {
+            "input_tokens": {
+              "value": 276.0,
+              "unit": "tokens",
+              "source": "provider_reported"
+            },
+            "output_tokens": {
+              "value": 9.0,
+              "unit": "tokens",
+              "source": "provider_reported"
+            },
+            "reasoning_tokens": {
+              "value": 0.0,
+              "unit": "tokens",
+              "source": "provider_reported"
+            },
+            "end_to_end_seconds": {
+              "value": 0.22489095898345113,
+              "unit": "seconds",
+              "source": "client_measured"
+            }
+          },
+          "thinking_observation": "reasoning_tokens_zero"
+        },
+        "output_text": "{\"requires_thinking\": true}",
+        "output_format": "json_schema",
+        "prompt_fingerprint": "b8777e0eb9e1ef6ae2d6dd933aa38ca043145afee1f308b0b3eb2a6b9c237818",
+        "model_config_snapshot": {
+          "provider": "lmstudio",
+          "name": "liquid/lfm2.5-1.2b",
+          "base_url": "http://127.0.0.1:1234/v1",
+          "temperature": 0.0,
+          "max_tokens": 32,
+          "request_timeout": 30.0,
+          "inference": null
+        }
+      }
+    },
+    {
+      "case": "result_followup",
+      "expected": false,
+      "variant": "liquid",
+      "trace": {
+        "implementation": "generative",
+        "predicted_label": null,
+        "thinking_probability": null,
+        "no_thinking_probability": null,
+        "prediction_score": null,
+        "scores_calibrated": false,
+        "threshold_applied": false,
+        "confidence_threshold": null,
+        "device": null,
+        "initialization_seconds": null,
+        "prediction_seconds": null,
+        "forward_seconds": null,
+        "model_reused": null,
+        "context_mode": null,
+        "context_truncated": null,
+        "input_token_count": null,
+        "original_input_tokens": null,
+        "input_text": null,
+        "status": "completed",
+        "provider": "lmstudio",
+        "model": "liquid/lfm2.5-1.2b",
+        "actual_model": "lm_studio/liquid/lfm2.5-1.2b",
+        "decision": {
+          "requires_thinking": true
+        },
+        "skip_reason": null,
+        "fallback_reason": null,
+        "duration_seconds": 0.15453545935451984,
+        "usage": {
+          "prompt_tokens": 195,
+          "completion_tokens": 9,
+          "total_tokens": 204
+        },
+        "inference_metrics": {
+          "schema_version": "1.0",
+          "requested_thinking": null,
+          "values": {
+            "input_tokens": {
+              "value": 195.0,
+              "unit": "tokens",
+              "source": "provider_reported"
+            },
+            "output_tokens": {
+              "value": 9.0,
+              "unit": "tokens",
+              "source": "provider_reported"
+            },
+            "reasoning_tokens": {
+              "value": 0.0,
+              "unit": "tokens",
+              "source": "provider_reported"
+            },
+            "end_to_end_seconds": {
+              "value": 0.15405991580337286,
+              "unit": "seconds",
+              "source": "client_measured"
+            }
+          },
+          "thinking_observation": "reasoning_tokens_zero"
+        },
+        "output_text": "{\"requires_thinking\": true}",
+        "output_format": "json_schema",
+        "prompt_fingerprint": "b8777e0eb9e1ef6ae2d6dd933aa38ca043145afee1f308b0b3eb2a6b9c237818",
+        "model_config_snapshot": {
+          "provider": "lmstudio",
+          "name": "liquid/lfm2.5-1.2b",
+          "base_url": "http://127.0.0.1:1234/v1",
+          "temperature": 0.0,
+          "max_tokens": 32,
+          "request_timeout": 30.0,
+          "inference": null
+        }
+      }
+    },
+    {
+      "case": "ambiguous",
+      "expected": false,
+      "variant": "liquid",
+      "trace": {
+        "implementation": "generative",
+        "predicted_label": null,
+        "thinking_probability": null,
+        "no_thinking_probability": null,
+        "prediction_score": null,
+        "scores_calibrated": false,
+        "threshold_applied": false,
+        "confidence_threshold": null,
+        "device": null,
+        "initialization_seconds": null,
+        "prediction_seconds": null,
+        "forward_seconds": null,
+        "model_reused": null,
+        "context_mode": null,
+        "context_truncated": null,
+        "input_token_count": null,
+        "original_input_tokens": null,
+        "input_text": null,
+        "status": "completed",
+        "provider": "lmstudio",
+        "model": "liquid/lfm2.5-1.2b",
+        "actual_model": "lm_studio/liquid/lfm2.5-1.2b",
+        "decision": {
+          "requires_thinking": true
+        },
+        "skip_reason": null,
+        "fallback_reason": null,
+        "duration_seconds": 0.14397587534040213,
+        "usage": {
+          "prompt_tokens": 152,
+          "completion_tokens": 9,
+          "total_tokens": 161
+        },
+        "inference_metrics": {
+          "schema_version": "1.0",
+          "requested_thinking": null,
+          "values": {
+            "input_tokens": {
+              "value": 152.0,
+              "unit": "tokens",
+              "source": "provider_reported"
+            },
+            "output_tokens": {
+              "value": 9.0,
+              "unit": "tokens",
+              "source": "provider_reported"
+            },
+            "reasoning_tokens": {
+              "value": 0.0,
+              "unit": "tokens",
+              "source": "provider_reported"
+            },
+            "end_to_end_seconds": {
+              "value": 0.14357916684821248,
+              "unit": "seconds",
+              "source": "client_measured"
+            }
+          },
+          "thinking_observation": "reasoning_tokens_zero"
+        },
+        "output_text": "{\"requires_thinking\": true}",
+        "output_format": "json_schema",
+        "prompt_fingerprint": "b8777e0eb9e1ef6ae2d6dd933aa38ca043145afee1f308b0b3eb2a6b9c237818",
+        "model_config_snapshot": {
+          "provider": "lmstudio",
+          "name": "liquid/lfm2.5-1.2b",
+          "base_url": "http://127.0.0.1:1234/v1",
+          "temperature": 0.0,
+          "max_tokens": 32,
+          "request_timeout": 30.0,
+          "inference": null
+        }
+      }
+    },
+    {
+      "case": "math",
+      "expected": true,
+      "variant": "liquid",
+      "trace": {
+        "implementation": "generative",
+        "predicted_label": null,
+        "thinking_probability": null,
+        "no_thinking_probability": null,
+        "prediction_score": null,
+        "scores_calibrated": false,
+        "threshold_applied": false,
+        "confidence_threshold": null,
+        "device": null,
+        "initialization_seconds": null,
+        "prediction_seconds": null,
+        "forward_seconds": null,
+        "model_reused": null,
+        "context_mode": null,
+        "context_truncated": null,
+        "input_token_count": null,
+        "original_input_tokens": null,
+        "input_text": null,
+        "status": "completed",
+        "provider": "lmstudio",
+        "model": "liquid/lfm2.5-1.2b",
+        "actual_model": "lm_studio/liquid/lfm2.5-1.2b",
+        "decision": {
+          "requires_thinking": true
+        },
+        "skip_reason": null,
+        "fallback_reason": null,
+        "duration_seconds": 0.16153383301571012,
+        "usage": {
+          "prompt_tokens": 217,
+          "completion_tokens": 9,
+          "total_tokens": 226
+        },
+        "inference_metrics": {
+          "schema_version": "1.0",
+          "requested_thinking": null,
+          "values": {
+            "input_tokens": {
+              "value": 217.0,
+              "unit": "tokens",
+              "source": "provider_reported"
+            },
+            "output_tokens": {
+              "value": 9.0,
+              "unit": "tokens",
+              "source": "provider_reported"
+            },
+            "reasoning_tokens": {
+              "value": 0.0,
+              "unit": "tokens",
+              "source": "provider_reported"
+            },
+            "end_to_end_seconds": {
+              "value": 0.1611282923258841,
+              "unit": "seconds",
+              "source": "client_measured"
+            }
+          },
+          "thinking_observation": "reasoning_tokens_zero"
+        },
+        "output_text": "{\"requires_thinking\": true}",
+        "output_format": "json_schema",
+        "prompt_fingerprint": "b8777e0eb9e1ef6ae2d6dd933aa38ca043145afee1f308b0b3eb2a6b9c237818",
+        "model_config_snapshot": {
+          "provider": "lmstudio",
+          "name": "liquid/lfm2.5-1.2b",
+          "base_url": "http://127.0.0.1:1234/v1",
+          "temperature": 0.0,
+          "max_tokens": 32,
+          "request_timeout": 30.0,
+          "inference": null
+        }
+      }
+    }
+  ],
+  "rss_before": 278413312,
+  "initialization_count": 1
+}

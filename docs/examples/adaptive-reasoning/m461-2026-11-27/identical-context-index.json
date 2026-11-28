@@ -1,0 +1,176 @@
+{
+  "schema_version": "1.0",
+  "purpose": "Unlabeled exact shared-message/tool context groups; full trajectories are not preference pairs",
+  "groups": {
+    "44fc1646e39fd5edf57fa9cf0344e9c56104c28ae6d0fe4715de926adc396464": [
+      {
+        "path": "verified-balanced-r1/r1-constraints-A/invocation-01.json",
+        "invocation_id": "3beb4acc-c85e-4d51-8d52-0f4e3ab5ac2c",
+        "requested_thinking": {
+          "thinking": "off"
+        },
+        "visible_response_available": true
+      },
+      {
+        "path": "verified-balanced-r1/r1-constraints-B/invocation-01.json",
+        "invocation_id": "2482cc00-d434-4c68-94cb-9c6e99cb88cd",
+        "requested_thinking": {
+          "thinking": "on"
+        },
+        "visible_response_available": true
+      },
+      {
+        "path": "verified-balanced-r1/r1-constraints-C/invocation-01.json",
+        "invocation_id": "d392beff-4458-4738-bca9-4aeffef13e58",
+        "requested_thinking": {
+          "thinking": "off"
+        },
+        "visible_response_available": true
+      },
+      {
+        "path": "verified-balanced-r1/r1-constraints-D/invocation-01.json",
+        "invocation_id": "18c63dc0-015f-465d-a430-deaa9ddcc67f",
+        "requested_thinking": {
+          "thinking": "on"
+        },
+        "visible_response_available": true
+      }
+    ],
+    "0043924deb7d049675722dc38ad2c0cdefd734e4d923cfeccb06cc638d388a7f": [
+      {
+        "path": "verified-balanced-r1/r1-corrections-A/invocation-01.json",
+        "invocation_id": "099144c2-dd6d-4e47-84fa-8ea0fd2fca15",
+        "requested_thinking": {
+          "thinking": "off"
+        },
+        "visible_response_available": true
+      },
+      {
+        "path": "verified-balanced-r1/r1-corrections-B/invocation-01.json",
+        "invocation_id": "08f2c287-d615-4367-82af-83e6cd34dba7",
+        "requested_thinking": {
+          "thinking": "on"
+        },
+        "visible_response_available": true
+      },
+      {
+        "path": "verified-balanced-r1/r1-corrections-C/invocation-01.json",
+        "invocation_id": "8e359848-5be8-4efb-8322-b675d5c2d6b9",
+        "requested_thinking": {
+          "thinking": "off"
+        },
+        "visible_response_available": true
+      },
+      {
+        "path": "verified-balanced-r1/r1-corrections-D/invocation-01.json",
+        "invocation_id": "792b5872-e9cc-4773-8169-11db708fbe15",
+        "requested_thinking": {
+          "thinking": "on"
+        },
+        "visible_response_available": true
+      }
+    ],
+    "66b8566244199052112d5e61d9198053533b4a4c4fe860a2efd0e93eb4bbd7c4": [
+      {
+        "path": "verified-balanced-r1/r1-priorities-A/invocation-01.json",
+        "invocation_id": "add3816b-820a-4984-9405-b838eafcb491",
+        "requested_thinking": {
+          "thinking": "off"
+        },
+        "visible_response_available": true
+      },
+      {
+        "path": "verified-balanced-r1/r1-priorities-B/invocation-01.json",
+        "invocation_id": "a3746810-5831-4357-80d5-d0ada965a412",
+        "requested_thinking": {
+          "thinking": "on"
+        },
+        "visible_response_available": true
+      },
+      {
+        "path": "verified-balanced-r1/r1-priorities-C/invocation-01.json",
+        "invocation_id": "00b90494-61c0-4fb7-ab3a-dd18f87f7b53",
+        "requested_thinking": {
+          "thinking": "off"
+        },
+        "visible_response_available": true
+      },
+      {
+        "path": "verified-balanced-r1/r1-priorities-D/invocation-01.json",
+        "invocation_id": "91d7dbca-a0b4-48e1-bdf9-7dbcfa11ebf1",
+        "requested_thinking": {
+          "thinking": "on"
+        },
+        "visible_response_available": true
+      }
+    ],
+    "106b20b3c9c34720dd59983c9331fd6a3a471d859e7b2a8534c95a9e53316057": [
+      {
+        "path": "verified-balanced-r1/r1-recovery-A/invocation-01.json",
+        "invocation_id": "a1135ee8-c4cb-4384-895d-ad2c01fb98a2",
+        "requested_thinking": {
+          "thinking": "off"
+        },
+        "visible_response_available": true
+      },
+      {
+        "path": "verified-balanced-r1/r1-recovery-B/invocation-01.json",
+        "invocation_id": "3101071b-4698-4091-8752-3be54e274d6b",
+        "requested_thinking": {
+          "thinking": "on"
+        },
+        "visible_response_available": true
+      },
+      {
+        "path": "verified-balanced-r1/r1-recovery-C/invocation-01.json",
+        "invocation_id": "0159a242-e014-4e58-b38d-8c71b7c264b7",
+        "requested_thinking": {
+          "thinking": "off"
+        },
+        "visible_response_available": true
+      },
+      {
+        "path": "verified-balanced-r1/r1-recovery-D/invocation-01.json",
+        "invocation_id": "d3d63cbb-517f-4b66-beb6-6ac00023f697",
+        "requested_thinking": {
+          "thinking": "on"
+        },
+        "visible_response_available": true
+      }
+    ],
+    "d56a6541ff4d62abf6d97bd2f235a15808f1c35c3127382a2c5ba9003c7b9112": [
+      {
+        "path": "verified-balanced-r1/r1-unknowns-A/invocation-01.json",
+        "invocation_id": "33888508-933f-457b-a154-83360f6cfbb4",
+        "requested_thinking": {
+          "thinking": "off"
+        },
+        "visible_response_available": true
+      },
+      {
+        "path": "verified-balanced-r1/r1-unknowns-B/invocation-01.json",
+        "invocation_id": "151ec48a-5e8a-4914-aa2f-0fb31cc9b14e",
+        "requested_thinking": {
+          "thinking": "on"
+        },
+        "visible_response_available": true
+      },
+      {
+        "path": "verified-balanced-r1/r1-unknowns-C/invocation-01.json",
+        "invocation_id": "c34f6840-202b-4fa8-94fb-45fbff3d2f19",
+        "requested_thinking": {
+          "thinking": "off"
+        },
+        "visible_response_available": true
+      },
+      {
+        "path": "verified-balanced-r1/r1-unknowns-D/invocation-01.json",
+        "invocation_id": "c05eb54e-2fac-4463-8241-093b7544c771",
+        "requested_thinking": {
+          "thinking": "on"
+        },
+        "visible_response_available": true
+      }
+    ]
+  }
+}

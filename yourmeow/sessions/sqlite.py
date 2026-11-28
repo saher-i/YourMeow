@@ -312,6 +312,17 @@ class SQLiteRepository:
                         if isinstance(record, Run):
                             record.recording_status = "partial"
                             record.error = "process_interrupted"
+                            if (
+                                record.planning
+                                and record.planning.get("router")
+                                and record.planning["router"]["status"] == "running"
+                            ):
+                                record.planning["router"]["status"] = "interrupted"
+                            if record.planning and record.planning["status"] in (
+                                "running",
+                                "routing",
+                            ):
+                                record.planning["status"] = "interrupted"
                         records.append(record)
                 offset += len(batch)
         if records:

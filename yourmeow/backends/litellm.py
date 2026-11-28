@@ -111,19 +111,55 @@ class LiteLLMBackend:
             error, (ProviderUnavailableError, RateLimitError, RequestTimeoutError)
         )
 
+    @staticmethod
+    def supports_structured_output(model) -> bool:
+        """Verified API capability, not a guarantee of semantic correctness."""
+        return model.provider in {"lmstudio", "lm_studio"}
+
+    async def run_structured(self, *, config, messages, schema):
+        return await self.run(config=config, messages=messages, tools=(), response_schema=schema)
+
     async def run(
-        self, *, config: AgentConfig, messages: Sequence[Message], tools: Sequence[ToolDefinition]
+        self,
+        *,
+        config: AgentConfig,
+        messages: Sequence[Message],
+        tools: Sequence[ToolDefinition],
+        response_schema: dict | None = None,
     ) -> AgentResponse:
         started = monotonic()
         await self._capabilities.validate(config.model)
         params = self._params(config, messages, tools)
+        if response_schema is not None:
+            if not self.supports_structured_output(config.model):
+                from ..llm.errors import ConfigurationError
+
+                raise ConfigurationError(
+                    "Schema-constrained output is not verified for this provider"
+                )
+            params["response_format"] = {
+                "type": "json_schema",
+                "json_schema": {
+                    "name": "structured_response",
+                    "strict": True,
+                    "schema": response_schema,
+                },
+            }
         for attempt in range(self._max_retries + 1):
             error = None
             try:
                 raw = await self._llm.acompletion(**params)
                 response = normalize(raw)
-                metrics = (response.inference_metrics or InferenceMetrics()).merged(
-                    client_metrics(end_to_end_seconds=monotonic() - started)
+                metrics = (
+                    (response.inference_metrics or InferenceMetrics())
+                    .merged(
+                        InferenceMetrics(
+                            requested_thinking=config.model.inference.thinking
+                            if config.model.inference
+                            else None
+                        )
+                    )
+                    .merged(client_metrics(end_to_end_seconds=monotonic() - started))
                 )
                 response = response.model_copy(update={"inference_metrics": metrics})
                 self._log(config, started, None, response)
@@ -156,7 +192,11 @@ class LiteLLMBackend:
             tokens = None
             model = None
             error = None
-            metrics = InferenceMetrics()
+            metrics = InferenceMetrics(
+                requested_thinking=config.model.inference.thinking
+                if config.model.inference
+                else None
+            )
             try:
                 provider_stream = await self._llm.acompletion(**params)
                 async for chunk in provider_stream:

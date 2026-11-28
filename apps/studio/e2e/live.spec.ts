@@ -103,13 +103,13 @@ test("unreachable model endpoint produces an actionable error", async ({
   await expect(page.getByRole("heading", { name: "NegoCat" })).toBeVisible();
   await page.getByRole("button", { name: "Settings", exact: true }).click();
   await page
-    .getByLabel("Base URL", { exact: false })
+    .getByRole("textbox", { name: "Base URL optional", exact: true })
     .fill("http://127.0.0.1:1/v1");
   await page.getByRole("button", { name: "Apply preferences" }).click();
   await page.getByRole("textbox", { name: "Message" }).fill("Hello");
   await page.getByRole("textbox", { name: "Message" }).press("Enter");
   await expect(page.locator(".turn-error")).toContainText(
-    /unavailable|timed out|failed/i,
+    /unavailable|timed out|failed|Cannot verify the requested inference mode/i,
     { timeout: 90000 },
   );
   await expect(
@@ -177,4 +177,39 @@ test("inference thinking setting and persisted metrics", async ({ page }) => {
     page.getByRole("combobox", { name: "Thinking mode" }),
   ).toHaveValue("off");
   await page.request.delete(`/api/sessions/${id}`);
+});
+
+test("Qwen-only registered settings preserve thinking overrides", async ({
+  page,
+}) => {
+  test.skip(
+    process.env.STUDIO_QWEN_ONLY !== "1",
+    "Explicit consumer availability verification",
+  );
+  await page.goto("/");
+  await expect(page.getByText("Connected", { exact: true })).toBeVisible();
+  const registration = await (
+    await page.request.get("/api/agents/negocat")
+  ).json();
+  expect(registration.allowed_models).toEqual([
+    ["lmstudio", "qwen/qwen3.5-9b"],
+  ]);
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await expect(page.getByLabel("Provider", { exact: true })).toBeDisabled();
+  await expect(
+    page.getByLabel("Model identifier", { exact: true }),
+  ).toHaveValue("qwen/qwen3.5-9b");
+  await expect(
+    page.getByLabel("Model identifier", { exact: true }),
+  ).toBeDisabled();
+  const thinking = page.getByRole("combobox", { name: "Thinking mode" });
+  await expect(thinking).toHaveValue("off");
+  await thinking.selectOption("on");
+  await expect(thinking).toHaveValue("on");
+  await page.screenshot({
+    path: "../../docs/screenshots/m461-qwen-only-settings.png",
+  });
+  await thinking.selectOption("off");
+  await page.getByRole("button", { name: "Apply preferences" }).click();
+  // No inference is requested; the balanced benchmark remains uncontended.
 });

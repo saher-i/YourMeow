@@ -1,0 +1,42 @@
+usage: studio.py [-h] [--provider {lmstudio}] [--model {qwen/qwen3.5-9b}]
+                 [--base-url BASE_URL] [--mock] [--thinking {off,on}]
+                 [--planner] [--no-planner] [--no-router]
+                 [--router-implementation {generative,classifier}]
+                 [--router-model ROUTER_MODEL]
+                 [--classifier-device {cpu,mps,auto}]
+                 [--classifier-context {latest,conversation}]
+                 [--classifier-threshold CLASSIFIER_THRESHOLD]
+                 [--router-base-url ROUTER_BASE_URL]
+                 [--planner-model PLANNER_MODEL] [--planner-thinking {off,on}]
+                 [--planner-base-url PLANNER_BASE_URL]
+                 [--session-db SESSION_DB] [--port PORT]
+                 [--frontend-dir FRONTEND_DIR]
+
+Register NegoCat in the generic local Studio. No model server is started.
+
+options:
+  -h, --help            show this help message and exit
+  --provider {lmstudio}
+  --model {qwen/qwen3.5-9b}
+  --base-url BASE_URL
+  --mock
+  --thinking {off,on}   Explicit executor override; otherwise Adaptive
+  --planner             Opt in to one advisory PlanCat call
+  --no-planner
+  --no-router
+  --router-implementation {generative,classifier}
+  --router-model ROUTER_MODEL
+  --classifier-device {cpu,mps,auto}
+  --classifier-context {latest,conversation}
+  --classifier-threshold CLASSIFIER_THRESHOLD
+  --router-base-url ROUTER_BASE_URL
+  --planner-model PLANNER_MODEL
+  --planner-thinking {off,on}
+  --planner-base-url PLANNER_BASE_URL
+  --session-db SESSION_DB
+                        Enable opt-in local recording; new chats remain
+                        temporary by default
+  --port PORT
+  --frontend-dir FRONTEND_DIR
+                        Built YourMeow Studio assets (defaults to the adjacent
+                        YourMeow checkout)

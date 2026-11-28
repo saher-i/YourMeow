@@ -285,3 +285,63 @@ describe("persistent conversations", () => {
     expect(screen.queryByText("Saved final response")).not.toBeInTheDocument();
   });
 });
+
+it("shows exhausted output budgets as a failed answer without a silent retry", async () => {
+  render(<App />);
+  await screen.findByRole("heading", { name: "Notebook" });
+  fireEvent.change(screen.getByRole("textbox", { name: "Message" }), {
+    target: { value: "question" },
+  });
+  fireEvent.keyDown(screen.getByRole("textbox", { name: "Message" }), {
+    key: "Enter",
+  });
+  const start = Socket.instance.sent[0];
+  act(() =>
+    Socket.instance.emit({
+      type: "conversation_created",
+      conversation_id: "c",
+      agent_id: "cat",
+      request_id: start.request_id,
+    }),
+  );
+  await waitFor(() => expect(Socket.instance.sent).toHaveLength(2));
+  const request = Socket.instance.sent[1];
+  act(() =>
+    Socket.instance.emit({
+      type: "runtime_event",
+      conversation_id: "c",
+      agent_id: "cat",
+      request_id: request.request_id,
+      run_id: "budget-run",
+      event: {
+        type: "run_started",
+        run_id: "budget-run",
+        agent: "Notebook",
+        model_calls: 0,
+        tool_calls: 0,
+      },
+    }),
+  );
+  act(() =>
+    Socket.instance.emit({
+      type: "runtime_event",
+      conversation_id: "c",
+      agent_id: "cat",
+      request_id: request.request_id,
+      run_id: "budget-run",
+      event: {
+        type: "run_failed",
+        run_id: "budget-run",
+        agent: "Notebook",
+        model_calls: 1,
+        tool_calls: 0,
+        error: "output_budget_exhausted",
+        result: { status: "failed", error: "output_budget_exhausted" },
+      },
+    }),
+  );
+  expect(
+    await screen.findByText(/exhausted its output-token budget/),
+  ).toBeInTheDocument();
+  expect(Socket.instance.sent).toHaveLength(2);
+});

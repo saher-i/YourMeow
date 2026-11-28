@@ -57,6 +57,17 @@ class SessionRecorder:
             self.run.tool_calls = max(self.run.tool_calls, event.tool_calls)
             full = self.policy.mode == "full"
             records = []
+            if event.planning:
+                planning = event.planning.model_dump(mode="json")
+                if not full:
+                    planning.pop("decision", None)
+                    planning.pop("output_text", None)
+                    if planning.get("router"):
+                        planning["router"].pop("output_text", None)
+                        planning["router"].pop("input_text", None)
+                self.run.planning = planning
+            if event.model_config_snapshot:
+                self.run.model_config_snapshot = event.model_config_snapshot
             invocation = self.invocations.get(event.model_calls)
             if event.type == "model_started":
                 invocation = ModelInvocation(
@@ -85,7 +96,10 @@ class SessionRecorder:
                 self.invocations[event.model_calls] = invocation
                 records.append(invocation)
             if event.type == "model_completed" and invocation:
-                invocation.status = "completed"
+                invocation.status = (
+                    "failed" if event.response and event.response.completion_issue else "completed"
+                )
+                invocation.error = event.response.completion_issue if event.response else None
                 invocation.finished_at = event.timestamp
                 invocation.duration_seconds = event.duration_seconds
                 invocation.time_to_first_token_seconds = event.time_to_first_token_seconds
@@ -193,6 +207,18 @@ class SessionRecorder:
             self.run.finished_at = now()
             self.run.duration_seconds = monotonic() - self.started
             self.run.error = error or (result.error if result else None)
+            if self.run.planning and self.run.planning["status"] in ("running", "routing"):
+                self.run.planning["status"] = (
+                    "cancelled" if status == "cancelled" else "interrupted"
+                )
+            if (
+                self.run.planning
+                and self.run.planning.get("router")
+                and self.run.planning["router"]["status"] == "running"
+            ):
+                self.run.planning["router"]["status"] = (
+                    "cancelled" if status == "cancelled" else "interrupted"
+                )
             self.run.recording_status = "partial" if self.failed else "complete"
             self.session.updated_at = now()
             records = []

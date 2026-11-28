@@ -321,7 +321,22 @@ export function Trace({
     (turn?.usageModelCalls ?? 0) === (turn?.modelCalls ?? 0)
       ? turn?.usage
       : undefined;
+  const planning =
+    recorded?.run.id === turn?.runId && recorded?.run.planning
+      ? recorded.run.planning
+      : turn?.events.filter((e) => e.planning).at(-1)?.planning;
+  const routerStatus =
+    planning?.router?.status === "running" &&
+    turn &&
+    !["running", "queued"].includes(turn.status)
+      ? turn.status
+      : planning?.router?.status;
   const labels: Record<string, string> = {
+    router_started: "Reasoning Router started",
+    router_completed: "Reasoning Router completed",
+    planning_disabled: "PlanCat disabled",
+    planner_started: "PlanCat started",
+    planner_completed: "PlanCat completed",
     run_started: "Run started",
     model_started: "Model started",
     model_completed: "Model completed",
@@ -402,6 +417,196 @@ export function Trace({
             <p className="run-id">{turn.runId || "Waiting for runtime"}</p>
             {turn.error && <p className="form-error">{turn.error}</p>}
           </div>
+          {planning?.router && (
+            <details className="invocation-card router-card">
+              <summary>
+                <span className="invocation-number">R</span>
+                <span>
+                  <strong>Reasoning Router · {routerStatus}</strong>
+                  <small>{planning.router.model}</small>
+                </span>
+                <small>{ms(planning.router.duration_seconds)}</small>
+              </summary>
+              <div className="invocation-body">
+                <p>Binary reasoning-benefit routing · no tools or plan.</p>
+                <dl className="invocation-metrics">
+                  <div>
+                    <dt>Requires thinking</dt>
+                    <dd>
+                      {planning.router.decision
+                        ? planning.router.decision.requires_thinking
+                          ? "Yes"
+                          : "No"
+                        : "Unavailable"}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Router output format</dt>
+                    <dd>
+                      {planning.router.implementation === "classifier"
+                        ? "Historical classifier"
+                        : (planning.router.route_format ?? "boolean")}
+                    </dd>
+                  </div>
+                  {planning.router.selected_route && (
+                    <div>
+                      <dt>Selected route</dt>
+                      <dd>{planning.router.selected_route}</dd>
+                    </div>
+                  )}
+                  <div>
+                    <dt>PlanCat invoked</dt>
+                    <dd>
+                      {planning.planner_invoked == null
+                        ? "Unavailable"
+                        : planning.planner_invoked
+                          ? "Yes"
+                          : "No"}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Router latency</dt>
+                    <dd>{ms(planning.router.duration_seconds)}</dd>
+                  </div>
+                  <div>
+                    <dt>Input tokens</dt>
+                    <dd>
+                      {planning.router.input_token_count ??
+                        planning.router.usage?.prompt_tokens ??
+                        "Unavailable"}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Output tokens</dt>
+                    <dd>
+                      {planning.router.usage?.completion_tokens ??
+                        "Unavailable"}
+                    </dd>
+                  </div>
+                </dl>
+                {planning.router.skip_reason && (
+                  <p>Skipped: explicit executor thinking override.</p>
+                )}
+                <p>
+                  Applied executor thinking:{" "}
+                  {planning.applied_thinking ?? "Unavailable"}
+                </p>
+                {planning.router.fallback_reason && (
+                  <p role="status">
+                    Router fallback to thinking ON:{" "}
+                    {planning.router.fallback_reason}
+                  </p>
+                )}
+              </div>
+            </details>
+          )}
+          {planning && (
+            <details className="invocation-card planner-card">
+              <summary>
+                <span className="invocation-number">P</span>
+                <span>
+                  <strong>PlanCat · {planning.status}</strong>
+                  <small>{planning.model}</small>
+                </span>
+                <small>
+                  {planning.planner_invoked === false
+                    ? "Not invoked"
+                    : ms(planning.duration_seconds)}
+                </small>
+              </summary>
+              <div className="invocation-body">
+                <p>
+                  Upfront advisory plan · not hidden reasoning or completed
+                  work.
+                </p>
+                <dl className="invocation-metrics">
+                  <div>
+                    <dt>Reasoning policy</dt>
+                    <dd>{planning.reasoning_mode}</dd>
+                  </div>
+                  <div>
+                    <dt>Recommended thinking</dt>
+                    <dd>{planning.decision?.thinking ?? "Unavailable"}</dd>
+                  </div>
+                  <div>
+                    <dt>Applied executor thinking</dt>
+                    <dd>
+                      {planning.applied_thinking ??
+                        "Provider default / unavailable"}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Planner latency</dt>
+                    <dd>
+                      {planning.planner_invoked === false
+                        ? "Not invoked"
+                        : ms(planning.duration_seconds)}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Planner tokens</dt>
+                    <dd>
+                      {planning.planner_invoked === false
+                        ? "Not invoked"
+                        : (planning.usage?.total_tokens ?? "Unavailable")}
+                    </dd>
+                  </div>
+                </dl>
+                {planning.output_text && (
+                  <details>
+                    <summary>Recorded planner output</summary>
+                    <pre className="invocation-text">
+                      {planning.output_text}
+                    </pre>
+                  </details>
+                )}
+                {planning.fallback_reason && (
+                  <p role="status">
+                    Fallback: {planning.fallback_reason}. Adaptive requests ON;
+                    explicit ON/OFF overrides win.
+                  </p>
+                )}
+                {planning.decision ? (
+                  <>
+                    <p>Complexity: {planning.decision.complexity}</p>
+                    <p>{planning.decision.justification}</p>
+                    <details>
+                      <summary>Execution checklist · advisory</summary>
+                      <ol>
+                        {planning.decision.checklist.map((item, n) => (
+                          <li key={n}>{item}</li>
+                        ))}
+                      </ol>
+                    </details>
+                    <details>
+                      <summary>Constraints</summary>
+                      <ul>
+                        {planning.decision.constraints.map((item, n) => (
+                          <li key={n}>{item}</li>
+                        ))}
+                      </ul>
+                    </details>
+                    <details>
+                      <summary>Missing information</summary>
+                      <ul>
+                        {planning.decision.missing_information.map(
+                          (item, n) => (
+                            <li key={n}>{item}</li>
+                          ),
+                        )}
+                      </ul>
+                    </details>
+                  </>
+                ) : (
+                  <p className="inspection-note">
+                    {planning.planner_invoked === false
+                      ? "Planning was skipped or disabled; no planner output was generated."
+                      : "No retained plan content under this recording mode, or no validated plan was produced."}
+                  </p>
+                )}
+              </div>
+            </details>
+          )}
           <div className="trace-views">
             <button
               aria-pressed={view === "invocations"}

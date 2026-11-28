@@ -1,0 +1,43 @@
+{
+  "yourmeow_import": "/Users/kitty333/Desktop/NegoCat/.venv/lib/python3.13/site-packages/yourmeow/__init__.py",
+  "negocat_import": "/Users/kitty333/Desktop/NegoCat/.venv/lib/python3.13/site-packages/negocat/__init__.py",
+  "router_source_matches": true,
+  "negocat_source_matches": true,
+  "defaults": {
+    "router": {
+      "route_format": "named_routes",
+      "thinking_on_description": "Requests where additional deliberation is likely to improve correctness: interacting constraints, dependent calculations, evaluating trade-offs or coordinating multiple steps.",
+      "thinking_off_description": "Requests adequately handled directly: greetings, factual questions, straightforward calculations with known inputs, simple operations or clarification of missing information.",
+      "enabled": true,
+      "model": {
+        "provider": "lmstudio",
+        "name": "arch-router-1.5b.gguf",
+        "base_url": "http://127.0.0.1:1234/v1",
+        "temperature": 0.0,
+        "max_tokens": 32,
+        "request_timeout": 15.0,
+        "inference": null
+      },
+      "timeout_seconds": 15.0
+    },
+    "enabled": false,
+    "reasoning_mode": "adaptive",
+    "model": {
+      "provider": "lmstudio",
+      "name": "qwen/qwen3.5-9b",
+      "base_url": "http://127.0.0.1:1234/v1",
+      "temperature": 0.0,
+      "max_tokens": 1024,
+      "request_timeout": 30.0,
+      "inference": {
+        "thinking": "off"
+      }
+    },
+    "timeout_seconds": 30.0
+  },
+  "removed_dependencies": {
+    "torch": true,
+    "transformers": true,
+    "safetensors": true
+  }
+}

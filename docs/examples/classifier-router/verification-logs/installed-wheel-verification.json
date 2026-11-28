@@ -1,0 +1,68 @@
+{
+  "yourmeow_import": "/Users/kitty333/Desktop/NegoCat/.venv-wheel/lib/python3.13/site-packages/yourmeow/__init__.py",
+  "negocat_import": "/Users/kitty333/Desktop/NegoCat/.venv-wheel/lib/python3.13/site-packages/negocat/__init__.py",
+  "classifier_source_matches": true,
+  "negocat_source_matches": true,
+  "router_defaults": {
+    "implementation": "classifier",
+    "classifier": {
+      "device": "cpu",
+      "revision": "cf3084ab34a0984b03ea73d3dc46c8ecaf768b2b",
+      "context_mode": "conversation",
+      "max_input_tokens": 512,
+      "confidence_threshold": null,
+      "thinking_label": "think",
+      "no_thinking_label": "no_think"
+    },
+    "enabled": true,
+    "model": {
+      "provider": "transformers",
+      "name": "AmirMohseni/reasoning-router-0.6b",
+      "base_url": null,
+      "temperature": null,
+      "max_tokens": null,
+      "request_timeout": null,
+      "inference": null
+    },
+    "timeout_seconds": 60.0
+  },
+  "planning_defaults": {
+    "router": {
+      "implementation": "classifier",
+      "classifier": {
+        "device": "cpu",
+        "revision": "cf3084ab34a0984b03ea73d3dc46c8ecaf768b2b",
+        "context_mode": "conversation",
+        "max_input_tokens": 512,
+        "confidence_threshold": null,
+        "thinking_label": "think",
+        "no_thinking_label": "no_think"
+      },
+      "enabled": true,
+      "model": {
+        "provider": "transformers",
+        "name": "AmirMohseni/reasoning-router-0.6b",
+        "base_url": null,
+        "temperature": null,
+        "max_tokens": null,
+        "request_timeout": null,
+        "inference": null
+      },
+      "timeout_seconds": 60.0
+    },
+    "enabled": false,
+    "reasoning_mode": "adaptive",
+    "model": {
+      "provider": "lmstudio",
+      "name": "qwen/qwen3.5-9b",
+      "base_url": "http://127.0.0.1:1234/v1",
+      "temperature": 0.0,
+      "max_tokens": 1024,
+      "request_timeout": 30.0,
+      "inference": {
+        "thinking": "off"
+      }
+    },
+    "timeout_seconds": 30.0
+  }
+}

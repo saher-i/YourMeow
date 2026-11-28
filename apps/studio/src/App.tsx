@@ -35,12 +35,18 @@ import { ToolCard } from "./components/ToolCard";
 import { Trace } from "./components/Trace";
 import { PreferenceLab } from "./components/preferences/PreferenceLab";
 import { Settings } from "./components/Settings";
-import type { ModelSettings } from "./types";
+import type { ModelSettings, PlanningSettings } from "./types";
 const errorMessages: Record<string, string> = {
+  output_budget_exhausted:
+    "The model exhausted its output-token budget before completing a usable answer. No automatic retry was performed.",
+  empty_model_response:
+    "The model returned no visible answer or tool request. The run was not successful.",
+  model_not_allowed_for_agent:
+    "This model is not enabled for the selected agent. Choose its registered model.",
   ConfigurationError:
     "The model or settings were rejected. Make sure the selected model is available on your server, or check its identifier, parameters, and tool support.",
   CapabilityError:
-    "This model or provider does not support a requested feature.",
+    "Cannot verify the requested inference mode. Check the selected model, server availability, endpoint, and capability support.",
   MalformedToolArgumentsError:
     "The model returned malformed tool arguments. Try a clearer request.",
   InvalidResponseError:
@@ -105,6 +111,7 @@ export function App() {
     () => localStorage.getItem("yourmeow-theme") === "dark",
   );
   const [models, setModels] = useState<Record<string, ModelSettings>>({});
+  const [plans, setPlans] = useState<Record<string, PlanningSettings>>({});
   const [cloud, setCloud] = useState<Record<string, boolean>>({});
   const [draft, setDraft] = useState("");
   const [copied, setCopied] = useState<string | null>(null);
@@ -157,7 +164,12 @@ export function App() {
       conversation?.readonly
     )
       return;
-    send(text.trim(), agent, model, cloud[agent.id] || false);
+    send(
+      text.trim(),
+      { ...agent, planning: plans[agent.id] ?? agent.planning },
+      model,
+      cloud[agent.id] || false,
+    );
     setDraft("");
     setBottom(true);
   }
@@ -829,10 +841,11 @@ export function App() {
       )}
       {settings && agent && model && (
         <Settings
-          agent={agent}
+          agent={{ ...agent, planning: plans[agent.id] ?? agent.planning }}
           model={model}
           allowCloud={cloud[agent.id] || false}
-          onApply={(m, c) => {
+          onApply={(m, c, planning) => {
+            if (planning) setPlans({ ...plans, [agent.id]: planning });
             setModels({ ...models, [agent.id]: m });
             setCloud({ ...cloud, [agent.id]: c });
           }}

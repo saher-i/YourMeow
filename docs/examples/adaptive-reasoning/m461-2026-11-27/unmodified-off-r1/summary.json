@@ -1,0 +1,37 @@
+{
+  "loop-off": {
+    "samples": 5,
+    "runtime_completed": 5,
+    "median_seconds": 46.271155749913305,
+    "p95_seconds": 62.93467324972153,
+    "tool_argument_accuracy": {
+      "correct": 22,
+      "denominator": 22
+    },
+    "invalid_tool_calls": 0,
+    "mean_reasoning_tokens": {
+      "value": 0.0,
+      "known_samples": 5
+    },
+    "mean_output_tokens": {
+      "value": 1015.4,
+      "known_samples": 5
+    },
+    "mean_model_calls": {
+      "value": 4,
+      "known_samples": 5
+    },
+    "task_success": {
+      "value": 0.2,
+      "known_samples": 5
+    },
+    "partial_success": {
+      "value": 0.8,
+      "known_samples": 5
+    },
+    "final_answer_correct": {
+      "value": 0.2,
+      "known_samples": 5
+    }
+  }
+}

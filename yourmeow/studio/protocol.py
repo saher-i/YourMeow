@@ -22,6 +22,43 @@ class PublicModel(BaseModel):
         return ModelConfig(**self.model_dump())
 
 
+class PublicRouter(BaseModel):
+    route_format: Literal["boolean", "named_routes"] = "boolean"
+    thinking_on_description: str | None = Field(default=None, min_length=1, max_length=300)
+    thinking_off_description: str | None = Field(default=None, min_length=1, max_length=300)
+    model_config = ConfigDict(extra="forbid", hide_input_in_errors=True)
+    enabled: bool = False
+    model: PublicModel
+    timeout_seconds: float = Field(default=15, gt=0, le=180, allow_inf_nan=False)
+
+    def validated(self):
+        from ..planning import RouterConfig
+
+        return RouterConfig(
+            **{**self.model_dump(exclude_none=True), "model": self.model.validated()}
+        )
+
+
+class PublicPlanning(BaseModel):
+    router: PublicRouter | None = None
+    model_config = ConfigDict(extra="forbid", hide_input_in_errors=True)
+    enabled: bool
+    reasoning_mode: Literal["adaptive", "on", "off", "configured"]
+    model: PublicModel
+    timeout_seconds: float = Field(default=30, gt=0, le=180, allow_inf_nan=False)
+
+    def validated(self):
+        from ..planning import PlanningConfig
+
+        return PlanningConfig(
+            **{
+                **self.model_dump(),
+                "model": self.model.validated(),
+                "router": self.router.validated() if self.router else None,
+            }
+        )
+
+
 class Command(BaseModel):
     model_config = ConfigDict(extra="forbid")
     request_id: str = Field(min_length=1, max_length=100)
@@ -43,6 +80,7 @@ class Send(Command):
     conversation_id: str = Field(min_length=1, max_length=100)
     message: str = Field(min_length=1, max_length=32000)
     model: PublicModel | None = None
+    planning: PublicPlanning | None = None
     allow_cloud: bool = False
 
 

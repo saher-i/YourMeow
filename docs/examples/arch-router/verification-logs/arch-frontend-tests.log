@@ -1,0 +1,13 @@
+
+> yourmeow-studio@0.1.0 test
+> vitest run
+
+
+ RUN  v4.1.12 /Users/kitty333/Desktop/YourMeow/apps/studio
+
+
+ Test Files  7 passed (7)
+      Tests  53 passed (53)
+   Start at  11:30:09
+   Duration  3.32s (transform 541ms, setup 812ms, import 1.06s, tests 3.39s, environment 5.55s)
+

@@ -1,0 +1,8 @@
+{
+  "pydantic": "2.14.4",
+  "litellm": "1.106.12",
+  "langgraph": "1.2.24",
+  "fastapi": "0.165.0",
+  "aiosqlite": "0.22.1",
+  "python": "3.13.12"
+}

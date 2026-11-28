@@ -118,6 +118,8 @@ def routes(app: FastAPI, service: PreferenceService | None, registry: AgentRegis
 
     def resolve_model(agent_id: str, model: ModelConfig) -> ModelConfig:
         registration = registered(agent_id)
+        if not registration.permits(model):
+            raise ValueError("Model is not enabled for this registered agent")
         if (model.provider, model.base_url) == (
             registration.model.provider,
             registration.model.base_url,
@@ -131,6 +133,8 @@ def routes(app: FastAPI, service: PreferenceService | None, registry: AgentRegis
     @asynccontextmanager
     async def backend(agent_id: str, model: ModelConfig):
         registration = registered(agent_id)
+        if not registration.permits(model):
+            raise ValueError("Model is not enabled for this registered agent")
         # A secret is never transferred to a changed provider or endpoint.
         if (model.provider, model.base_url) == (
             registration.model.provider,
@@ -156,7 +160,9 @@ def routes(app: FastAPI, service: PreferenceService | None, registry: AgentRegis
         for candidate_id in comparison.display_order:
             candidate = await active.required("preference_candidates", candidate_id)
             response = (
-                candidate.response.model_dump(mode="json", exclude={"model", "usage"})
+                candidate.response.model_dump(
+                    mode="json", exclude={"model", "usage", "inference_metrics"}
+                )
                 if candidate.response
                 else None
             )

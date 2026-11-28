@@ -9,10 +9,80 @@ export interface ModelSettings {
 
 export interface InferenceMetrics {
   schema_version: string;
+  requested_thinking?: "off" | "on" | null;
   values: Record<string, { value: number; unit: string; source: string }>;
   thinking_observation: string;
 }
+export interface RouterSettings {
+  route_format?: "boolean" | "named_routes";
+  thinking_on_description?: string;
+  thinking_off_description?: string;
+  enabled: boolean;
+  model: ModelSettings;
+  timeout_seconds: number;
+}
+export interface RoutingTrace {
+  route_format?: "boolean" | "named_routes";
+  selected_route?: string | null;
+  // Read-only compatibility for older records, never a selectable backend.
+  implementation?: "generative" | "classifier";
+  predicted_label?: string | null;
+  thinking_probability?: number | null;
+  no_thinking_probability?: number | null;
+  prediction_score?: number | null;
+  threshold_applied?: boolean;
+  confidence_threshold?: number | null;
+  device?: string | null;
+  initialization_seconds?: number | null;
+  prediction_seconds?: number | null;
+  forward_seconds?: number | null;
+  model_reused?: boolean | null;
+  context_mode?: string | null;
+  context_truncated?: boolean | null;
+  input_token_count?: number | null;
+  status: string;
+  model: string;
+  provider: string;
+  decision?: { requires_thinking: boolean } | null;
+  skip_reason?: string | null;
+  fallback_reason?: string | null;
+  duration_seconds?: number | null;
+  usage?: Usage | null;
+}
+export interface PlanningSettings {
+  router?: RouterSettings | null;
+  enabled: boolean;
+  reasoning_mode: "adaptive" | "on" | "off" | "configured";
+  model: ModelSettings;
+  timeout_seconds: number;
+}
+export interface PlanningTrace {
+  router?: RoutingTrace | null;
+  planner_invoked?: boolean | null;
+  output_text?: string | null;
+  status: string;
+  provider: string;
+  model: string;
+  actual_model?: string | null;
+  reasoning_mode: string;
+  applied_thinking?: string | null;
+  decision?: {
+    complexity: string;
+    thinking: string;
+    justification: string;
+    checklist: string[];
+    constraints: string[];
+    missing_information: string[];
+  } | null;
+  fallback_reason?: string | null;
+  duration_seconds?: number | null;
+  usage?: Usage | null;
+}
 export interface Agent {
+  planner_models?: ModelSettings[];
+  router_models?: ModelSettings[];
+  planning?: PlanningSettings | null;
+  allowed_models?: [string, string][] | null;
   id: string;
   name: string;
   description: string;
@@ -38,6 +108,7 @@ export interface Usage {
   total_tokens: number | null;
 }
 export interface RuntimeEvent {
+  planning?: PlanningTrace | null;
   type: string;
   run_id: string;
   agent: string;

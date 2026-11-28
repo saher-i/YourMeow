@@ -54,7 +54,12 @@ export interface Execution {
 export interface RecordedTrace {
   recording_mode: string;
   completeness: { redacted: boolean; recording_status: string };
-  run: { id: string; status: string; model_config_snapshot: ModelSettings };
+  run: {
+    id: string;
+    status: string;
+    model_config_snapshot: ModelSettings;
+    planning?: import("../types").PlanningTrace | null;
+  };
   model_invocations: Invocation[];
   tool_executions: Execution[];
   runtime_events: {

@@ -1,0 +1,12 @@
+ README.md                        | 186 +++++++++++++++++++++++++++++----
+ examples/chat.py                 |  44 ++++++--
+ examples/evaluate_reliability.py |   5 +-
+ examples/sessions.py             |  27 ++++-
+ examples/studio.py               | 138 +++++++++++++++++++++---
+ examples/verify_preferences.py   |   4 +-
+ examples/verify_sessions.py      |   4 +-
+ examples/verify_tools.py         |   4 +-
+ negocat/agent.py                 | 167 ++++++++++++++++++++++++++++-
+ pyproject.toml                   |   1 +
+ tests/test_agent.py              | 219 ++++++++++++++++++++++++++++++++++++++-
+ 11 files changed, 743 insertions(+), 56 deletions(-)

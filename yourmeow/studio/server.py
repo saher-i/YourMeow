@@ -19,6 +19,7 @@ from pydantic import ValidationError
 
 from ..core.agent import YourMeow
 from ..core.config import ModelConfig
+from ..planning import PlanningConfig
 from ..preferences import PreferenceService
 from ..runtime.models import RuntimeEvent
 from ..sessions import RecordingPolicy, SessionHandle, SessionService, StorageError
@@ -71,9 +72,11 @@ class Studio:
                 for task in [*self._tasks, *self._connections]:
                     task.cancel()
                 await asyncio.gather(*self._tasks, *self._connections, return_exceptions=True)
-                if self.preferences:
-                    await self.preferences.aclose()
-                await self.sessions.aclose()
+                try:
+                    if self.preferences:
+                        await self.preferences.aclose()
+                finally:
+                    await self.sessions.aclose()
 
         self.app = FastAPI(title="YourMeow Studio", lifespan=lifespan)
         self.app.add_middleware(
@@ -138,15 +141,32 @@ class Studio:
         name: str | None = None,
         description: str = "",
         examples: tuple[str, ...] = (),
+        allowed_models: tuple[tuple[str, str], ...] | None = None,
+        planning: PlanningConfig | None = None,
+        planner_models: tuple[ModelConfig, ...] = (),
+        router_models: tuple[ModelConfig, ...] = (),
     ) -> None:
         self.registry.register(
             AgentRegistration(
-                agent_id, name or agent_id, factory, model, description, tuple(examples)
+                agent_id,
+                name or agent_id,
+                factory,
+                model,
+                description,
+                tuple(examples),
+                allowed_models,
+                planning,
+                planner_models,
+                router_models,
             )
         )
 
         if self.preferences is not None:
             self.preferences.protect_secret(model.api_key)
+            if planning:
+                self.preferences.protect_secret(planning.model.api_key)
+                if planning.router:
+                    self.preferences.protect_secret(planning.router.model.api_key)
 
     def run(self, *, port: int = 8000) -> None:
         import uvicorn
@@ -218,6 +238,43 @@ class Studio:
                 agent = registration.factory(model)
                 if not isinstance(agent, YourMeow) or agent.runtime is None:
                     raise ValueError("Studio agents must have a runtime")
+                if registration.planning:
+                    planning = (
+                        command.planning.validated() if command.planning else registration.planning
+                    )
+                    original = registration.planning.model
+                    planning = planning.model_copy(
+                        update={
+                            "model": planning.model.model_copy(
+                                update={"request_timeout": original.request_timeout}
+                            )
+                        }
+                    )
+                    if (planning.model.provider, planning.model.base_url) == (
+                        original.provider,
+                        original.base_url,
+                    ):
+                        planning = planning.model_copy(
+                            update={
+                                "model": planning.model.model_copy(
+                                    update={"api_key": original.api_key}
+                                )
+                            }
+                        )
+                    if planning.router and registration.planning.router:
+                        original_router = registration.planning.router.model
+                        routed = planning.router.model.model_copy(
+                            update={"request_timeout": original_router.request_timeout}
+                        )
+                        if (routed.provider, routed.base_url) == (
+                            original_router.provider,
+                            original_router.base_url,
+                        ):
+                            routed = routed.model_copy(update={"api_key": original_router.api_key})
+                        planning = planning.model_copy(
+                            update={"router": planning.router.model_copy(update={"model": routed})}
+                        )
+                    agent.runtime = agent.runtime.with_planning(planning)
                 execution = self.sessions.execution(conversation.handle, agent, command.message)
                 async with aclosing(execution.stream()) as events:
                     async for event in events:
@@ -233,8 +290,34 @@ class Studio:
                                 "tool_definitions",
                                 "response",
                                 "request_provenance",
+                                "model_config_snapshot",
                             },
                         )
+                        if payload.get("planning"):
+                            payload["planning"].pop("output_text", None)
+                            if payload["planning"].get("router"):
+                                payload["planning"]["router"].pop("output_text", None)
+                                payload["planning"]["router"].pop("input_text", None)
+                            if conversation.handle.policy.mode == "metadata":
+                                payload["planning"]["decision"] = None
+                            secrets = tuple(
+                                s
+                                for s in (
+                                    *conversation.handle.policy.secrets,
+                                    registration.planning.model.api_key
+                                    if registration.planning
+                                    else None,
+                                    registration.planning.router.model.api_key
+                                    if registration.planning and registration.planning.router
+                                    else None,
+                                    agent.config.model.api_key,
+                                )
+                                if s is not None
+                            )
+                            policy = conversation.handle.policy.model_copy(
+                                update={"secrets": secrets}
+                            )
+                            payload["planning"], _ = policy.clean(payload["planning"])
                         # Complete validated calls are emitted separately. Never publish raw fragments
                         # or full graph history to the browser.
                         if event.model_event and event.model_event.type == "tool_call_delta":
@@ -384,7 +467,38 @@ class Studio:
                             model = model.model_copy(
                                 update={"request_timeout": registration.model.request_timeout}
                             )
-                            if model.provider not in LOCAL_PROVIDERS and not command.allow_cloud:
+                            if not registration.permits(model):
+                                await error(
+                                    "model_not_allowed_for_agent",
+                                    command.request_id,
+                                    conversation.id,
+                                )
+                                continue
+                            if command.planning and registration.planning is None:
+                                await error(
+                                    "planning_not_configured", command.request_id, conversation.id
+                                )
+                                continue
+                            planning = (
+                                command.planning.validated()
+                                if command.planning
+                                else registration.planning
+                            )
+                            if (
+                                model.provider not in LOCAL_PROVIDERS
+                                or (
+                                    planning
+                                    and planning.reasoning_mode == "adaptive"
+                                    and planning.router
+                                    and planning.router.enabled
+                                    and planning.router.model.provider not in LOCAL_PROVIDERS
+                                )
+                                or (
+                                    planning
+                                    and planning.enabled
+                                    and planning.model.provider not in LOCAL_PROVIDERS
+                                )
+                            ) and not command.allow_cloud:
                                 await error(
                                     "cloud_confirmation_required",
                                     command.request_id,

@@ -1,0 +1,59 @@
+{
+  "purpose": "One explicit follow-up after strengthening generic planner output instructions; original failures retained",
+  "trace": {
+    "schema_version": "1.0",
+    "status": "fallback",
+    "provider": "lmstudio",
+    "model": "liquid/lfm2.5-1.2b",
+    "actual_model": "lm_studio/liquid/lfm2.5-1.2b",
+    "output_text": "{\"complexity\": \"simple\", \"thinking\": \"Off to a good start; need clarification on the current bill amount.\", \"justification\": \"The user hasn't specified their existing monthly expense, so I should ask for that information before proceeding.\", \"checklist\": [\"Confirm current bill amount\", \"Identify target reduction goal\", \"Verify acceptable savings range\"], \"constraints\": [\"Response must be under 500 characters\", \"Only provide answers\", \"No extra tools\"], \"missing_information\": [\"Current Bill\"]}",
+    "finish_reason": "stop",
+    "prompt_fingerprint": "100961c6d2520097837802ec19aff1680708049880df675215ae0f56935d0ea5",
+    "model_config_snapshot": {
+      "provider": "lmstudio",
+      "name": "liquid/lfm2.5-1.2b",
+      "base_url": "http://127.0.0.1:1234/v1",
+      "temperature": 0.0,
+      "max_tokens": 1024,
+      "request_timeout": 30.0,
+      "inference": null
+    },
+    "reasoning_mode": "adaptive",
+    "applied_thinking": null,
+    "decision": null,
+    "fallback_reason": "invalid_planner_output",
+    "duration_seconds": 2.2527608750388026,
+    "usage": {
+      "prompt_tokens": 1858,
+      "completion_tokens": 112,
+      "total_tokens": 1970
+    },
+    "inference_metrics": {
+      "schema_version": "1.0",
+      "requested_thinking": null,
+      "values": {
+        "input_tokens": {
+          "value": 1858.0,
+          "unit": "tokens",
+          "source": "provider_reported"
+        },
+        "output_tokens": {
+          "value": 112.0,
+          "unit": "tokens",
+          "source": "provider_reported"
+        },
+        "reasoning_tokens": {
+          "value": 0.0,
+          "unit": "tokens",
+          "source": "provider_reported"
+        },
+        "end_to_end_seconds": {
+          "value": 2.252160749863833,
+          "unit": "seconds",
+          "source": "client_measured"
+        }
+      },
+      "thinking_observation": "reasoning_tokens_zero"
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "purpose": "Explicit additional model-only diagnostic of validation failure; not a hidden task retry",
+  "trace": {
+    "schema_version": "1.0",
+    "status": "fallback",
+    "provider": "lmstudio",
+    "model": "liquid/lfm2.5-1.2b",
+    "actual_model": "lm_studio/liquid/lfm2.5-1.2b",
+    "output_text": "{\n\"recommendation\": \"Clarify the current monthly bill and any target bill you wish to compare.\",\n\"thinking\": \"The user mentioned a conversation context but did not provide specific bill amounts or goals. I need the actual numbers to proceed with a meaningful comparison.\",\n\"justification\": \"To accurately evaluate savings or offers, I require the established current and target monthly bills.\",\n\"checklist\": [\n[\"Confirm current bill amount\", \"Identify target bill amount\", \"Specify negotiation goal\"], \n[\"Ensure both values are numerical and realistic\"], \n[\"Verify time horizon for comparison\"]],\n\"constraints\": [\"Missing numerical bill values\", \"Need clarification on goals\"], \n\"missing_information\": [\"Current monthly bill\", \"Target monthly bill\"]}\n}",
+    "finish_reason": "stop",
+    "prompt_fingerprint": "6af00057e32ff97ced40763ba04099e14de5ccd4194a4e8deade31544fc0043a",
+    "model_config_snapshot": {
+      "provider": "lmstudio",
+      "name": "liquid/lfm2.5-1.2b",
+      "base_url": "http://127.0.0.1:1234/v1",
+      "temperature": 0.0,
+      "max_tokens": 1024,
+      "request_timeout": 30.0,
+      "inference": null
+    },
+    "reasoning_mode": "adaptive",
+    "applied_thinking": null,
+    "decision": null,
+    "fallback_reason": "invalid_planner_output",
+    "duration_seconds": 7.656551166903228,
+    "usage": {
+      "prompt_tokens": 1716,
+      "completion_tokens": 164,
+      "total_tokens": 1880
+    },
+    "inference_metrics": {
+      "schema_version": "1.0",
+      "requested_thinking": null,
+      "values": {
+        "input_tokens": {
+          "value": 1716.0,
+          "unit": "tokens",
+          "source": "provider_reported"
+        },
+        "output_tokens": {
+          "value": 164.0,
+          "unit": "tokens",
+          "source": "provider_reported"
+        },
+        "reasoning_tokens": {
+          "value": 0.0,
+          "unit": "tokens",
+          "source": "provider_reported"
+        },
+        "end_to_end_seconds": {
+          "value": 7.655667292419821,
+          "unit": "seconds",
+          "source": "client_measured"
+        }
+      },
+      "thinking_observation": "reasoning_tokens_zero"
+    }
+  }
+}

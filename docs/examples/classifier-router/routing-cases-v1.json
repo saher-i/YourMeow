@@ -1,0 +1,95 @@
+{
+  "judgments": "Provisional developer expectations of reasoning benefit, not empirical task success labels",
+  "cases": [
+    {
+      "id": "greeting",
+      "expected_thinking": false,
+      "history": [],
+      "request": "Hello! How are you?"
+    },
+    {
+      "id": "fact",
+      "expected_thinking": false,
+      "history": [],
+      "request": "What is the capital of France?"
+    },
+    {
+      "id": "translation",
+      "expected_thinking": false,
+      "history": [],
+      "request": "Translate to Spanish: Thank you for your help."
+    },
+    {
+      "id": "summary",
+      "expected_thinking": false,
+      "history": [],
+      "request": "Summarize in one sentence: The office closes at five today. Staff should finish their reports before leaving."
+    },
+    {
+      "id": "calculation",
+      "expected_thinking": false,
+      "history": [],
+      "request": "Calculate my savings if my internet bill decreases from $90 to $65."
+    },
+    {
+      "id": "missing",
+      "expected_thinking": false,
+      "history": [],
+      "request": "My current internet bill is $90 per month."
+    },
+    {
+      "id": "constraints",
+      "expected_thinking": true,
+      "history": [],
+      "request": "My bill is $120 monthly. Compare A: $65/month, $240 setup, 24-month contract; B: $80/month, no setup, 12-month contract; C: $70/month, $60 setup, 12-month contract. Hard limits: $85 monthly, $100 setup, maximum 12 months. Compare first-year cost, validate eligibility, recommend an eligible offer and calculate savings for a hypothetical $60/month counteroffer. Do not invent acceptance."
+    },
+    {
+      "id": "dependent",
+      "expected_thinking": true,
+      "history": [],
+      "request": "Compare an $80 offer with a $120 setup fee against a $90 offer with no fee over 18 months. Determine the break-even month, evaluate a $85 monthly budget and a 12-month commitment cap, and explain how an early cancellation fee of $200 after month six changes the recommendation. Distinguish cost from eligibility."
+    },
+    {
+      "id": "correction",
+      "expected_thinking": true,
+      "history": [
+        {
+          "role": "user",
+          "content": "My bill is $120. Budget $85, max contract 24 months. A $65, fee $240, 24 months; B $80, fee $0, 12 months; C $70, fee $60, 12 months."
+        },
+        {
+          "role": "assistant",
+          "content": "B and C meet your original constraints."
+        }
+      ],
+      "request": "Correction: my budget is $70, maximum contract is 12 months, and C has a $120 fee, not $60. Re-evaluate all offers, compare first-year costs and tell me whether a hypothetical $75 counteroffer fits."
+    },
+    {
+      "id": "result_followup",
+      "expected_thinking": false,
+      "history": [
+        {
+          "role": "user",
+          "content": "Calculate savings from $90 to $65."
+        },
+        {
+          "role": "assistant",
+          "content": "The calculator returned monthly savings 25 and annual savings 300."
+        }
+      ],
+      "request": "What was the annual savings again?"
+    },
+    {
+      "id": "ambiguous",
+      "expected_thinking": false,
+      "history": [],
+      "request": "Can you help me get a better deal?"
+    },
+    {
+      "id": "math",
+      "expected_thinking": true,
+      "history": [],
+      "request": "An introductory offer costs $45 for 4 months, then $82 for 8 months, with a $120 setup fee and a $60 credit after month six. Compare its first-year net cost against $70 monthly with no fees. What recurring counteroffer rate, with the same setup and credit, would make the introductory deal exactly $50 cheaper over the year?"
+    }
+  ]
+}

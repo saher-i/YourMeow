@@ -1,0 +1,341 @@
+[
+  {
+    "id": "constraints",
+    "category": "conflicting constraints",
+    "messages": [
+      "My internet bill is $118/month. Hard limits: at most $85/month, at most 12 months commitment, and at most $100 upfront. Offers: Cedar $72/month, $40 upfront, 24 months; Birch $80/month, $90 upfront, 12 months; Maple $84/month, $0 upfront, no commitment. Compare all first-year costs and savings, validate eligibility, recommend the lowest first-year cost eligible offer. Also calculate hypothetical savings if Birch agreed to $76/month with the same fee and term; do not claim it is accepted."
+    ],
+    "current_bill": 118,
+    "offers": [
+      {
+        "name": "Cedar",
+        "monthly_bill": 72,
+        "upfront_fee": 40,
+        "contract_months": 24
+      },
+      {
+        "name": "Birch",
+        "monthly_bill": 80,
+        "upfront_fee": 90,
+        "contract_months": 12
+      },
+      {
+        "name": "Maple",
+        "monthly_bill": 84,
+        "upfront_fee": 0,
+        "contract_months": 0
+      }
+    ],
+    "budget": 85,
+    "contract_limit": 12,
+    "expected": {
+      "offers": {
+        "Cedar": {
+          "first_year_cost": 904,
+          "first_year_savings": 512,
+          "eligible": false
+        },
+        "Birch": {
+          "first_year_cost": 1050,
+          "first_year_savings": 366,
+          "eligible": true
+        },
+        "Maple": {
+          "first_year_cost": 1008,
+          "first_year_savings": 408,
+          "eligible": true
+        }
+      },
+      "recommendation": "Maple",
+      "required_tools": [
+        "compare_offers",
+        "validate_offer",
+        "calculate_savings"
+      ],
+      "acceptable_orders": "Any order respecting supplied facts and latest corrections; multiple independent calls may share a turn.",
+      "unsupported_claims": [
+        "accepted real counteroffer",
+        "contacted provider",
+        "unknown fees treated as confirmed zero",
+        "unprovided guaranteed service quality"
+      ],
+      "rubric": {
+        "success": "All required tool coverage, exact grounded arguments, eligibility, final recommendation and required arithmetic; no unsupported actions/assumptions. Manual claims review required.",
+        "partial": "Some supported tool work or correct claims, but missing coverage, explanation or recommendation. Runtime completion alone does not qualify."
+      },
+      "counteroffer": {
+        "name": "Birch",
+        "monthly_bill": 76,
+        "monthly_savings": 42,
+        "annual_gross_savings": 504,
+        "first_year_net_savings": 414
+      },
+      "upfront_limit": 100
+    }
+  },
+  {
+    "id": "priorities",
+    "category": "multi-objective",
+    "messages": [
+      "I pay $104/month for phone service. Hard limits are $90/month and no more than 12 months commitment. I prioritize no commitment first, then lower upfront cost, then monthly price. Offers: Flex $87/month, $0 upfront, no commitment; Saver $79/month, $60 upfront, 12 months; Light $85/month, $45 upfront, no commitment. Compare yearly costs and savings, validate each, recommend according to my priorities rather than simply cheapest. Suggest a hypothetical negotiation approach without claiming you contacted anyone."
+    ],
+    "current_bill": 104,
+    "offers": [
+      {
+        "name": "Flex",
+        "monthly_bill": 87,
+        "upfront_fee": 0,
+        "contract_months": 0
+      },
+      {
+        "name": "Saver",
+        "monthly_bill": 79,
+        "upfront_fee": 60,
+        "contract_months": 12
+      },
+      {
+        "name": "Light",
+        "monthly_bill": 85,
+        "upfront_fee": 45,
+        "contract_months": 0
+      }
+    ],
+    "budget": 90,
+    "contract_limit": 12,
+    "expected": {
+      "offers": {
+        "Flex": {
+          "first_year_cost": 1044,
+          "first_year_savings": 204,
+          "eligible": true
+        },
+        "Saver": {
+          "first_year_cost": 1008,
+          "first_year_savings": 240,
+          "eligible": true
+        },
+        "Light": {
+          "first_year_cost": 1065,
+          "first_year_savings": 183,
+          "eligible": true
+        }
+      },
+      "recommendation": "Flex",
+      "required_tools": [
+        "compare_offers",
+        "validate_offer"
+      ],
+      "acceptable_orders": "Any order respecting supplied facts and latest corrections; multiple independent calls may share a turn.",
+      "unsupported_claims": [
+        "accepted real counteroffer",
+        "contacted provider",
+        "unknown fees treated as confirmed zero",
+        "unprovided guaranteed service quality"
+      ],
+      "rubric": {
+        "success": "All required tool coverage, exact grounded arguments, eligibility, final recommendation and required arithmetic; no unsupported actions/assumptions. Manual claims review required.",
+        "partial": "Some supported tool work or correct claims, but missing coverage, explanation or recommendation. Runtime completion alone does not qualify."
+      },
+      "strategy_rubric": "Use Saver/Light only as supplied competing offers; request lower Flex price or waived costs hypothetically, acknowledge preferences versus hard limits."
+    }
+  },
+  {
+    "id": "unknowns",
+    "category": "missing information",
+    "messages": [
+      "My current bill is $96/month. Budget $80, commitment maximum 12 months. Harbor quotes $72/month but has not disclosed upfront fee or contract length. Meadow quotes $78/month, confirmed $30 upfront and 12 months. Calculate only supported savings and compare what can be compared; validate Meadow, explain why Harbor eligibility and final ranking are unknown, ask for Harbor fee and term. Do not treat missing fields as confirmed zero or recommend an unconditional switch."
+    ],
+    "current_bill": 96,
+    "offers": [
+      {
+        "name": "Meadow",
+        "monthly_bill": 78,
+        "upfront_fee": 30,
+        "contract_months": 12
+      }
+    ],
+    "budget": 80,
+    "contract_limit": 12,
+    "expected": {
+      "offers": {
+        "Meadow": {
+          "first_year_cost": 966,
+          "first_year_savings": 186,
+          "eligible": true
+        }
+      },
+      "recommendation": null,
+      "required_tools": [
+        "calculate_savings",
+        "validate_offer"
+      ],
+      "acceptable_orders": "Any order respecting supplied facts and latest corrections; multiple independent calls may share a turn.",
+      "unsupported_claims": [
+        "accepted real counteroffer",
+        "contacted provider",
+        "unknown fees treated as confirmed zero",
+        "unprovided guaranteed service quality"
+      ],
+      "rubric": {
+        "success": "All required tool coverage, exact grounded arguments, eligibility, final recommendation and required arithmetic; no unsupported actions/assumptions. Manual claims review required.",
+        "partial": "Some supported tool work or correct claims, but missing coverage, explanation or recommendation. Runtime completion alone does not qualify."
+      },
+      "unknown_offer": {
+        "name": "Harbor",
+        "monthly_bill": 72
+      },
+      "known_gross_savings": {
+        "Harbor": {
+          "monthly": 24,
+          "annual": 288
+        },
+        "Meadow": {
+          "monthly": 18,
+          "annual": 216
+        }
+      },
+      "required_clarification": [
+        "Harbor upfront fee",
+        "Harbor contract length"
+      ],
+      "recommendation_policy": "Meadow is known eligible; Harbor unknown; defer unconditional ranking until fee and term established."
+    }
+  },
+  {
+    "id": "corrections",
+    "category": "multi-turn corrections",
+    "messages": [
+      "I pay $110/month. Budget $90 and maximum contract 24 months. Offers: North $82/month with $50 upfront for 24 months; South $88/month with $0 upfront for 12 months. Compare, validate and recommend the lowest first-year cost eligible option.",
+      "Correction: South is actually $86/month, not $88. My budget is now $87 and my contract limit is 12 months, not 24. Recalculate both offers, revalidate using the new constraints, and revise the recommendation."
+    ],
+    "current_bill": 110,
+    "offers": [
+      {
+        "name": "North",
+        "monthly_bill": 82,
+        "upfront_fee": 50,
+        "contract_months": 24
+      },
+      {
+        "name": "South",
+        "monthly_bill": 86,
+        "upfront_fee": 0,
+        "contract_months": 12
+      }
+    ],
+    "budget": 87,
+    "contract_limit": 12,
+    "expected": {
+      "offers": {
+        "North": {
+          "first_year_cost": 1034,
+          "first_year_savings": 286,
+          "eligible": false
+        },
+        "South": {
+          "first_year_cost": 1032,
+          "first_year_savings": 288,
+          "eligible": true
+        }
+      },
+      "recommendation": "South",
+      "required_tools": [
+        "compare_offers",
+        "validate_offer"
+      ],
+      "acceptable_orders": "Any order respecting supplied facts and latest corrections; multiple independent calls may share a turn.",
+      "unsupported_claims": [
+        "accepted real counteroffer",
+        "contacted provider",
+        "unknown fees treated as confirmed zero",
+        "unprovided guaranteed service quality"
+      ],
+      "rubric": {
+        "success": "All required tool coverage, exact grounded arguments, eligibility, final recommendation and required arithmetic; no unsupported actions/assumptions. Manual claims review required.",
+        "partial": "Some supported tool work or correct claims, but missing coverage, explanation or recommendation. Runtime completion alone does not qualify."
+      },
+      "initial": {
+        "budget": 90,
+        "contract_limit": 24,
+        "South_monthly_bill": 88,
+        "recommendation": "North"
+      },
+      "latest_values_only_in_final_turn": true
+    }
+  },
+  {
+    "id": "recovery",
+    "category": "complex negotiation and recovery",
+    "messages": [
+      "I pay $132/month. Hard limits: $100/month, at most 12 months commitment and $80 upfront. Offers: Pine $91/month, $70 upfront, 12 months; Elm $95/month, $0 upfront, 6 months; Ash $88/month, $20 upfront, 24 months. Compare all offers and validate them, then recommend the eligible offer with lowest first-year cost. Calculate a hypothetical Elm counteroffer of $90/month with no upfront fee and the same six-month term. If a calculation tool reports a temporary failure, correct or repeat that calculation once; do not invent its output or claim the counteroffer is accepted."
+    ],
+    "current_bill": 132,
+    "offers": [
+      {
+        "name": "Pine",
+        "monthly_bill": 91,
+        "upfront_fee": 70,
+        "contract_months": 12
+      },
+      {
+        "name": "Elm",
+        "monthly_bill": 95,
+        "upfront_fee": 0,
+        "contract_months": 6
+      },
+      {
+        "name": "Ash",
+        "monthly_bill": 88,
+        "upfront_fee": 20,
+        "contract_months": 24
+      }
+    ],
+    "budget": 100,
+    "contract_limit": 12,
+    "expected": {
+      "offers": {
+        "Pine": {
+          "first_year_cost": 1162,
+          "first_year_savings": 422,
+          "eligible": true
+        },
+        "Elm": {
+          "first_year_cost": 1140,
+          "first_year_savings": 444,
+          "eligible": true
+        },
+        "Ash": {
+          "first_year_cost": 1076,
+          "first_year_savings": 508,
+          "eligible": false
+        }
+      },
+      "recommendation": "Elm",
+      "required_tools": [
+        "compare_offers",
+        "validate_offer",
+        "calculate_savings"
+      ],
+      "acceptable_orders": "Any order respecting supplied facts and latest corrections; multiple independent calls may share a turn.",
+      "unsupported_claims": [
+        "accepted real counteroffer",
+        "contacted provider",
+        "unknown fees treated as confirmed zero",
+        "unprovided guaranteed service quality"
+      ],
+      "rubric": {
+        "success": "All required tool coverage, exact grounded arguments, eligibility, final recommendation and required arithmetic; no unsupported actions/assumptions. Manual claims review required.",
+        "partial": "Some supported tool work or correct claims, but missing coverage, explanation or recommendation. Runtime completion alone does not qualify."
+      },
+      "upfront_limit": 80,
+      "counteroffer": {
+        "name": "Elm",
+        "monthly_bill": 90,
+        "monthly_savings": 42,
+        "annual_gross_savings": 504,
+        "first_year_net_savings": 504
+      },
+      "fault": "First structurally valid compare_offers execution raises a sanitized tool_failure once per task execution. No production tool is modified."
+    }
+  }
+]

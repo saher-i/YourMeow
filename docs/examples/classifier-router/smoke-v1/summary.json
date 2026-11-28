@@ -1,0 +1,534 @@
+[
+  {
+    "case": "greeting",
+    "run_id": "6837edfa-ab5d-4057-a1ee-95741ae3a622",
+    "status": "completed",
+    "error": null,
+    "routing": {
+      "implementation": "classifier",
+      "predicted_label": "no_think",
+      "thinking_probability": 0.20191459357738495,
+      "no_thinking_probability": 0.7980853915214539,
+      "prediction_score": 0.7980853915214539,
+      "scores_calibrated": false,
+      "threshold_applied": false,
+      "confidence_threshold": null,
+      "device": "cpu",
+      "initialization_seconds": 10.424544624984264,
+      "prediction_seconds": 0.3129251250065863,
+      "forward_seconds": 0.31192508433014154,
+      "model_reused": false,
+      "context_mode": "conversation",
+      "context_truncated": false,
+      "input_token_count": 6,
+      "original_input_tokens": 6,
+      "input_text": "Hello! How are you?",
+      "status": "completed",
+      "provider": "transformers",
+      "model": "AmirMohseni/reasoning-router-0.6b",
+      "actual_model": null,
+      "decision": {
+        "requires_thinking": false
+      },
+      "skip_reason": null,
+      "fallback_reason": null,
+      "duration_seconds": 10.738308917265385,
+      "usage": null,
+      "inference_metrics": {
+        "schema_version": "1.0",
+        "requested_thinking": null,
+        "values": {
+          "end_to_end_seconds": {
+            "value": 10.738265292253345,
+            "unit": "seconds",
+            "source": "client_measured"
+          },
+          "model_load_seconds": {
+            "value": 10.424544624984264,
+            "unit": "seconds",
+            "source": "client_measured"
+          },
+          "queue_seconds": {
+            "value": 7.595820352435112e-05,
+            "unit": "seconds",
+            "source": "client_measured"
+          },
+          "classification_seconds": {
+            "value": 0.31192508433014154,
+            "unit": "seconds",
+            "source": "client_measured"
+          },
+          "input_tokens": {
+            "value": 6.0,
+            "unit": "tokens",
+            "source": "client_measured"
+          }
+        },
+        "thinking_observation": "unverified"
+      },
+      "output_text": null,
+      "output_format": "sequence_classification",
+      "prompt_fingerprint": "0bda053b271a2d426961fe6c25ce942261e12b6dc8c61423e084dc7fa225ce68",
+      "model_config_snapshot": {
+        "provider": "transformers",
+        "name": "AmirMohseni/reasoning-router-0.6b",
+        "base_url": null,
+        "temperature": null,
+        "max_tokens": null,
+        "request_timeout": null,
+        "inference": null
+      }
+    },
+    "planner_invoked": false,
+    "applied_thinking": "off",
+    "wall_execution_seconds": 36.82334204111248,
+    "model_calls": 1,
+    "tool_calls": 0,
+    "final_response": "Hello! I'm doing well, thank you. How about you?\n\nI'm here to help you negotiate your bills and services. Whether you want to compare offers, calculate potential savings, or check if a specific deal fits your budget, just let me know what you're looking for!"
+  },
+  {
+    "case": "calculation",
+    "run_id": "bef98374-445b-4e43-a079-590078bf1971",
+    "status": "completed",
+    "error": null,
+    "routing": {
+      "implementation": "classifier",
+      "predicted_label": "no_think",
+      "thinking_probability": 0.4519839882850647,
+      "no_thinking_probability": 0.5480160117149353,
+      "prediction_score": 0.5480160117149353,
+      "scores_calibrated": false,
+      "threshold_applied": false,
+      "confidence_threshold": null,
+      "device": "cpu",
+      "initialization_seconds": 0.0,
+      "prediction_seconds": 0.4228962501510978,
+      "forward_seconds": 0.4043835406191647,
+      "model_reused": true,
+      "context_mode": "conversation",
+      "context_truncated": false,
+      "input_token_count": 17,
+      "original_input_tokens": 17,
+      "input_text": "Calculate my savings if my internet bill decreases from $90 to $65.",
+      "status": "completed",
+      "provider": "transformers",
+      "model": "AmirMohseni/reasoning-router-0.6b",
+      "actual_model": null,
+      "decision": {
+        "requires_thinking": false
+      },
+      "skip_reason": null,
+      "fallback_reason": null,
+      "duration_seconds": 0.4232575003989041,
+      "usage": null,
+      "inference_metrics": {
+        "schema_version": "1.0",
+        "requested_thinking": null,
+        "values": {
+          "end_to_end_seconds": {
+            "value": 0.42324095824733377,
+            "unit": "seconds",
+            "source": "client_measured"
+          },
+          "model_load_seconds": {
+            "value": 0.0,
+            "unit": "seconds",
+            "source": "client_measured"
+          },
+          "queue_seconds": {
+            "value": 5.554221570491791e-05,
+            "unit": "seconds",
+            "source": "client_measured"
+          },
+          "classification_seconds": {
+            "value": 0.4043835406191647,
+            "unit": "seconds",
+            "source": "client_measured"
+          },
+          "input_tokens": {
+            "value": 17.0,
+            "unit": "tokens",
+            "source": "client_measured"
+          }
+        },
+        "thinking_observation": "unverified"
+      },
+      "output_text": null,
+      "output_format": "sequence_classification",
+      "prompt_fingerprint": "07ce136594f9ff07adb0a48db30581569a88a15f44b3267331779a1c7a58b8f6",
+      "model_config_snapshot": {
+        "provider": "transformers",
+        "name": "AmirMohseni/reasoning-router-0.6b",
+        "base_url": null,
+        "temperature": null,
+        "max_tokens": null,
+        "request_timeout": null,
+        "inference": null
+      }
+    },
+    "planner_invoked": false,
+    "applied_thinking": "off",
+    "wall_execution_seconds": 5.664767290931195,
+    "model_calls": 2,
+    "tool_calls": 1,
+    "final_response": "Great news! If your internet bill decreases from $90 to $65, you would save:\n\n*   **$25 per month**\n*   **$300 per year**\n\nWould you like help figuring out how to negotiate this rate with your provider?"
+  },
+  {
+    "case": "complex_negotiation",
+    "run_id": "6309e114-5a91-44ac-a0c7-ab9aea693d6f",
+    "status": "completed",
+    "error": null,
+    "routing": {
+      "implementation": "classifier",
+      "predicted_label": "think",
+      "thinking_probability": 0.5526448488235474,
+      "no_thinking_probability": 0.44735512137413025,
+      "prediction_score": 0.5526448488235474,
+      "scores_calibrated": false,
+      "threshold_applied": false,
+      "confidence_threshold": null,
+      "device": "cpu",
+      "initialization_seconds": 0.0,
+      "prediction_seconds": 0.5512369996868074,
+      "forward_seconds": 0.5380446249619126,
+      "model_reused": true,
+      "context_mode": "conversation",
+      "context_truncated": false,
+      "input_token_count": 166,
+      "original_input_tokens": 166,
+      "input_text": "My current service bill is $120 per month. I have three confirmed offers: A costs $70 per month with a $180 upfront fee and a 24-month contract; B costs $80 per month with no upfront fee and a 12-month contract; C costs $65 per month with a $300 upfront fee and a 12-month contract. My hard constraints are at most $85 monthly and a contract no longer than 12 months. Use the available tools to compare all offers, validate eligibility, and recommend the eligible offer with the lowest first-year total cost including upfront fees. Also calculate savings for a hypothetical counteroffer of $75 monthly, no upfront fee, and 12 months. Distinguish confirmed offers from that hypothetical counteroffer.",
+      "status": "completed",
+      "provider": "transformers",
+      "model": "AmirMohseni/reasoning-router-0.6b",
+      "actual_model": null,
+      "decision": {
+        "requires_thinking": true
+      },
+      "skip_reason": null,
+      "fallback_reason": null,
+      "duration_seconds": 0.5515854577533901,
+      "usage": null,
+      "inference_metrics": {
+        "schema_version": "1.0",
+        "requested_thinking": null,
+        "values": {
+          "end_to_end_seconds": {
+            "value": 0.5515666659921408,
+            "unit": "seconds",
+            "source": "client_measured"
+          },
+          "model_load_seconds": {
+            "value": 0.0,
+            "unit": "seconds",
+            "source": "client_measured"
+          },
+          "queue_seconds": {
+            "value": 5.008280277252197e-05,
+            "unit": "seconds",
+            "source": "client_measured"
+          },
+          "classification_seconds": {
+            "value": 0.5380446249619126,
+            "unit": "seconds",
+            "source": "client_measured"
+          },
+          "input_tokens": {
+            "value": 166.0,
+            "unit": "tokens",
+            "source": "client_measured"
+          }
+        },
+        "thinking_observation": "unverified"
+      },
+      "output_text": null,
+      "output_format": "sequence_classification",
+      "prompt_fingerprint": "888aa4bc58cf3fe0174f8dc877244c80c0be48ea25fd2f4256a976f90e429f09",
+      "model_config_snapshot": {
+        "provider": "transformers",
+        "name": "AmirMohseni/reasoning-router-0.6b",
+        "base_url": null,
+        "temperature": null,
+        "max_tokens": null,
+        "request_timeout": null,
+        "inference": null
+      }
+    },
+    "planner_invoked": false,
+    "applied_thinking": "on",
+    "wall_execution_seconds": 77.8371487497352,
+    "model_calls": 3,
+    "tool_calls": 5,
+    "final_response": "\n\nBased on your constraints (max $85 monthly, max 12-month contract), here's the analysis:\n\n## Offer Validation Results\n- **Offer A ($70/month, $180 upfront, 24-month contract)**: \u274c **Invalid** - Contract exceeds your 12-month limit\n- **Offer B ($80/month, $0 upfront, 12-month contract)**: \u2705 **Valid**\n- **Offer C ($65/month, $300 upfront, 12-month contract)**: \u2705 **Valid**\n\n## Comparison of Eligible Offers\n| Offer | Monthly Bill | Upfront Fee | Contract | First-Year Cost |\n|-------|-------------|-------------|----------|-----------------|\n| B | $80 | $0 | 12 months | **$960** |\n| C | $65 | $300 | 12 months | **$1,080** |\n\n**Recommendation**: **Offer B** has the lowest first-year total cost ($960 vs $1,080).\n\n## Hypothetical Counteroffer Analysis\n- **Counteroffer**: $75/month, $0 upfront, 12 months\n- **Monthly Savings**: $45 ($120 - $75)\n- **Annual Savings**: $540\n\n**Important Note**: This counteroffer is hypothetical and not part of your confirmed offers. If negotiated successfully, it would be the best option with the lowest first-year cost ($900 total).\n\n## Summary\n- **Best confirmed offer**: Offer B ($960 first-year cost)\n- **Best hypothetical offer**: $75/month counteroffer ($900 first-year cost)\n- **Savings from current bill**: $45/month or $540/year with the $75 counteroffer\n\nWould you like me to help you negotiate for the $75 counteroffer, or would you prefer to proceed with Offer B?"
+  },
+  {
+    "case": "correction",
+    "run_id": "8dbf6171-fce1-4285-ab62-719c364803cc",
+    "status": "completed",
+    "error": null,
+    "routing": {
+      "implementation": "classifier",
+      "predicted_label": "no_think",
+      "thinking_probability": 0.43155723810195923,
+      "no_thinking_probability": 0.5684427618980408,
+      "prediction_score": 0.5684427618980408,
+      "scores_calibrated": false,
+      "threshold_applied": false,
+      "confidence_threshold": null,
+      "device": "cpu",
+      "initialization_seconds": 0.0,
+      "prediction_seconds": 5.874628167133778,
+      "forward_seconds": 5.787978874985129,
+      "model_reused": true,
+      "context_mode": "conversation",
+      "context_truncated": true,
+      "input_token_count": 509,
+      "original_input_tokens": 1344,
+      "input_text": "Conversation context:\nAssistant: \n\nBased on your constraints (max $85 monthly, max 12-month contract), here's the analysis:\n\n## Offer Validation Results\n- **Offer A ($70/month, $180 upfront, 24-month contract)**: \u274c **Invalid** - Contract exceeds your 12-month limit\n- **Offer B ($80/month, $0 upfront, 12-month contract)**: \u2705 **Valid**\n- **Offer C ($65/month, $300 upfront, 12-month contract)**: \u2705 **Valid**\n\n## Comparison of Eligible Offers\n| Offer | Monthly Bill | Upfront Fee | Contract | First-Year Cost |\n|-------|-------------|-------------|----------|-----------------|\n| B | $80 | $0 | 12 months | **$960** |\n| C | $65 | $300 | 12 months | **$1,080** |\n\n**Recommendation**: **Offer B** has the lowest first-year total cost ($960 vs $1,080).\n\n## Hypothetical Counteroffer Analysis\n- **Counteroffer**: $75/month, $0 upfront, 12 months\n- **Monthly Savings**: $45 ($120 - $75)\n- **Annual Savings**: $540\n\n**Important Note**: This counteroffer is hypothetical and not part of your confirmed offers. If negotiated successfully, it would be the best option with the lowest first-year cost ($900 total).\n\n## Summary\n- **Best confirmed offer**: Offer B ($960 first-year cost)\n- **Best hypothetical offer**: $75/month counteroffer ($900 first-year cost)\n- **Savings from current bill**: $45/month or $540/year with the $75 counteroffer\n\nWould you like me to help you negotiate for the $75 counteroffer, or would you prefer to proceed with Offer B?\n\nCurrent user request:\nCorrection: my maximum monthly budget is now $70, not $85, and offer C's upfront fee is $120, not $300. My 12-month contract limit is unchanged. Re-evaluate all the confirmed offers using the corrected information. Which eligible offer now has the lowest first-year cost? Does the hypothetical $75 counteroffer fit the revised budget? Keep confirmed and hypothetical offers separate.",
+      "status": "completed",
+      "provider": "transformers",
+      "model": "AmirMohseni/reasoning-router-0.6b",
+      "actual_model": null,
+      "decision": {
+        "requires_thinking": false
+      },
+      "skip_reason": null,
+      "fallback_reason": null,
+      "duration_seconds": 5.875608040951192,
+      "usage": null,
+      "inference_metrics": {
+        "schema_version": "1.0",
+        "requested_thinking": null,
+        "values": {
+          "end_to_end_seconds": {
+            "value": 5.87554583279416,
+            "unit": "seconds",
+            "source": "client_measured"
+          },
+          "model_load_seconds": {
+            "value": 0.0,
+            "unit": "seconds",
+            "source": "client_measured"
+          },
+          "queue_seconds": {
+            "value": 6.008287891745567e-05,
+            "unit": "seconds",
+            "source": "client_measured"
+          },
+          "classification_seconds": {
+            "value": 5.787978874985129,
+            "unit": "seconds",
+            "source": "client_measured"
+          },
+          "input_tokens": {
+            "value": 509.0,
+            "unit": "tokens",
+            "source": "client_measured"
+          }
+        },
+        "thinking_observation": "unverified"
+      },
+      "output_text": null,
+      "output_format": "sequence_classification",
+      "prompt_fingerprint": "b0f39e1724bfeb1873c84620dbfe63267290c48cf2044cf5060750a69285a6e7",
+      "model_config_snapshot": {
+        "provider": "transformers",
+        "name": "AmirMohseni/reasoning-router-0.6b",
+        "base_url": null,
+        "temperature": null,
+        "max_tokens": null,
+        "request_timeout": null,
+        "inference": null
+      }
+    },
+    "planner_invoked": false,
+    "applied_thinking": "off",
+    "wall_execution_seconds": 43.59656966710463,
+    "model_calls": 3,
+    "tool_calls": 5,
+    "final_response": "Based on your corrected constraints (max $70 monthly, max 12-month contract), here's the updated analysis:\n\n## Offer Validation Results\n- **Offer A ($70/month, $180 upfront, 24-month contract)**: \u274c **Invalid** - Contract exceeds your 12-month limit\n- **Offer B ($80/month, $0 upfront, 12-month contract)**: \u274c **Invalid** - Monthly bill exceeds your $70 budget\n- **Offer C ($65/month, $120 upfront, 12-month contract)**: \u2705 **Valid**\n\n## Comparison of Eligible Offers\n| Offer | Monthly Bill | Upfront Fee | Contract | First-Year Cost |\n|-------|-------------|-------------|----------|-----------------|\n| C | $65 | $120 | 12 months | **$900** |\n\n**Recommendation**: **Offer C** is the only eligible offer and has a first-year cost of $900.\n\n## Hypothetical Counteroffer Analysis\n- **Counteroffer**: $75/month, $0 upfront, 12 months\n- **Monthly Savings**: $45 ($120 - $75)\n- **Annual Savings**: $540\n\n**Budget Check**: The $75 monthly counteroffer **exceeds** your revised $70 monthly budget, so it is **not eligible**.\n\n## Summary\n- **Best confirmed offer**: Offer C ($900 first-year cost)\n- **Hypothetical counteroffer**: $75/month (\u274c **Not eligible** - exceeds $70 budget)\n- **Savings from current bill**: $45/month or $540/year with the $75 counteroffer (but not achievable due to budget constraint)\n\n**Conclusion**: You must proceed with **Offer C** as it's the only option that meets your budget and contract requirements. The hypothetical $75 counteroffer cannot be negotiated given your $70 monthly limit."
+  },
+  {
+    "case": "direct_greeting",
+    "run_id": "59bd06cd-749c-4bcf-9066-6f78aa08a923",
+    "status": "completed",
+    "error": null,
+    "routing": {
+      "implementation": "classifier",
+      "predicted_label": null,
+      "thinking_probability": null,
+      "no_thinking_probability": null,
+      "prediction_score": null,
+      "scores_calibrated": false,
+      "threshold_applied": false,
+      "confidence_threshold": null,
+      "device": null,
+      "initialization_seconds": null,
+      "prediction_seconds": null,
+      "forward_seconds": null,
+      "model_reused": null,
+      "context_mode": null,
+      "context_truncated": null,
+      "input_token_count": null,
+      "original_input_tokens": null,
+      "input_text": null,
+      "status": "disabled",
+      "provider": "transformers",
+      "model": "AmirMohseni/reasoning-router-0.6b",
+      "actual_model": null,
+      "decision": null,
+      "skip_reason": null,
+      "fallback_reason": null,
+      "duration_seconds": null,
+      "usage": null,
+      "inference_metrics": null,
+      "output_text": null,
+      "output_format": "prompt_validation",
+      "prompt_fingerprint": null,
+      "model_config_snapshot": null
+    },
+    "planner_invoked": false,
+    "applied_thinking": "off",
+    "wall_execution_seconds": 2.6011105831712484,
+    "model_calls": 1,
+    "tool_calls": 0,
+    "final_response": "Hello! I'm doing well, thank you. How about you?\n\nI'm here to help you negotiate your bills and services. Whether you want to compare offers, calculate potential savings, or check if a specific deal fits your budget, just let me know what you're looking for!"
+  },
+  {
+    "case": "direct_calculation",
+    "run_id": "cadd8fc7-1754-438d-ae0a-3ef86269658e",
+    "status": "completed",
+    "error": null,
+    "routing": {
+      "implementation": "classifier",
+      "predicted_label": null,
+      "thinking_probability": null,
+      "no_thinking_probability": null,
+      "prediction_score": null,
+      "scores_calibrated": false,
+      "threshold_applied": false,
+      "confidence_threshold": null,
+      "device": null,
+      "initialization_seconds": null,
+      "prediction_seconds": null,
+      "forward_seconds": null,
+      "model_reused": null,
+      "context_mode": null,
+      "context_truncated": null,
+      "input_token_count": null,
+      "original_input_tokens": null,
+      "input_text": null,
+      "status": "disabled",
+      "provider": "transformers",
+      "model": "AmirMohseni/reasoning-router-0.6b",
+      "actual_model": null,
+      "decision": null,
+      "skip_reason": null,
+      "fallback_reason": null,
+      "duration_seconds": null,
+      "usage": null,
+      "inference_metrics": null,
+      "output_text": null,
+      "output_format": "prompt_validation",
+      "prompt_fingerprint": null,
+      "model_config_snapshot": null
+    },
+    "planner_invoked": false,
+    "applied_thinking": "off",
+    "wall_execution_seconds": 5.366696665994823,
+    "model_calls": 2,
+    "tool_calls": 1,
+    "final_response": "Great news! If your internet bill decreases from $90 to $65, you would save:\n\n*   **$25 per month**\n*   **$300 per year**\n\nWould you like help figuring out how to negotiate for this lower rate?"
+  },
+  {
+    "case": "direct_on_greeting",
+    "run_id": "690f62a8-d415-41b7-817a-2b8e728b09ae",
+    "status": "completed",
+    "error": null,
+    "routing": {
+      "implementation": "classifier",
+      "predicted_label": null,
+      "thinking_probability": null,
+      "no_thinking_probability": null,
+      "prediction_score": null,
+      "scores_calibrated": false,
+      "threshold_applied": false,
+      "confidence_threshold": null,
+      "device": null,
+      "initialization_seconds": null,
+      "prediction_seconds": null,
+      "forward_seconds": null,
+      "model_reused": null,
+      "context_mode": null,
+      "context_truncated": null,
+      "input_token_count": null,
+      "original_input_tokens": null,
+      "input_text": null,
+      "status": "disabled",
+      "provider": "transformers",
+      "model": "AmirMohseni/reasoning-router-0.6b",
+      "actual_model": null,
+      "decision": null,
+      "skip_reason": null,
+      "fallback_reason": null,
+      "duration_seconds": null,
+      "usage": null,
+      "inference_metrics": null,
+      "output_text": null,
+      "output_format": "prompt_validation",
+      "prompt_fingerprint": null,
+      "model_config_snapshot": null
+    },
+    "planner_invoked": false,
+    "applied_thinking": "on",
+    "wall_execution_seconds": 5.406450500246137,
+    "model_calls": 1,
+    "tool_calls": 0,
+    "final_response": "\n\nHello! I'm doing well, thank you for asking! I'm here to help you with bill negotiations and savings strategies. \n\nIs there something specific you'd like to work on today? Whether it's comparing service offers, calculating potential savings, or checking if an offer fits your budget, I'm ready to assist!"
+  },
+  {
+    "case": "direct_on_calculation",
+    "run_id": "362cdb63-89d5-4beb-bb36-d1a47fc9dbf8",
+    "status": "completed",
+    "error": null,
+    "routing": {
+      "implementation": "classifier",
+      "predicted_label": null,
+      "thinking_probability": null,
+      "no_thinking_probability": null,
+      "prediction_score": null,
+      "scores_calibrated": false,
+      "threshold_applied": false,
+      "confidence_threshold": null,
+      "device": null,
+      "initialization_seconds": null,
+      "prediction_seconds": null,
+      "forward_seconds": null,
+      "model_reused": null,
+      "context_mode": null,
+      "context_truncated": null,
+      "input_token_count": null,
+      "original_input_tokens": null,
+      "input_text": null,
+      "status": "disabled",
+      "provider": "transformers",
+      "model": "AmirMohseni/reasoning-router-0.6b",
+      "actual_model": null,
+      "decision": null,
+      "skip_reason": null,
+      "fallback_reason": null,
+      "duration_seconds": null,
+      "usage": null,
+      "inference_metrics": null,
+      "output_text": null,
+      "output_format": "prompt_validation",
+      "prompt_fingerprint": null,
+      "model_config_snapshot": null
+    },
+    "planner_invoked": false,
+    "applied_thinking": "on",
+    "wall_execution_seconds": 10.477779375389218,
+    "model_calls": 2,
+    "tool_calls": 1,
+    "final_response": "\n\nGreat! If your internet bill decreases from $90 to $65, you would save:\n\n*   **$25 per month**\n*   **$300 per year**\n\nWould you like me to help you find ways to negotiate this lower rate with your current provider, or do you have other offers you'd like me to compare?"
+  }
+]

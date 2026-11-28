@@ -1,0 +1,28 @@
+[
+  {
+    "run_id": "44ead158-650f-4f25-9a6f-5600e9ea4b7f",
+    "planner_started_events": 1,
+    "planner_completed_events": 1,
+    "status": "completed",
+    "duration_seconds": 26.766882749740034,
+    "planning_seconds": 1.9943820000626147,
+    "applied_thinking": "off",
+    "tool_calls": 0
+  },
+  {
+    "run_id": "09b59e64-81b9-4b1c-af36-66371e20c727",
+    "planner_started_events": 1,
+    "planner_completed_events": 1,
+    "status": "completed",
+    "duration_seconds": 7.4007179997861385,
+    "planning_seconds": 1.9808014170266688,
+    "applied_thinking": "off",
+    "tool_calls": 1,
+    "actual_tool_result": {
+      "annual_savings": 300,
+      "monthly_savings": 25
+    },
+    "tool_call_id": "391676935",
+    "result_in_next_invocation": true
+  }
+]

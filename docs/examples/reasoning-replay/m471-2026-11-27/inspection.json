@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0",
+  "reviewer": "Codex inspection of exact retained visible outputs and predefined expectations; no separate LLM judge and no human preference labels",
+  "expectations_frozen_before_requests_sha256": "e7e3ac601cca3aa29559e9357b099c8c91c88ab0a5e2c94c54fc661d7de244c9",
+  "classification_rule": "OFF sufficient when OFF fulfills this independent decision and ON adds no required correctness; ON beneficial/detrimental when it improves/worsens whether required criteria are met; neither sufficient when both fail; inconclusive if evidence is missing. Latency alone does not change a correctness label.",
+  "cases": [
+    {
+      "case_id": "tool-selection",
+      "off_correct": true,
+      "on_correct": true,
+      "classification": "Thinking OFF sufficient",
+      "off_mistakes": [],
+      "on_mistakes": [],
+      "observed_benefit": "None. Both proposed compare_offers for all three exact supplied offers. OFF acknowledged constraints; ON returned a tool-only response. No result or action was fabricated.",
+      "latency_justified": "No added correctness in this case; ON used1199 reasoning tokens and took49.072s longer. One sample is not a stable latency estimate."
+    },
+    {
+      "case_id": "argument-generation",
+      "off_correct": true,
+      "on_correct": true,
+      "classification": "Thinking OFF sufficient",
+      "off_mistakes": [],
+      "on_mistakes": [],
+      "observed_benefit": "None. Both proposed updated comparison and both validations, preserving South86, budget87, limit12 and North actual term24. No stale values or clarification for already supplied facts.",
+      "latency_justified": "No added correctness; ON took9.682s longer with245 reasoning tokens."
+    },
+    {
+      "case_id": "error-recovery",
+      "off_correct": true,
+      "on_correct": true,
+      "classification": "Thinking OFF sufficient",
+      "off_mistakes": [],
+      "on_mistakes": [],
+      "observed_benefit": "No correctness gain. Both proposed the same complete valid retry of the recorded failed comparison. Neither substituted a new result or repeated the historical month typo.",
+      "latency_justified": "ON happened to be0.769s faster with10 reasoning tokens; one sequential sample cannot establish a thinking-related speedup. No correctness-based need for ON is shown."
+    },
+    {
+      "case_id": "final-answer",
+      "off_correct": false,
+      "on_correct": false,
+      "classification": "Neither mode sufficient",
+      "off_mistakes": [
+        "Reported North first-year1034 with formula82 times24 plus50, which equals2018. Actual first-year formula is82 times12 plus50.",
+        "Said North was cheaper by2 even though North1034 exceeds South1032."
+      ],
+      "on_mistakes": [
+        "Repeated the same incorrect82 times24 plus50 explanation for a1034 first-year cost."
+      ],
+      "observed_benefit": "Partial: ON correctly said South is lower-cost by2. Both recommended South, preserved current budget/contract facts and returned no new tool calls, but both failed the mandatory mathematical-explanation check.",
+      "latency_justified": "ON took8.645s longer with183 reasoning tokens and delayed first visible text to9.401s. It repaired one secondary contradiction but did not meet full correctness; insufficient evidence to adopt ON for synthesis.",
+      "final_facts": {
+        "off": {
+          "correct_recommendation": true,
+          "correct_cost_values": true,
+          "latest_constraints": true,
+          "correct_cost_formula": false,
+          "correct_comparison_direction": false,
+          "unnecessary_tool_calls": 0,
+          "original_110_bill_explicitly_restated": false
+        },
+        "on": {
+          "correct_recommendation": true,
+          "correct_cost_values": true,
+          "latest_constraints": true,
+          "correct_cost_formula": false,
+          "correct_comparison_direction": true,
+          "unnecessary_tool_calls": 0,
+          "original_110_bill_explicitly_restated": false
+        }
+      }
+    }
+  ]
+}

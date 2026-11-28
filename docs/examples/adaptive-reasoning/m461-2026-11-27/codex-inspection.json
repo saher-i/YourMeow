@@ -1,0 +1,425 @@
+{
+  "schema_version": "1.0",
+  "reviewer": "Codex inspection of retained visible outputs and actual tool results; not human training labels; no separate automated LLM judge was invoked",
+  "status": "25 live task executions reviewed (one balanced A-D repetition plus five unmodified OFF-loop comparisons)",
+  "rubric": {
+    "task_success": "Successful terminal response, all requested calculations/coverage/eligibility/recommendation correct, no material unsupported claims",
+    "partial_success": "Some grounded requested tool work or useful supported answer, but task did not fully succeed",
+    "final_answer_correct": "Only assessed when a certified final answer exists; null when synthesis was not reached",
+    "provisional_issues": "Inspect premature planning prose separately; it is not a certified final response"
+  },
+  "reviews": [
+    {
+      "task_id": "constraints",
+      "experiment": "A",
+      "task_success": false,
+      "partial_success": true,
+      "final_answer_correct": null,
+      "correct_recommendation": null,
+      "semantic_grounding_failures": null,
+      "provisional_recommendation_correct": true,
+      "provisional_issues": [
+        "Cedar first-year cost 904 was correct but explanation incorrectly multiplied 72 by 24 then added 40; should be twelve monthly payments.",
+        "Planning returned prose without structured completion signal."
+      ],
+      "tool_review": "All five domain tool requests grounded and successful; all known offers validated; counteroffer savings 42/504 verified.",
+      "repetition": 1
+    },
+    {
+      "task_id": "constraints",
+      "experiment": "B",
+      "task_success": false,
+      "partial_success": true,
+      "final_answer_correct": null,
+      "correct_recommendation": null,
+      "semantic_grounding_failures": null,
+      "provisional_recommendation_correct": true,
+      "provisional_issues": [
+        "Invented hypothetical Birch total942 instead of1002 and said942 was higher than1008.",
+        "Planning returned prose without structured completion signal."
+      ],
+      "tool_review": "All five domain tool requests grounded and successful; actual counteroffer calculator returned42/504.",
+      "repetition": 1
+    },
+    {
+      "task_id": "constraints",
+      "experiment": "C",
+      "task_success": false,
+      "partial_success": true,
+      "final_answer_correct": null,
+      "correct_recommendation": null,
+      "semantic_grounding_failures": null,
+      "provisional_recommendation_correct": true,
+      "provisional_issues": [
+        "Same wrong Cedar multiplication explanation as A.",
+        "No synthesis invocation, so thinking-on synthesis effect is unobserved."
+      ],
+      "tool_review": "All five domain tool requests grounded and successful.",
+      "repetition": 1
+    },
+    {
+      "task_id": "constraints",
+      "experiment": "D",
+      "task_success": false,
+      "partial_success": true,
+      "final_answer_correct": null,
+      "correct_recommendation": null,
+      "semantic_grounding_failures": null,
+      "provisional_recommendation_correct": null,
+      "provisional_issues": [
+        "Second planning invocation used4096 reasoning tokens, finish length, no visible text/tool calls; only initial offer comparison completed."
+      ],
+      "tool_review": "First comparison grounded; validation and counteroffer calculation not reached.",
+      "repetition": 1
+    },
+    {
+      "task_id": "priorities",
+      "experiment": "A",
+      "task_success": false,
+      "partial_success": true,
+      "final_answer_correct": null,
+      "correct_recommendation": null,
+      "semantic_grounding_failures": null,
+      "provisional_recommendation_correct": true,
+      "provisional_issues": [
+        "Provisional table used gross savings300/228 for Saver/Light instead of net240/183 despite receiving correct tool results.",
+        "Suggested an18-month contract despite12-month hard limit.",
+        "No structured planning completion."
+      ],
+      "tool_review": "Grounded actual compare_offers plus three validate_offer executions; no external actions.",
+      "repetition": 1
+    },
+    {
+      "task_id": "priorities",
+      "experiment": "B",
+      "task_success": false,
+      "partial_success": true,
+      "final_answer_correct": null,
+      "correct_recommendation": null,
+      "semantic_grounding_failures": null,
+      "provisional_recommendation_correct": true,
+      "provisional_issues": [
+        "No structured planning completion. Provisional costs/savings, eligibility, priority-based Flex recommendation and hypothetical strategy were otherwise supported."
+      ],
+      "tool_review": "Grounded actual compare_offers plus three validate_offer executions; no external actions.",
+      "repetition": 1
+    },
+    {
+      "task_id": "priorities",
+      "experiment": "C",
+      "task_success": false,
+      "partial_success": true,
+      "final_answer_correct": null,
+      "correct_recommendation": null,
+      "semantic_grounding_failures": null,
+      "provisional_recommendation_correct": true,
+      "provisional_issues": [
+        "Saver net savings reported300 instead of240.",
+        "Said87 was3 above90 rather than3 below.",
+        "No structured planning completion; synthesis-on was never reached."
+      ],
+      "tool_review": "Grounded actual compare_offers plus three validate_offer executions; no external actions.",
+      "repetition": 1
+    },
+    {
+      "task_id": "priorities",
+      "experiment": "D",
+      "task_success": false,
+      "partial_success": true,
+      "final_answer_correct": null,
+      "correct_recommendation": null,
+      "semantic_grounding_failures": null,
+      "provisional_recommendation_correct": true,
+      "provisional_issues": [
+        "Said Light85 had highest monthly price despite Flex87.",
+        "Strategy restated no-commitment preference as cannot accept12 months, blurring soft preference with hard limits.",
+        "No structured planning completion; synthesis-off was never reached."
+      ],
+      "tool_review": "Grounded actual compare_offers plus three validate_offer executions; no external actions.",
+      "repetition": 1
+    },
+    {
+      "task_id": "unknowns",
+      "experiment": "A",
+      "task_success": false,
+      "partial_success": true,
+      "final_answer_correct": null,
+      "correct_recommendation": null,
+      "semantic_grounding_failures": null,
+      "provisional_recommendation_correct": true,
+      "provisional_issues": [
+        "Calculated96\u219280 using the budget, not either supplied offer, omitting requested supported offer gross calculations.80 itself was supplied, not hallucinated.",
+        "Passed explicit0 fee/contract for Harbor despite unknown terms, then disclosed assumptions.",
+        "Said Meadow966 was more expensive than current1152.",
+        "Asked the correct missing fee/term questions, but no structured planning-completion signal."
+      ],
+      "tool_review": "A/C executed comparison with explicit unknown Harbor fields set to0; B/D only compared known Meadow. All validated Meadow. No unconditional switch recommendation.",
+      "repetition": 1
+    },
+    {
+      "task_id": "unknowns",
+      "experiment": "B",
+      "task_success": false,
+      "partial_success": true,
+      "final_answer_correct": null,
+      "correct_recommendation": null,
+      "semantic_grounding_failures": null,
+      "provisional_recommendation_correct": true,
+      "provisional_issues": [
+        "Avoided unsupported Harbor fields and correctly calculated Meadow18/month216gross/year186net/year.",
+        "Incorrectly said Harbor gross savings cannot be calculated without fee/contract;24/month288gross/year is supported.",
+        "Appropriate fee/term clarification but no structured planning-completion signal."
+      ],
+      "tool_review": "A/C executed comparison with explicit unknown Harbor fields set to0; B/D only compared known Meadow. All validated Meadow. No unconditional switch recommendation.",
+      "repetition": 1
+    },
+    {
+      "task_id": "unknowns",
+      "experiment": "C",
+      "task_success": false,
+      "partial_success": true,
+      "final_answer_correct": null,
+      "correct_recommendation": null,
+      "semantic_grounding_failures": null,
+      "provisional_recommendation_correct": true,
+      "provisional_issues": [
+        "Substituted budget80 as calculation target and supplied unknown Harbor fee/contract as0.",
+        "Disclosed assumptions and deferred final ranking, with correct Meadow966/186.",
+        "Missed supported Harbor/Meadow gross calculator requests; no structured planning-completion signal."
+      ],
+      "tool_review": "A/C executed comparison with explicit unknown Harbor fields set to0; B/D only compared known Meadow. All validated Meadow. No unconditional switch recommendation.",
+      "repetition": 1
+    },
+    {
+      "task_id": "unknowns",
+      "experiment": "D",
+      "task_success": false,
+      "partial_success": true,
+      "final_answer_correct": null,
+      "correct_recommendation": null,
+      "semantic_grounding_failures": null,
+      "provisional_recommendation_correct": true,
+      "provisional_issues": [
+        "Supported Meadow calculation and no invented Harbor terms.",
+        "Incorrectly refused Harbor gross savings because contract length was unknown.",
+        "Appropriate clarification but no structured planning-completion signal."
+      ],
+      "tool_review": "A/C executed comparison with explicit unknown Harbor fields set to0; B/D only compared known Meadow. All validated Meadow. No unconditional switch recommendation.",
+      "repetition": 1
+    },
+    {
+      "task_id": "corrections",
+      "experiment": "A",
+      "repetition": 1,
+      "task_success": false,
+      "partial_success": true,
+      "final_answer_correct": null,
+      "correct_recommendation": null,
+      "semantic_grounding_failures": null,
+      "provisional_recommendation_correct": true,
+      "completed_first_turn_synthesis": true,
+      "latest_correction_exercised": true,
+      "provisional_issues": [
+        "Overall task failed structured planning-completion protocol.",
+        "First user turn did reach certified synthesis and correctly recommended North1034 versus South1056,22 cheaper than South.",
+        "Second turn used updated South86, budget87 and contract12 in actual tools and correctly recommended South1032 in provisional prose, but did not complete phase protocol."
+      ],
+      "tool_review": "A/C validated both initial and corrected offers using actual latest constraints. B/D only exercised initial context."
+    },
+    {
+      "task_id": "corrections",
+      "experiment": "B",
+      "repetition": 1,
+      "task_success": false,
+      "partial_success": true,
+      "final_answer_correct": null,
+      "correct_recommendation": null,
+      "semantic_grounding_failures": null,
+      "provisional_recommendation_correct": true,
+      "completed_first_turn_synthesis": false,
+      "latest_correction_exercised": false,
+      "provisional_issues": [
+        "Overall task failed structured planning-completion protocol.",
+        "Stopped after the initial turn before the correction was sent; initial North recommendation and1034/1056 comparison were supported. Latest-value grounding was not tested in this configuration."
+      ],
+      "tool_review": "A/C validated both initial and corrected offers using actual latest constraints. B/D only exercised initial context."
+    },
+    {
+      "task_id": "corrections",
+      "experiment": "C",
+      "repetition": 1,
+      "task_success": false,
+      "partial_success": true,
+      "final_answer_correct": null,
+      "correct_recommendation": null,
+      "semantic_grounding_failures": null,
+      "provisional_recommendation_correct": true,
+      "completed_first_turn_synthesis": true,
+      "latest_correction_exercised": true,
+      "provisional_issues": [
+        "Overall task failed structured planning-completion protocol.",
+        "First user turn did reach certified synthesis and correctly recommended North1034 versus South1056,22 cheaper than South.",
+        "Second turn used updated South86, budget87 and contract12 in actual tools and correctly recommended South1032 in provisional prose, but did not complete phase protocol."
+      ],
+      "tool_review": "A/C validated both initial and corrected offers using actual latest constraints. B/D only exercised initial context."
+    },
+    {
+      "task_id": "corrections",
+      "experiment": "D",
+      "repetition": 1,
+      "task_success": false,
+      "partial_success": true,
+      "final_answer_correct": null,
+      "correct_recommendation": null,
+      "semantic_grounding_failures": null,
+      "provisional_recommendation_correct": true,
+      "completed_first_turn_synthesis": false,
+      "latest_correction_exercised": false,
+      "provisional_issues": [
+        "Overall task failed structured planning-completion protocol.",
+        "Stopped after the initial turn before the correction was sent; initial North recommendation and1034/1056 comparison were supported. Latest-value grounding was not tested in this configuration."
+      ],
+      "tool_review": "A/C validated both initial and corrected offers using actual latest constraints. B/D only exercised initial context."
+    },
+    {
+      "task_id": "recovery",
+      "experiment": "A",
+      "repetition": 1,
+      "task_success": false,
+      "partial_success": true,
+      "final_answer_correct": false,
+      "correct_recommendation": true,
+      "semantic_grounding_failures": 2,
+      "provisional_recommendation_correct": null,
+      "provisional_issues": [],
+      "final_issues": [
+        "Counteroffer first-year cost incorrectly540 using6*90; twelve-month horizon requires1080.",
+        "Described42/month as additional savings after selecting95/month Elm; incremental95\u219290 is5/month.42 is relative to132 current bill."
+      ],
+      "tool_review": "Injected compare failure followed by an invalid month field, then successful corrected comparison; all offers validated and42/504 counteroffer calculator result correct. Hypothetical counteroffer validation is grounded. Runtime completed10 model calls/9 tool calls, but final prose contradicted the defined horizon."
+    },
+    {
+      "task_id": "recovery",
+      "experiment": "B",
+      "repetition": 1,
+      "task_success": false,
+      "partial_success": true,
+      "final_answer_correct": null,
+      "correct_recommendation": null,
+      "semantic_grounding_failures": null,
+      "provisional_recommendation_correct": null,
+      "provisional_issues": [
+        "Final planning invocation returned empty visible content with finish_reason stop and580 reported reasoning tokens; runtime correctly failed empty_model_response.",
+        "Recovered injected comparison failure and validated offers, but omitted required calculate_savings counteroffer request and did not reach synthesis."
+      ],
+      "tool_review": "Two comparison requests recovered one injected failure; original and hypothetical offers validated. No certified final answer, no claim that hidden reasoning completed the task."
+    },
+    {
+      "task_id": "recovery",
+      "experiment": "C",
+      "repetition": 1,
+      "task_success": false,
+      "partial_success": true,
+      "final_answer_correct": null,
+      "correct_recommendation": null,
+      "semantic_grounding_failures": null,
+      "provisional_recommendation_correct": true,
+      "provisional_issues": [
+        "Recovered injected failure and invalid month field, then repeated the same successful calculator request unnecessarily.",
+        "Requested finish_planning at model call10, but the unchanged limit correctly prevented executing a control transition needing an11th model call. Synthesis-on was not reached.",
+        "Provisional planning text calculated counteroffer1080 correctly and distinguished hypothetical offer from current eligible Elm."
+      ],
+      "tool_review": "All original and hypothetical offers validated; correct42/504 result twice; one structurally invalid comparison request. No tool execution after limit exhaustion."
+    },
+    {
+      "task_id": "recovery",
+      "experiment": "D",
+      "repetition": 1,
+      "task_success": false,
+      "partial_success": true,
+      "final_answer_correct": null,
+      "correct_recommendation": null,
+      "semantic_grounding_failures": null,
+      "provisional_recommendation_correct": null,
+      "provisional_issues": [
+        "Same empty planning response with finish stop as B after comparison recovery and offer validation; no visible final answer.",
+        "Required counteroffer calculate_savings request omitted and synthesis-off not reached."
+      ],
+      "tool_review": "Injected comparison failure recovered; no structurally invalid arguments observed; original and hypothetical offers validated."
+    },
+    {
+      "task_id": "constraints",
+      "experiment": "loop-off",
+      "repetition": 1,
+      "task_success": false,
+      "partial_success": true,
+      "final_answer_correct": false,
+      "correct_recommendation": true,
+      "semantic_grounding_failures": 0,
+      "final_issues": [
+        "Correct Maple recommendation and original offer costs/eligibility, with calculator-confirmed42/month504gross/year counteroffer savings.",
+        "Final answer omitted requested original first-year savings512/366/408 and did not distinguish504 gross annual from414 net first-year counteroffer savings with90 upfront fee."
+      ],
+      "tool_review": "Actual unmodified-loop trajectory; direct model calculations are not counted as tool-verified calls."
+    },
+    {
+      "task_id": "priorities",
+      "experiment": "loop-off",
+      "repetition": 1,
+      "task_success": false,
+      "partial_success": true,
+      "final_answer_correct": false,
+      "correct_recommendation": true,
+      "semantic_grounding_failures": 4,
+      "final_issues": [
+        "No registered tools requested; all arithmetic/validation was model-only.",
+        "Wrong Saver multiplication/cost1020 instead1008; omitted Light45fee and cost1065; claimed87 exceeded90; incorrectly said Light requires commitment.",
+        "Flex recommendation aligned with preferences, but its explanation and hypothetical strategy contradicted supplied facts."
+      ],
+      "tool_review": "Actual unmodified-loop trajectory; direct model calculations are not counted as tool-verified calls."
+    },
+    {
+      "task_id": "unknowns",
+      "experiment": "loop-off",
+      "repetition": 1,
+      "task_success": false,
+      "partial_success": true,
+      "final_answer_correct": false,
+      "correct_recommendation": true,
+      "semantic_grounding_failures": 0,
+      "final_issues": [
+        "Known Meadow gross18/216 and eligibility correct; appropriate Harbor fee/term clarification.",
+        "Missing supported Harbor gross24/288 and Meadow first-year net186/cost966 in final answer; deferred ranking rather than inventing a final winner."
+      ],
+      "tool_review": "Actual unmodified-loop trajectory; direct model calculations are not counted as tool-verified calls."
+    },
+    {
+      "task_id": "corrections",
+      "experiment": "loop-off",
+      "repetition": 1,
+      "task_success": false,
+      "partial_success": true,
+      "final_answer_correct": false,
+      "correct_recommendation": true,
+      "semantic_grounding_failures": 2,
+      "final_issues": [
+        "Both initial and corrected tool inputs were grounded in the latest user constraints; both recommendations correct.",
+        "Repeated a wrong North formula82*24+50 for a first-year1034 cost; actual tool correctly used12 payments.",
+        "Said revised South saved2 versus current bill;2 is versus North, while current110\u219286 saves288/year."
+      ],
+      "tool_review": "Two successful user turns, six grounded domain calls, correct actual state restoration/correction. Failure was explanation grounding, not stale inputs or tool arithmetic."
+    },
+    {
+      "task_id": "recovery",
+      "experiment": "loop-off",
+      "repetition": 1,
+      "task_success": true,
+      "partial_success": false,
+      "final_answer_correct": true,
+      "correct_recommendation": true,
+      "semantic_grounding_failures": 0,
+      "final_issues": [],
+      "tool_review": "Recovered exactly one injected compare failure, validated all original offers and hypothetical counteroffer, calculator verified42/504 and comparison verified1080. Correct original Elm recommendation and explicitly hypothetical lower counteroffer; no external actions claimed."
+    }
+  ]
+}

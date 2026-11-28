@@ -1,0 +1,35 @@
+{
+  "model": "AmirMohseni/reasoning-router-0.6b",
+  "revision": "cf3084ab34a0984b03ea73d3dc46c8ecaf768b2b",
+  "files": {
+    "model.safetensors": 1191592464,
+    "added_tokens.json": 707,
+    "tokenizer_config.json": 5404,
+    "special_tokens_map.json": 613,
+    "config.json": 1563,
+    "tokenizer.json": 11422753,
+    "README.md": 2868,
+    "merges.txt": 1671853,
+    "chat_template.jinja": 4168,
+    "vocab.json": 2776833
+  },
+  "total_file_bytes": 1207479226,
+  "hardware": {
+    "chip": "Apple M5",
+    "cpu_cores": 10,
+    "memory_bytes": 17179869184,
+    "os": "macOS-26.3-arm64-arm-64bit-Mach-O"
+  },
+  "swap_snapshot_during_smoke": {
+    "used_mib": 21982.12,
+    "total_mib": 23552.0,
+    "caveat": "Host-wide single observation, not attributable to classifier. Other applications remained running."
+  },
+  "license": "Apache-2.0 per repository card metadata; no separate license file listed",
+  "remote_code": false,
+  "weight_dtype": "bfloat16",
+  "inference_dtype": "float32",
+  "architecture_context_limit": 40960,
+  "tokenizer_context_limit": 131072,
+  "configured_input_limit": 512
+}

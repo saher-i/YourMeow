@@ -6,6 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 MetricName = Literal[
     "end_to_end_seconds",
+    "classification_seconds",
     "first_stream_event_seconds",
     "first_token_seconds",
     "first_visible_text_seconds",
@@ -46,6 +47,7 @@ class Measurement(BaseModel):
 class InferenceMetrics(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
     schema_version: Literal["1.0"] = "1.0"
+    requested_thinking: Literal["off", "on"] | None = None
     values: dict[MetricName, Measurement] = Field(default_factory=dict)
     thinking_observation: Literal[
         "unverified", "reasoning_tokens_zero", "reasoning_tokens_observed"
@@ -55,6 +57,7 @@ class InferenceMetrics(BaseModel):
         if other is None:
             return self
         return InferenceMetrics(
+            requested_thinking=other.requested_thinking or self.requested_thinking,
             values={**self.values, **other.values},
             thinking_observation=other.thinking_observation
             if other.thinking_observation != "unverified"

@@ -78,3 +78,39 @@ Memory/SQLite preference repositories share M4 concurrency/deletion conventions.
 provides blind comparison and transport only. Native exports preserve tool proposals;
 text-only DPO exports explicitly exclude unsupported tool context. See
 [preferences](preferences.md) for privacy, provenance, migration and future JudgeCat boundaries.
+
+## Controlled invocation replay baseline (M4.7.1)
+
+The default LangGraph model/tools loop remains unchanged. The earlier phase-control implementation is preserved in a verified external local archive and is no longer installed or imported in the active package. Historical results and reports remain unchanged.
+
+`yourmeow.inference.replay` reuses ExecutionBackend, profiling, normalized messages and retained-context validation for independent model-only comparisons. It accepts schemas rather than executable tools, never advances a trajectory, and rejects budget/context admission failures instead of truncating input. Empty/truncated responses remain explicitly unusable. Requested thinking stays separate from observed reasoning-token counts. See [the evaluation report](offline-reasoning-evaluation-report.md) for archive recovery, sources and actual results.
+
+## Optional upfront PlanCat (M4.8)
+
+An optional model-only PlanCat preflight precedes the existing LangGraph model/tools loop.
+Its bounded structured decision supplies request-only advisory context and an executor thinking
+setting. It neither executes tools nor changes the loop topology. Explicit ON/OFF wins; Adaptive
+uses a valid recommendation and falls back to ON on planner failure. Cancellation never triggers
+fallback execution. Existing recording stores the trace in `Run.planning` subject to policy.
+Planner/backend configuration is consumer-owned. See [PlanCat](plancat.md).
+
+## M4.8.1 revised Reasoning Router
+
+The optional `ReasoningRouter` supplies only `requires_thinking` once per Adaptive request.
+Explicit ON/OFF bypasses routing. Invalid/failed routing selects ON; cancellation stops.
+PlanCat is independent: when enabled it runs once regardless of the boolean, supplies advisory
+context, and fails conservatively to ON. Without a router, its original Adaptive recommendation
+path remains. NegoCat now defaults to router ON / PlanCat OFF. See
+[configuration and data flow](reasoning-router.md) and [actual evidence](reasoning-router-verification.md).
+
+
+## LM Studio named-route reasoning (Arch-Router)
+
+ReasoningRouter uses the existing model-only ExecutionBackend. RouterConfig selects the compatible
+boolean contract or a named-route contract. Named routes describe thinking_on/thinking_off; strict
+validation normalizes them to the same RouterDecision used by the unchanged LangGraph loop.
+There is no local Torch classifier, worker, dispatcher or model cache in YourMeow. LM Studio owns
+Arch-Router loading/inference. One request-scoped decision precedes the executor loop; optional
+PlanCat is independent. Original routing inputs are private full-recording data, not ordinary live
+transport. Scores from historical classifiers remain readable metadata only.
+See [configuration](arch-router.md) and [measured verification](arch-router-verification.md).

@@ -49,6 +49,15 @@ class AgentResponse(BaseModel):
     model: str | None = None
     inference_metrics: InferenceMetrics | None = None
 
+    @property
+    def completion_issue(self) -> str | None:
+        """Transport completion is distinct from producing a usable answer."""
+        if self.finish_reason in {"length", "max_tokens"}:
+            return "output_budget_exhausted"
+        if not self.content.strip() and not self.tool_calls:
+            return "empty_model_response"
+        return None
+
 
 class StreamEvent(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")

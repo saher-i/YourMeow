@@ -17,6 +17,7 @@ LM_STUDIO = {"lmstudio", "lm_studio"}
 
 class DiscoveryRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", hide_input_in_errors=True)
+    role: Literal["executor", "planner", "router"] = "executor"
     provider: Literal["lmstudio", "lm_studio"]
     base_url: str | None = Field(default=None, max_length=1000)
 
@@ -29,6 +30,14 @@ def endpoint(model: ModelConfig) -> str:
     return (str(model.base_url) if model.base_url else LOCAL[model.provider][1]).rstrip("/")
 
 
+def component_model(registration, role):
+    if role == "planner" and registration.planning:
+        return registration.planning.model
+    if role == "router" and registration.planning and registration.planning.router:
+        return registration.planning.router.model
+    return registration.model
+
+
 def routes(app: FastAPI, registry: AgentRegistry) -> None:
     resolver = CapabilityResolver()
 
@@ -37,14 +46,13 @@ def routes(app: FastAPI, registry: AgentRegistry) -> None:
         registration = registry.agents.get(agent_id)
         if registration is None:
             raise HTTPException(404, "Unknown registered agent")
+        source = component_model(registration, command.role)
         try:
             model = ModelConfig(
                 provider=command.provider, name=command.name, base_url=command.base_url
             )
-            if registration.model.provider in LM_STUDIO and endpoint(
-                registration.model
-            ) == endpoint(model):
-                model = model.model_copy(update={"api_key": registration.model.api_key})
+            if source.provider in LM_STUDIO and endpoint(source) == endpoint(model):
+                model = model.model_copy(update={"api_key": source.api_key})
             return (await resolver.resolve(model)).model_dump(mode="json")
         except ValidationError:
             raise HTTPException(422, "Invalid model capability settings") from None
@@ -56,10 +64,11 @@ def routes(app: FastAPI, registry: AgentRegistry) -> None:
         registration = registry.agents.get(agent_id)
         if registration is None:
             raise HTTPException(404, "Unknown registered agent")
+        source = component_model(registration, command.role)
         try:
             model = ModelConfig(
                 provider=command.provider,
-                name=registration.model.name,
+                name=source.name,
                 base_url=command.base_url,
             )
         except ValidationError:
@@ -69,12 +78,8 @@ def routes(app: FastAPI, registry: AgentRegistry) -> None:
         base = endpoint(model)
         headers = {}
         # Discovery obeys the same backend-owned credential isolation as execution.
-        if (
-            registration.model.provider in LM_STUDIO
-            and endpoint(registration.model) == base
-            and registration.model.api_key
-        ):
-            headers["Authorization"] = f"Bearer {registration.model.api_key.get_secret_value()}"
+        if source.provider in LM_STUDIO and endpoint(source) == base and source.api_key:
+            headers["Authorization"] = f"Bearer {source.api_key.get_secret_value()}"
         try:
             async with httpx.AsyncClient(
                 timeout=5, follow_redirects=False, trust_env=False
@@ -110,4 +115,16 @@ def routes(app: FastAPI, registry: AgentRegistry) -> None:
                 502,
                 "LM Studio returned an invalid model listing; enter a custom identifier or check the server",
             ) from None
+        if command.role == "planner" and registration.planning is None:
+            raise HTTPException(422, "Planner is not configured for this agent")
+        if command.role == "router" and (
+            registration.planning is None or registration.planning.router is None
+        ):
+            raise HTTPException(422, "Router is not configured for this agent")
+        if command.role == "executor" and registration.allowed_models is not None:
+            identifiers = [
+                name
+                for name in identifiers
+                if (command.provider, name) in registration.allowed_models
+            ]
         return {"provider": command.provider, "models": identifiers}

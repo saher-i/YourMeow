@@ -573,3 +573,17 @@ async def test_inference_measurements_record_without_content_leak(repo, mode):
         assert invocation["inference_metrics"]["values"]["reasoning_tokens"]["value"] == 0
         assert ("private output" in json_export(saved)) == (mode == "full")
     await service.aclose()
+
+
+async def test_exhausted_reasoning_budget_is_failed_not_active_context(repo):
+    service = SessionService(repo)
+    handle = await service.create("notebook", "Notebook", policy=RecordingPolicy(mode="full"))
+    result = await service.execution(
+        handle, agent(Script([AgentResponse(content="", finish_reason="length")])), "question"
+    ).run()
+    assert result.status == "failed" and result.error == "output_budget_exhausted"
+    saved = await export_session(repo, handle.session.id)
+    invocation = saved["runs"][0]["model_invocations"][0]
+    assert invocation["status"] == "failed" and invocation["error"] == "output_budget_exhausted"
+    assert saved["messages"] == []
+    await service.aclose()

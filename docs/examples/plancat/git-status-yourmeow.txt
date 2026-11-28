@@ -1,0 +1,55 @@
+ M README.md
+ M apps/studio/e2e/live.spec.ts
+ M apps/studio/e2e/offline.spec.ts
+ M apps/studio/src/App.test.tsx
+ M apps/studio/src/App.tsx
+ M apps/studio/src/components/InferenceMetrics.tsx
+ M apps/studio/src/components/Settings.test.tsx
+ M apps/studio/src/components/Settings.tsx
+ M apps/studio/src/components/Trace.test.tsx
+ M apps/studio/src/components/Trace.tsx
+ M apps/studio/src/components/invocations.ts
+ M apps/studio/src/components/preferences/PreferenceLab.tsx
+ M apps/studio/src/styles.css
+ M apps/studio/src/types.ts
+ M apps/studio/src/useStudio.ts
+ M docs/architecture.md
+ M docs/engineering-lessons.md
+ M docs/inference-optimization.md
+ M tests/fixtures/studio_host.py
+ M tests/test_inference.py
+ M tests/test_sessions.py
+ M tests/test_studio.py
+ M tests/test_studio_models.py
+ M yourmeow/backends/litellm.py
+ M yourmeow/core/agent.py
+ M yourmeow/core/models.py
+ M yourmeow/inference/__init__.py
+ M yourmeow/inference/models.py
+ M yourmeow/runtime/graph.py
+ M yourmeow/runtime/models.py
+ M yourmeow/sessions/memory.py
+ M yourmeow/sessions/models.py
+ M yourmeow/sessions/recorder.py
+ M yourmeow/sessions/service.py
+ M yourmeow/sessions/sqlite.py
+ M yourmeow/studio/models.py
+ M yourmeow/studio/preferences.py
+ M yourmeow/studio/protocol.py
+ M yourmeow/studio/registry.py
+ M yourmeow/studio/server.py
+?? apps/studio/e2e/plancat.spec.ts
+?? docs/adaptive-reasoning-benchmark-report.md
+?? docs/examples/adaptive-reasoning/
+?? docs/examples/plancat/
+?? docs/examples/reasoning-replay/
+?? docs/offline-reasoning-evaluation-report.md
+?? docs/plancat-verification.md
+?? docs/plancat.md
+?? examples/replay_reasoning.py
+?? tests/test_completion_outcomes.py
+?? tests/test_planning.py
+?? tests/test_planning_studio.py
+?? tests/test_reasoning_replay.py
+?? yourmeow/inference/replay.py
+?? yourmeow/planning/

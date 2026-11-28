@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0",
+  "measured_invocations": 8,
+  "excluded_warmups": 1,
+  "repetitions_per_mode_per_case": 1,
+  "tool_executions": 0,
+  "source_selection": "historical original-loop recordings selected before the OFF/ON comparison",
+  "results": [
+    {
+      "case_id": "tool-selection",
+      "classification": "Thinking OFF sufficient",
+      "off_correct": true,
+      "on_correct": true,
+      "off_latency_seconds": 10.565766375046223,
+      "on_latency_seconds": 59.63820612523705,
+      "off_reasoning_tokens": 0.0,
+      "on_reasoning_tokens": 1199.0,
+      "observed_benefit": "None. Both proposed compare_offers for all three exact supplied offers. OFF acknowledged constraints; ON returned a tool-only response. No result or action was fabricated."
+    },
+    {
+      "case_id": "argument-generation",
+      "classification": "Thinking OFF sufficient",
+      "off_correct": true,
+      "on_correct": true,
+      "off_latency_seconds": 15.113430333789438,
+      "on_latency_seconds": 24.795445959083736,
+      "off_reasoning_tokens": 0.0,
+      "on_reasoning_tokens": 245.0,
+      "observed_benefit": "None. Both proposed updated comparison and both validations, preserving South86, budget87, limit12 and North actual term24. No stale values or clarification for already supplied facts."
+    },
+    {
+      "case_id": "error-recovery",
+      "classification": "Thinking OFF sufficient",
+      "off_correct": true,
+      "on_correct": true,
+      "off_latency_seconds": 7.345551166217774,
+      "on_latency_seconds": 6.576734957750887,
+      "off_reasoning_tokens": 0.0,
+      "on_reasoning_tokens": 10.0,
+      "observed_benefit": "No correctness gain. Both proposed the same complete valid retry of the recorded failed comparison. Neither substituted a new result or repeated the historical month typo."
+    },
+    {
+      "case_id": "final-answer",
+      "classification": "Neither mode sufficient",
+      "off_correct": false,
+      "on_correct": false,
+      "off_latency_seconds": 11.268239957746118,
+      "on_latency_seconds": 19.91358416667208,
+      "off_reasoning_tokens": 0.0,
+      "on_reasoning_tokens": 183.0,
+      "observed_benefit": "Partial: ON correctly said South is lower-cost by2. Both recommended South, preserved current budget/contract facts and returned no new tool calls, but both failed the mandatory mathematical-explanation check."
+    }
+  ]
+}

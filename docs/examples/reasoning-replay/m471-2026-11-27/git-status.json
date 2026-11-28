@@ -1,0 +1,14 @@
+{
+  "YourMeow": " M README.md\n M apps/studio/e2e/live.spec.ts\n M apps/studio/src/App.test.tsx\n M apps/studio/src/App.tsx\n M apps/studio/src/components/InferenceMetrics.tsx\n M apps/studio/src/components/Settings.test.tsx\n M apps/studio/src/components/Settings.tsx\n M apps/studio/src/components/preferences/PreferenceLab.tsx\n M apps/studio/src/types.ts\n M docs/architecture.md\n M docs/engineering-lessons.md\n M docs/inference-optimization.md\n M tests/test_inference.py\n M tests/test_sessions.py\n M tests/test_studio.py\n M tests/test_studio_models.py\n M yourmeow/backends/litellm.py\n M yourmeow/core/models.py\n M yourmeow/inference/__init__.py\n M yourmeow/inference/models.py\n M yourmeow/runtime/graph.py\n M yourmeow/sessions/recorder.py\n M yourmeow/studio/models.py\n M yourmeow/studio/preferences.py\n M yourmeow/studio/registry.py\n M yourmeow/studio/server.py\n?? docs/adaptive-reasoning-benchmark-report.md\n?? docs/examples/adaptive-reasoning/\n?? docs/examples/reasoning-replay/\n?? docs/offline-reasoning-evaluation-report.md\n?? examples/replay_reasoning.py\n?? tests/test_completion_outcomes.py\n?? tests/test_reasoning_replay.py\n?? yourmeow/inference/replay.py\n",
+  "YourMeow_counts": {
+    "modified_tracked_files": 26,
+    "untracked_files": 270,
+    "staged_files": 0
+  },
+  "NegoCat": " M README.md\n M examples/chat.py\n M examples/evaluate_reliability.py\n M examples/sessions.py\n M examples/studio.py\n M examples/verify_preferences.py\n M examples/verify_sessions.py\n M examples/verify_tools.py\n M negocat/agent.py\n M tests/test_agent.py\n?? examples/score_reasoning_replay.py\n?? tests/test_reasoning_replay.py\n",
+  "NegoCat_counts": {
+    "modified_tracked_files": 10,
+    "untracked_files": 2,
+    "staged_files": 0
+  }
+}

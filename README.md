@@ -1,4 +1,6 @@
 # YourMeow
+
+> Current routing: [Arch-Router through LM Studio](docs/arch-router.md). Earlier classifier defaults below are historical.
 The Meow for your own Cat.
 
 A model-agnostic framework for specialized voice agents. M1 provides configuration,
@@ -292,3 +294,31 @@ failures and architectural decisions should add evidence there, preserving earli
 ### Inference profiling (M4.6)
 
 See [profiling API and controls](docs/inference-optimization.md) and the [measured benchmark report](docs/inference-benchmark-report.md). Memory sampling is optional: `pip install ".[llm,inference]"`. Studio exposes supported thinking controls without changing provider defaults.
+
+### Controlled invocation replay (M4.7.1)
+
+The phase-control implementation is archived, not part of active development. Historical evidence remains in [the M4.6.1 report](docs/adaptive-reasoning-benchmark-report.md). Stable model allowlists, inference metrics and unusable-completion handling remain active. See [the controlled invocation replay evaluation](docs/offline-reasoning-evaluation-report.md); no adaptive policy is enabled.
+
+### Optional PlanCat
+
+[PlanCat](docs/plancat.md) adds one upfront, model-only planning call and request-scoped
+Adaptive / Always ON / Always OFF executor reasoning. It reuses the existing backend,
+LangGraph loop, recording and Studio. Generic agents remain opt-in; NegoCat originally enabled PlanCat by default in M4.8.
+M4.8.1 makes PlanCat opt-in and enables the independent Reasoning Router instead. [Verification and limitations](docs/plancat-verification.md).
+
+NegoCat now defaults to a Qwen planner with independent thinking OFF; Liquid remains selectable. [Actual two-case verification](docs/qwen-planner-verification.md).
+
+### M4.8.1: optional Reasoning Router
+
+The [Reasoning Router](docs/reasoning-router.md) selects request-scoped executor thinking once
+in Adaptive mode. Explicit ON/OFF skips router inference; failure requests ON. PlanCat remains
+independent and opt-in. NegoCat's current defaults are Liquid router ON, Qwen PlanCat OFF,
+Qwen executor Adaptive. [Actual smoke evidence and limitations](docs/reasoning-router-verification.md).
+
+
+### LM Studio reasoning routing
+
+NegoCat now uses Arch-Router 1.5B Q4_K_M through the existing LiteLLM/LM Studio path,
+Qwen Adaptive execution and PlanCat OFF. The Python/Transformers classifier implementation,
+optional extra and Studio controls have been removed. Historical measurements remain available.
+See [current guide](docs/arch-router.md) and [actual verification](docs/arch-router-verification.md).

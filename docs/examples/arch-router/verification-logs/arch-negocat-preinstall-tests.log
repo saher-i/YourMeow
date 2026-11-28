@@ -1,0 +1,392 @@
+......FFFF.....F....F.                                                   [100%]
+=================================== FAILURES ===================================
+___________ test_planner_defaults_are_consumer_owned_and_independent ___________
+
+    def test_planner_defaults_are_consumer_owned_and_independent():
+>       options = NegoCat.planning_config()
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_agent.py:120: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+negocat/agent.py:104: in planning_config
+    router=router or NegoCat.router_config(enabled=router_enabled),
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+enabled = True
+model = ModelConfig(provider='lmstudio', name='arch-router-1.5b.gguf', base_url=HttpUrl('http://127.0.0.1:1234/v1'), temperature=0, max_tokens=32, request_timeout=15, inference=None)
+route_format = None
+
+    @staticmethod
+    def router_config(*, enabled=True, model=None, route_format=None):
+        """Consumer-owned LM Studio router preset; no local classifier process."""
+        from yourmeow.planning import RouterConfig
+    
+        model = model or ModelConfig(
+            provider="lmstudio", name="arch-router-1.5b.gguf", base_url="http://127.0.0.1:1234/v1"
+        )
+        updates = {
+            key: value
+            for key, value in {"temperature": 0, "max_tokens": 32, "request_timeout": 15}.items()
+            if key not in model.model_fields_set
+        }
+        model = model.model_copy(update=updates)
+        if NegoCat.is_local_qwen(model) and "inference" not in model.model_fields_set:
+            model = model.model_copy(update={"inference": InferenceOptions(thinking="off")})
+>       return RouterConfig(
+            enabled=enabled,
+            model=model,
+            route_format=route_format
+            or ("named_routes" if model.name == "arch-router-1.5b.gguf" else "boolean"),
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for RouterConfig
+E       route_format
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='named_routes', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden
+
+negocat/agent.py:81: ValidationError
+____________ test_explicit_planner_injection_and_thinking_override _____________
+
+    async def test_explicit_planner_injection_and_thinking_override():
+        import json
+    
+        from yourmeow import AgentResponse
+        from yourmeow.planning import PlanCat
+        from yourmeow.runtime.graph import LangGraphRuntime
+    
+        class Planner(MockBackend):
+            calls = 0
+    
+            async def run(self, **kwargs):
+                self.calls += 1
+                assert not kwargs["tools"]
+                return AgentResponse(
+                    content=json.dumps(
+                        {
+                            "complexity": "simple",
+                            "thinking": "on",
+                            "justification": "Test fixture",
+                            "checklist": [],
+                            "constraints": [],
+                            "missing_information": [],
+                        }
+                    )
+                )
+    
+        planner = Planner()
+        agent = NegoCat(
+            backend=MockBackend(),
+            runtime=LangGraphRuntime(),
+            planner=PlanCat(planner),
+>           planning=NegoCat.planning_config(enabled=True, reasoning_mode="off", router_enabled=False),
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        )
+
+tests/test_agent.py:165: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+negocat/agent.py:104: in planning_config
+    router=router or NegoCat.router_config(enabled=router_enabled),
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+enabled = False
+model = ModelConfig(provider='lmstudio', name='arch-router-1.5b.gguf', base_url=HttpUrl('http://127.0.0.1:1234/v1'), temperature=0, max_tokens=32, request_timeout=15, inference=None)
+route_format = None
+
+    @staticmethod
+    def router_config(*, enabled=True, model=None, route_format=None):
+        """Consumer-owned LM Studio router preset; no local classifier process."""
+        from yourmeow.planning import RouterConfig
+    
+        model = model or ModelConfig(
+            provider="lmstudio", name="arch-router-1.5b.gguf", base_url="http://127.0.0.1:1234/v1"
+        )
+        updates = {
+            key: value
+            for key, value in {"temperature": 0, "max_tokens": 32, "request_timeout": 15}.items()
+            if key not in model.model_fields_set
+        }
+        model = model.model_copy(update=updates)
+        if NegoCat.is_local_qwen(model) and "inference" not in model.model_fields_set:
+            model = model.model_copy(update={"inference": InferenceOptions(thinking="off")})
+>       return RouterConfig(
+            enabled=enabled,
+            model=model,
+            route_format=route_format
+            or ("named_routes" if model.name == "arch-router-1.5b.gguf" else "boolean"),
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for RouterConfig
+E       route_format
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='named_routes', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden
+
+negocat/agent.py:81: ValidationError
+_______ test_planner_thinking_is_independent_and_liquid_stays_supported ________
+
+    def test_planner_thinking_is_independent_and_liquid_stays_supported():
+        from yourmeow import InferenceOptions, ModelConfig
+    
+        executor = NegoCat.configure_model(
+            ModelConfig(
+                provider="lmstudio", name="qwen/qwen3.5-9b", inference=InferenceOptions(thinking="on")
+            )
+        )
+>       planner = NegoCat.planning_config().model
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_agent.py:181: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+negocat/agent.py:104: in planning_config
+    router=router or NegoCat.router_config(enabled=router_enabled),
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+enabled = True
+model = ModelConfig(provider='lmstudio', name='arch-router-1.5b.gguf', base_url=HttpUrl('http://127.0.0.1:1234/v1'), temperature=0, max_tokens=32, request_timeout=15, inference=None)
+route_format = None
+
+    @staticmethod
+    def router_config(*, enabled=True, model=None, route_format=None):
+        """Consumer-owned LM Studio router preset; no local classifier process."""
+        from yourmeow.planning import RouterConfig
+    
+        model = model or ModelConfig(
+            provider="lmstudio", name="arch-router-1.5b.gguf", base_url="http://127.0.0.1:1234/v1"
+        )
+        updates = {
+            key: value
+            for key, value in {"temperature": 0, "max_tokens": 32, "request_timeout": 15}.items()
+            if key not in model.model_fields_set
+        }
+        model = model.model_copy(update=updates)
+        if NegoCat.is_local_qwen(model) and "inference" not in model.model_fields_set:
+            model = model.model_copy(update={"inference": InferenceOptions(thinking="off")})
+>       return RouterConfig(
+            enabled=enabled,
+            model=model,
+            route_format=route_format
+            or ("named_routes" if model.name == "arch-router-1.5b.gguf" else "boolean"),
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for RouterConfig
+E       route_format
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='named_routes', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden
+
+negocat/agent.py:81: ValidationError
+_______ test_router_only_default_is_injectable_and_never_invokes_plancat _______
+
+    async def test_router_only_default_is_injectable_and_never_invokes_plancat():
+        from yourmeow import AgentResponse
+        from yourmeow.planning import ReasoningRouter
+        from yourmeow.runtime.graph import LangGraphRuntime
+    
+        class Binary(MockBackend):
+            calls = 0
+    
+            async def run(self, **request):
+                self.calls += 1
+                assert not request["tools"]
+                return AgentResponse(content='{"route":"thinking_off"}')
+    
+        backend = Binary()
+        agent = NegoCat(
+            backend=MockBackend(),
+            runtime=LangGraphRuntime(),
+            router=ReasoningRouter(backend),
+>           planning=NegoCat.planning_config(router_enabled=True),
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        )
+
+tests/test_agent.py:210: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+negocat/agent.py:104: in planning_config
+    router=router or NegoCat.router_config(enabled=router_enabled),
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+enabled = True
+model = ModelConfig(provider='lmstudio', name='arch-router-1.5b.gguf', base_url=HttpUrl('http://127.0.0.1:1234/v1'), temperature=0, max_tokens=32, request_timeout=15, inference=None)
+route_format = None
+
+    @staticmethod
+    def router_config(*, enabled=True, model=None, route_format=None):
+        """Consumer-owned LM Studio router preset; no local classifier process."""
+        from yourmeow.planning import RouterConfig
+    
+        model = model or ModelConfig(
+            provider="lmstudio", name="arch-router-1.5b.gguf", base_url="http://127.0.0.1:1234/v1"
+        )
+        updates = {
+            key: value
+            for key, value in {"temperature": 0, "max_tokens": 32, "request_timeout": 15}.items()
+            if key not in model.model_fields_set
+        }
+        model = model.model_copy(update=updates)
+        if NegoCat.is_local_qwen(model) and "inference" not in model.model_fields_set:
+            model = model.model_copy(update={"inference": InferenceOptions(thinking="off")})
+>       return RouterConfig(
+            enabled=enabled,
+            model=model,
+            route_format=route_format
+            or ("named_routes" if model.name == "arch-router-1.5b.gguf" else "boolean"),
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for RouterConfig
+E       route_format
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='named_routes', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden
+
+negocat/agent.py:81: ValidationError
+__________________ test_external_recorded_tool_run_and_reopen __________________
+
+tmp_path = PosixPath('/private/var/folders/pl/vssd4n0j6q71jh2lqjdg9l4h0000gn/T/pytest-of-kitty333/pytest-234/test_external_recorded_tool_ru0')
+
+    async def test_external_recorded_tool_run_and_reopen(tmp_path):
+        class Scripted(MockBackend):
+            async def run(self, *, config, messages, tools):
+                if messages[-1].role == "tool":
+                    output = json.loads(messages[-1].content)["output"]
+                    return AgentResponse(content=f"Savings: {output['monthly_savings']} per month")
+                assert any(t.name == "calculate_savings" for t in tools)
+                return AgentResponse(
+                    content="",
+                    tool_calls=(
+                        ToolCallRequest(
+                            id="call",
+                            name="calculate_savings",
+                            arguments={"current_bill": 90, "target_bill": 65},
+                        ),
+                    ),
+                )
+    
+        path = tmp_path / "consumer.sqlite3"
+        service = SessionService(SQLiteRepository(path))
+        handle = await service.create("negocat", "NegoCat", policy=RecordingPolicy(mode="full"))
+>       async with NegoCat(backend=Scripted(), runtime=LangGraphRuntime(), owns_backend=True) as agent:
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_sessions.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+negocat/agent.py:137: in __init__
+    planning = self.planning_config(enabled=False, reasoning_mode="off")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+negocat/agent.py:104: in planning_config
+    router=router or NegoCat.router_config(enabled=router_enabled),
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+enabled = True
+model = ModelConfig(provider='lmstudio', name='arch-router-1.5b.gguf', base_url=HttpUrl('http://127.0.0.1:1234/v1'), temperature=0, max_tokens=32, request_timeout=15, inference=None)
+route_format = None
+
+    @staticmethod
+    def router_config(*, enabled=True, model=None, route_format=None):
+        """Consumer-owned LM Studio router preset; no local classifier process."""
+        from yourmeow.planning import RouterConfig
+    
+        model = model or ModelConfig(
+            provider="lmstudio", name="arch-router-1.5b.gguf", base_url="http://127.0.0.1:1234/v1"
+        )
+        updates = {
+            key: value
+            for key, value in {"temperature": 0, "max_tokens": 32, "request_timeout": 15}.items()
+            if key not in model.model_fields_set
+        }
+        model = model.model_copy(update=updates)
+        if NegoCat.is_local_qwen(model) and "inference" not in model.model_fields_set:
+            model = model.model_copy(update={"inference": InferenceOptions(thinking="off")})
+>       return RouterConfig(
+            enabled=enabled,
+            model=model,
+            route_format=route_format
+            or ("named_routes" if model.name == "arch-router-1.5b.gguf" else "boolean"),
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for RouterConfig
+E       route_format
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='named_routes', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden
+
+negocat/agent.py:81: ValidationError
+____________________________ test_runtime_consumer _____________________________
+
+    async def test_runtime_consumer():
+        class Script(MockBackend):
+            count = 0
+    
+            async def run(self, *, config, messages, tools):
+                self.count += 1
+                if self.count == 1:
+                    assert {t.name for t in tools} == {
+                        "calculate_savings",
+                        "compare_offers",
+                        "validate_offer",
+                    }
+                    return AgentResponse(
+                        content="",
+                        tool_calls=(
+                            ToolCallRequest(
+                                id="saving",
+                                name="calculate_savings",
+                                arguments={"current_bill": 90, "target_bill": 65},
+                            ),
+                        ),
+                    )
+                assert messages[-1].role == "tool" and messages[-1].tool_call_id == "saving"
+                assert '"monthly_savings":25' in messages[-1].content
+                return AgentResponse(content="25 per month")
+    
+>       agent = NegoCat(
+            config=AgentConfig(name="NegoCat", model=ModelConfig(provider="mock", name="script")),
+            backend=Script(),
+            runtime=LangGraphRuntime(),
+        )
+
+tests/test_tools.py:80: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+negocat/agent.py:137: in __init__
+    planning = self.planning_config(enabled=False, reasoning_mode="off")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+negocat/agent.py:104: in planning_config
+    router=router or NegoCat.router_config(enabled=router_enabled),
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+enabled = True
+model = ModelConfig(provider='lmstudio', name='arch-router-1.5b.gguf', base_url=HttpUrl('http://127.0.0.1:1234/v1'), temperature=0, max_tokens=32, request_timeout=15, inference=None)
+route_format = None
+
+    @staticmethod
+    def router_config(*, enabled=True, model=None, route_format=None):
+        """Consumer-owned LM Studio router preset; no local classifier process."""
+        from yourmeow.planning import RouterConfig
+    
+        model = model or ModelConfig(
+            provider="lmstudio", name="arch-router-1.5b.gguf", base_url="http://127.0.0.1:1234/v1"
+        )
+        updates = {
+            key: value
+            for key, value in {"temperature": 0, "max_tokens": 32, "request_timeout": 15}.items()
+            if key not in model.model_fields_set
+        }
+        model = model.model_copy(update=updates)
+        if NegoCat.is_local_qwen(model) and "inference" not in model.model_fields_set:
+            model = model.model_copy(update={"inference": InferenceOptions(thinking="off")})
+>       return RouterConfig(
+            enabled=enabled,
+            model=model,
+            route_format=route_format
+            or ("named_routes" if model.name == "arch-router-1.5b.gguf" else "boolean"),
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for RouterConfig
+E       route_format
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='named_routes', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden
+
+negocat/agent.py:81: ValidationError
+=========================== short test summary info ============================
+FAILED tests/test_agent.py::test_planner_defaults_are_consumer_owned_and_independent
+FAILED tests/test_agent.py::test_explicit_planner_injection_and_thinking_override
+FAILED tests/test_agent.py::test_planner_thinking_is_independent_and_liquid_stays_supported
+FAILED tests/test_agent.py::test_router_only_default_is_injectable_and_never_invokes_plancat
+FAILED tests/test_sessions.py::test_external_recorded_tool_run_and_reopen - p...
+FAILED tests/test_tools.py::test_runtime_consumer - pydantic_core._pydantic_c...
+6 failed, 16 passed in 3.05s

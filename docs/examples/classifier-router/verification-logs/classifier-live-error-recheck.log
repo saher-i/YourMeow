@@ -1,0 +1,41 @@
+
+Running 1 test using 1 worker
+
+(node:96426) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 e2e/live.spec.ts:99:1 › unreachable model endpoint produces an actionable error (1.5m)
+
+
+  1) e2e/live.spec.ts:99:1 › unreachable model endpoint produces an actionable error ───────────────
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: locator('.turn-error')
+    Expected pattern: /unavailable|timed out|failed/i
+    Received string:  "Cannot verify the requested inference mode. Check the selected model, server availability, endpoint, and capability support."
+    Timeout: 90000ms
+
+    Call log:
+      - Expect "toContainText" locator('.turn-error') with timeout 90000ms
+      - waiting for locator('.turn-error')
+        172 × locator resolved to <div role="alert" class="turn-error">Cannot verify the requested inference mode. Check…</div>
+            - unexpected value "Cannot verify the requested inference mode. Check the selected model, server availability, endpoint, and capability support."
+
+
+      109 |   await page.getByRole("textbox", { name: "Message" }).fill("Hello");
+      110 |   await page.getByRole("textbox", { name: "Message" }).press("Enter");
+    > 111 |   await expect(page.locator(".turn-error")).toContainText(
+          |                                             ^
+      112 |     /unavailable|timed out|failed/i,
+      113 |     { timeout: 90000 },
+      114 |   );
+        at /Users/kitty333/Desktop/YourMeow/apps/studio/e2e/live.spec.ts:111:45
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/live-unreachable-model-endpoint-produces-an-actionable-error/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/live-unreachable-model-endpoint-produces-an-actionable-error/error-context.md
+
+  1 failed
+    e2e/live.spec.ts:99:1 › unreachable model endpoint produces an actionable error ────────────────

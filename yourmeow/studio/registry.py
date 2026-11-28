@@ -6,6 +6,7 @@ from dataclasses import dataclass
 
 from ..core.agent import YourMeow
 from ..core.config import ModelConfig
+from ..planning import PlanningConfig
 from .protocol import PublicModel
 
 
@@ -17,6 +18,14 @@ class AgentRegistration:
     model: ModelConfig
     description: str
     examples: tuple[str, ...]
+    allowed_models: tuple[tuple[str, str], ...] | None = None
+
+    planning: PlanningConfig | None = None
+    planner_models: tuple[ModelConfig, ...] = ()
+    router_models: tuple[ModelConfig, ...] = ()
+
+    def permits(self, model: ModelConfig) -> bool:
+        return self.allowed_models is None or (model.provider, model.name) in self.allowed_models
 
     def public(self) -> dict:
         return {
@@ -24,6 +33,43 @@ class AgentRegistration:
             "name": self.name,
             "description": self.description,
             "examples": self.examples,
+            "allowed_models": self.allowed_models,
+            "router_models": [
+                {
+                    k: v
+                    for k, v in model.model_dump(mode="json").items()
+                    if k in PublicModel.model_fields
+                }
+                for model in self.router_models
+            ],
+            "planner_models": [
+                {
+                    k: v
+                    for k, v in model.model_dump(mode="json").items()
+                    if k in PublicModel.model_fields
+                }
+                for model in self.planner_models
+            ],
+            "planning": {
+                **self.planning.model_dump(mode="json", exclude={"model", "router"}),
+                "router": {
+                    **self.planning.router.model_dump(mode="json", exclude={"model"}),
+                    "model": {
+                        k: v
+                        for k, v in self.planning.router.model.model_dump(mode="json").items()
+                        if k in PublicModel.model_fields
+                    },
+                }
+                if self.planning.router
+                else None,
+                "model": {
+                    k: v
+                    for k, v in self.planning.model.model_dump(mode="json").items()
+                    if k in PublicModel.model_fields
+                },
+            }
+            if self.planning
+            else None,
             "model": PublicModel.model_validate(
                 {
                     k: v
@@ -43,4 +89,6 @@ class AgentRegistry:
             raise ValueError("Agent ID must use letters, numbers, underscores or hyphens")
         if registration.agent_id in self.agents:
             raise ValueError("Duplicate agent ID")
+        if not registration.permits(registration.model):
+            raise ValueError("Registered default model is outside its allowed models")
         self.agents[registration.agent_id] = registration

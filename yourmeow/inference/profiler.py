@@ -81,10 +81,30 @@ class ProfilingBackend:
     async def run(
         self, *, config: AgentConfig, messages: Sequence[Message], tools: Sequence[ToolDefinition]
     ) -> AgentResponse:
+        return await self._profile_call(
+            self.backend.run, config=config, messages=messages, tools=tools
+        )
+
+    def supports_structured_output(self, model) -> bool:
+        supports = getattr(self.backend, "supports_structured_output", None)
+        return bool(
+            callable(supports)
+            and supports(model)
+            and callable(getattr(self.backend, "run_structured", None))
+        )
+
+    async def run_structured(self, *, config, messages, schema) -> AgentResponse:
+        if not self.supports_structured_output(config.model):
+            raise ValueError("Wrapped backend does not support native structured output")
+        return await self._profile_call(
+            self.backend.run_structured, config=config, messages=messages, schema=schema
+        )
+
+    async def _profile_call(self, call, *, config, **params) -> AgentResponse:
         sampler = await self._sampler()
         started = self.clock()
         try:
-            response = await self.backend.run(config=config, messages=messages, tools=tools)
+            response = await call(config=config, **params)
             metrics = self._metrics(response, started)
         finally:
             memory = await sampler.close() if sampler else None

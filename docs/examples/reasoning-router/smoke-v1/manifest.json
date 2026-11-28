@@ -1,0 +1,7 @@
+{
+  "synthetic_verification": true,
+  "database": "/var/folders/pl/vssd4n0j6q71jh2lqjdg9l4h0000gn/T/negocat-reasoning-router-yyg8_tdq/verification.sqlite3",
+  "created_at": "2026-11-28T08:20:00.048703+00:00",
+  "completed_executions": 6,
+  "method": "four routed turns; two single direct-OFF controls afterward, no repetitions or hidden retries; residency not controlled"
+}

@@ -1,0 +1,9 @@
+Found existing installation: torch 2.15.0
+Uninstalling torch-2.15.0:
+  Successfully uninstalled torch-2.15.0
+Found existing installation: transformers 4.57.6
+Uninstalling transformers-4.57.6:
+  Successfully uninstalled transformers-4.57.6
+Found existing installation: safetensors 0.8.0
+Uninstalling safetensors-0.8.0:
+  Successfully uninstalled safetensors-0.8.0

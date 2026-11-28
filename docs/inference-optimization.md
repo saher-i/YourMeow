@@ -73,3 +73,7 @@ Output directories must be new; prior observations are not overwritten. The CLI 
 Prefill batch size, microbatching, continuous batching, GPU offload, KV quantization and speculative decoding belong to the engine. Documentation of an MLX-LM Python option does not establish that LM Studio exposes it. M4.6 does not change persistent server settings or pretend to configure unsupported controls. Response caching remains disabled; KV reuse is distinct from returning a cached completion. See the [actual benchmark report](inference-benchmark-report.md).
 
 Official references: [LM Studio OpenAI compatibility](https://lmstudio.ai/docs/developer/openai-compat), [native chat](https://lmstudio.ai/docs/developer/rest/chat), [model listing](https://lmstudio.ai/docs/developer/rest/list), [v0 API](https://lmstudio.ai/docs/developer/rest/endpoints), [LiteLLM completions](https://docs.litellm.ai/docs/completion/input), [MLX-LM](https://github.com/ml-explore/mlx-lm).
+
+## M4.6.1 follow-up
+
+Invocation metrics optionally retain `requested_thinking` separately from provider-reported reasoning-token observations. Older records leave it unavailable. The [adaptive phase experiment](adaptive-reasoning-benchmark-report.md) is historical and its implementation is now archived. Active evaluation uses [independent invocation replay](offline-reasoning-evaluation-report.md); no adaptive routing is enabled.

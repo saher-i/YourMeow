@@ -1,0 +1,23 @@
+[
+  {
+    "threshold": null,
+    "matches_provisional_expectation": 11,
+    "thinking_on": 3,
+    "sample_count": 12,
+    "method": "Post-hoc arithmetic over retained scores, no new inference; not calibrated or recommended"
+  },
+  {
+    "threshold": 0.6,
+    "matches_provisional_expectation": 10,
+    "thinking_on": 6,
+    "sample_count": 12,
+    "method": "Post-hoc arithmetic over retained scores, no new inference; not calibrated or recommended"
+  },
+  {
+    "threshold": 0.8,
+    "matches_provisional_expectation": 5,
+    "thinking_on": 11,
+    "sample_count": 12,
+    "method": "Post-hoc arithmetic over retained scores, no new inference; not calibrated or recommended"
+  }
+]

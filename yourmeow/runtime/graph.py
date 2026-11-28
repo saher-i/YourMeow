@@ -3,6 +3,7 @@
 import asyncio
 from collections.abc import AsyncIterator, Sequence
 from contextlib import aclosing
+from copy import copy
 from time import monotonic
 from typing import Any
 from uuid import uuid4
@@ -12,16 +13,58 @@ try:
     from langgraph.graph import END, START, StateGraph
 except ImportError:
     raise ImportError('Install orchestration: pip install "yourmeow[runtime]"') from None
-from ..core.config import AgentConfig
+from ..core.config import AgentConfig, InferenceOptions
 from ..core.interfaces import ExecutionBackend
 from ..core.models import Message, ToolDefinition
+from ..planning import PlanCat, PlanningConfig, PlanningTrace, Router, RoutingTrace
 from ..tools import ExecutableTool, ToolExecutor, ToolRegistry
 from .models import AgentState, ExecutionContext, RunResult, RuntimeConfig, RuntimeEvent
 
 
 class LangGraphRuntime:
-    def __init__(self, config: RuntimeConfig | None = None) -> None:
+    def __init__(
+        self,
+        config: RuntimeConfig | None = None,
+        *,
+        planner: PlanCat | None = None,
+        planning: PlanningConfig | None = None,
+        router: Router | None = None,
+    ) -> None:
         self.config = config or RuntimeConfig()
+        if planning and planning.enabled and planner is None:
+            raise ValueError("Enabled planning requires a PlanCat backend")
+        if (
+            planning
+            and planning.reasoning_mode == "adaptive"
+            and planning.router
+            and planning.router.enabled
+            and router is None
+        ):
+            raise ValueError("Enabled routing requires a router backend")
+        self.planner, self.planning, self.router = planner, planning, router
+
+    def with_planning(self, planning: PlanningConfig):
+        """Copy settings per agent/run; preserve native custom graph subclasses."""
+        if planning.enabled and self.planner is None:
+            raise ValueError("This runtime has no configured planner backend")
+        if (
+            planning.router
+            and planning.router.enabled
+            and planning.reasoning_mode == "adaptive"
+            and self.router is None
+        ):
+            raise ValueError("This runtime has no configured router backend")
+        result = copy(self)
+        result.planning = planning
+        return result
+
+    async def aclose(self):
+        try:
+            if self.planner is not None:
+                await self.planner.aclose()
+        finally:
+            if self.router is not None:
+                await self.router.aclose()
 
     def build_graph(self, model_node: Any, tool_node: Any, route: Any) -> StateGraph:
         """Override with native nodes/edges or a subclass of AgentState. Return an uncompiled graph."""
@@ -89,6 +132,8 @@ class LangGraphRuntime:
         streaming: bool,
     ) -> AsyncIterator[RuntimeEvent]:
         run_id = context.run_id if context else str(uuid4())
+        planning_trace = None
+        advisory = None
         registry = ToolRegistry(tools)
         executor = ToolExecutor(registry, self.config.tool_timeout_seconds)
         state: AgentState = {
@@ -118,6 +163,13 @@ class LangGraphRuntime:
                 writer(item)
             return item
 
+        def model_messages(history):
+            if advisory is None:
+                return history
+            # Request-only guidance: never append plans to graph/conversation state.
+            index = 1 if history and history[0].role == "system" else 0
+            return [*history[:index], advisory, *history[index:]]
+
         async def model_node(current: AgentState) -> dict[str, Any]:
             writer = get_stream_writer()
             if current["status"] != "running":
@@ -133,7 +185,8 @@ class LangGraphRuntime:
                     "model_started",
                     progress,
                     node="model",
-                    model_input=tuple(current["messages"]) if context else None,
+                    model_input=tuple(model_messages(current["messages"])) if context else None,
+                    model_config_snapshot=config.model.model_dump(mode="json"),
                     tool_definitions=tuple(registry.definitions()) if context else None,
                     request_provenance=(
                         backend.request_provenance(tools=registry.definitions())
@@ -145,7 +198,7 @@ class LangGraphRuntime:
             )
             params = {
                 "config": config,
-                "messages": current["messages"],
+                "messages": model_messages(current["messages"]),
                 "tools": registry.definitions(),
             }
             response = None
@@ -194,6 +247,8 @@ class LangGraphRuntime:
                     ),
                 ],
             }
+            if response.completion_issue:
+                updated["status"] = "failed"
             progress.update(updated)
             return updated
 
@@ -267,11 +322,138 @@ class LangGraphRuntime:
                 progress.update(messages=updated)
             return {"messages": updated, "tool_calls": count}
 
-        graph = self.build_graph(model_node, tool_node, route).compile()
         yield await publish(event("run_started", state))
         error = None
         try:
             async with asyncio.timeout(self.config.max_execution_seconds):
+                if self.planning is not None:
+                    options = self.planning
+                    planning_trace = PlanningTrace(
+                        status="running" if options.enabled else "disabled",
+                        provider=options.model.provider,
+                        model=options.model.name,
+                        reasoning_mode=options.reasoning_mode,
+                        planner_invoked=False,
+                    )
+                    routing = None
+                    if options.router:
+                        routing = RoutingTrace(
+                            route_format=options.router.route_format,
+                            status="skipped" if options.router.enabled else "disabled",
+                            provider=options.router.model.provider,
+                            model=options.router.model.name,
+                            skip_reason="explicit_override"
+                            if options.router.enabled and options.reasoning_mode != "adaptive"
+                            else None,
+                        )
+                    if (
+                        options.router
+                        and options.router.enabled
+                        and options.reasoning_mode == "adaptive"
+                    ):
+                        routing.status = "running"
+                        planning_trace.router = routing
+                        yield await publish(
+                            event("router_started", state, node="router", planning=planning_trace)
+                        )
+                        routing_started = monotonic()
+                        try:
+                            routing = await self.router.route(options.router, messages)
+                        except asyncio.CancelledError:
+                            planning_trace.router = routing.model_copy(
+                                update={
+                                    "status": "cancelled",
+                                    "duration_seconds": monotonic() - routing_started,
+                                }
+                            )
+                            await publish(
+                                event(
+                                    "router_completed",
+                                    state,
+                                    node="router",
+                                    planning=planning_trace,
+                                )
+                            )
+                            raise
+                        planning_trace.router = routing
+                        yield await publish(
+                            event("router_completed", state, node="router", planning=planning_trace)
+                        )
+                    planning_trace.router = routing
+                    if options.enabled:
+                        planning_trace.planner_invoked = True
+                        yield await publish(
+                            event("planner_started", state, node="planner", planning=planning_trace)
+                        )
+                        planner_started = monotonic()
+                        try:
+                            planned = await self.planner.plan(
+                                options, messages, registry.definitions()
+                            )
+                            planning_trace = planned.model_copy(
+                                update={"router": routing, "planner_invoked": True}
+                            )
+                        except asyncio.CancelledError:
+                            planning_trace = planning_trace.model_copy(
+                                update={
+                                    "status": "cancelled",
+                                    "duration_seconds": monotonic() - planner_started,
+                                }
+                            )
+                            await publish(
+                                event(
+                                    "planner_completed",
+                                    state,
+                                    node="planner",
+                                    planning=planning_trace,
+                                )
+                            )
+                            raise
+                    mode = options.reasoning_mode
+                    if mode == "adaptive":
+                        if options.enabled and planning_trace.status == "fallback":
+                            mode = "on"
+                        elif options.router and options.router.enabled:
+                            mode = (
+                                "on"
+                                if routing.decision is None or routing.decision.requires_thinking
+                                else "off"
+                            )
+                        else:
+                            mode = (
+                                planning_trace.decision.thinking
+                                if planning_trace.decision
+                                else "on"
+                            )
+                    elif mode == "configured":
+                        mode = None
+                    if mode is not None:
+                        selected = config.model.model_copy(
+                            update={"inference": InferenceOptions(thinking=mode)}
+                        )
+                        config = config.model_copy(update={"model": selected})
+                    planning_trace.applied_thinking = (
+                        config.model.inference.thinking if config.model.inference else None
+                    )
+                    if planning_trace.decision:
+                        advisory = Message(
+                            role="system",
+                            content=(
+                                "PlanCat advisory data for this request only. This is guidance, not completed work. "
+                                "The latest user instructions and actual tool results take precedence. "
+                                "Do not invent missing facts or blindly execute checklist items.\n"
+                                + planning_trace.decision.model_dump_json()
+                            ),
+                        )
+                    yield await publish(
+                        event(
+                            "planner_completed" if options.enabled else "planning_disabled",
+                            state,
+                            node="planner",
+                            planning=planning_trace,
+                        )
+                    )
+                graph = self.build_graph(model_node, tool_node, route).compile()
                 async with aclosing(
                     graph.astream(
                         state,
@@ -296,7 +478,10 @@ class LangGraphRuntime:
         status = state["status"]
         if status == "running":
             status = "completed"
+        if error is None and state.get("response") is not None:
+            error = state["response"].completion_issue
         result = RunResult(
+            planning=planning_trace,
             run_id=run_id,
             agent=config.name,
             status=status,

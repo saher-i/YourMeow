@@ -246,3 +246,37 @@ def test_inference_capabilities_are_metadata_only_and_credential_safe(monkeypatc
             json={"provider": "lmstudio", "name": "missing"},
         )
         assert missing.json()["source"] == "unavailable"
+
+
+def test_registered_model_allowlist_is_optional_and_enforced(monkeypatch):
+    from dataclasses import replace
+
+    studio, _ = setup(
+        monkeypatch,
+        lambda _: httpx.Response(200, json={"data": [{"id": "original"}, {"id": "other"}]}),
+    )
+    studio.registry.agents["agent"] = replace(
+        studio.registry.agents["agent"], allowed_models=(("lmstudio", "original"),)
+    )
+    with TestClient(studio.app) as client:
+        assert client.get("/api/agents/agent").json()["allowed_models"] == [
+            ["lmstudio", "original"]
+        ]
+        assert client.post("/api/agents/agent/models", json={"provider": "lmstudio"}).json()[
+            "models"
+        ] == ["original"]
+        from tests.test_studio import ORIGIN
+
+        with client.websocket_connect("/ws/chat", headers=ORIGIN) as ws:
+            ws.send_json({"type": "start_conversation", "request_id": "start", "agent_id": "agent"})
+            cid = ws.receive_json()["conversation_id"]
+            ws.send_json(
+                {
+                    "type": "send_message",
+                    "request_id": "send",
+                    "conversation_id": cid,
+                    "message": "hello",
+                    "model": {"provider": "lmstudio", "name": "other"},
+                }
+            )
+            assert ws.receive_json()["error"] == "model_not_allowed_for_agent"

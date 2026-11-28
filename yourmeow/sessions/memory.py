@@ -157,6 +157,14 @@ class MemoryRepository:
                     if isinstance(copy, Run):
                         copy.recording_status = "partial"
                         copy.error = "process_interrupted"
+                        if (
+                            copy.planning
+                            and copy.planning.get("router")
+                            and copy.planning["router"]["status"] == "running"
+                        ):
+                            copy.planning["router"]["status"] = "interrupted"
+                        if copy.planning and copy.planning["status"] in ("running", "routing"):
+                            copy.planning["status"] = "interrupted"
                     records.append(copy)
         if records:
             await self.save(*records)

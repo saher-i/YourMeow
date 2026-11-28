@@ -1,0 +1,65 @@
+[
+  {
+    "case": "greeting",
+    "phase": "planner",
+    "model": "lm_studio/qwen/qwen3.5-9b",
+    "api_base": "http://127.0.0.1:1234/v1",
+    "reasoning_effort": "none",
+    "response_format": "json_schema",
+    "tools_enabled": false
+  },
+  {
+    "case": "greeting",
+    "phase": "executor",
+    "model": "lm_studio/qwen/qwen3.5-9b",
+    "api_base": "http://127.0.0.1:1234/v1",
+    "reasoning_effort": "none",
+    "response_format": null,
+    "tools_enabled": true
+  },
+  {
+    "case": "complex_negotiation",
+    "phase": "planner",
+    "model": "lm_studio/qwen/qwen3.5-9b",
+    "api_base": "http://127.0.0.1:1234/v1",
+    "reasoning_effort": "none",
+    "response_format": "json_schema",
+    "tools_enabled": false
+  },
+  {
+    "case": "complex_negotiation",
+    "phase": "executor",
+    "model": "lm_studio/qwen/qwen3.5-9b",
+    "api_base": "http://127.0.0.1:1234/v1",
+    "reasoning_effort": "high",
+    "response_format": null,
+    "tools_enabled": true
+  },
+  {
+    "case": "complex_negotiation",
+    "phase": "executor",
+    "model": "lm_studio/qwen/qwen3.5-9b",
+    "api_base": "http://127.0.0.1:1234/v1",
+    "reasoning_effort": "high",
+    "response_format": null,
+    "tools_enabled": true
+  },
+  {
+    "case": "complex_negotiation",
+    "phase": "executor",
+    "model": "lm_studio/qwen/qwen3.5-9b",
+    "api_base": "http://127.0.0.1:1234/v1",
+    "reasoning_effort": "high",
+    "response_format": null,
+    "tools_enabled": true
+  },
+  {
+    "case": "complex_negotiation",
+    "phase": "executor",
+    "model": "lm_studio/qwen/qwen3.5-9b",
+    "api_base": "http://127.0.0.1:1234/v1",
+    "reasoning_effort": "high",
+    "response_format": null,
+    "tools_enabled": true
+  }
+]
