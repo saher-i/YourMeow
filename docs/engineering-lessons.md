@@ -1038,3 +1038,117 @@ before repeating the recommendation operation. Corrected facts require a superse
 A completed tool transport can contain a rejected domain result (`success=false`); callers must
 inspect that result. These protections do not guarantee semantic confirmation or useful recovery.
 No generic runtime, approval gate, historical record, or database schema was weakened or rewritten.
+
+### Simulation persona is independent of authorization
+
+At user request, NegoCat's text simulation now speaks as the customer in first person,
+using selective Voss-inspired empathy, tentative labeling, mirroring and calibrated questions.
+This is a consumer prompt change, not a framework identity or permission change. Private approval,
+constraint checks, disclosure restrictions and simulation-only acceptance remain enforced as before.
+Advisor Mode and historical transcripts are unchanged. Deterministic tests verify prompt wiring
+and approval wording; they do not establish live negotiation quality or tactic effectiveness.
+
+### Router provider failure need not force executor thinking
+
+NegoCat now configures a secondary model on its already-running MLX Serve endpoint when
+Arch-Router on LM Studio fails. The generic router attempts each explicitly configured model
+once, sequentially; a valid primary decision ends the chain. Invalid output, timeout or provider
+failure advances to the next model. Cancellation propagates without trying a secondary model.
+If all fail, the existing adaptive thinking-ON fallback remains. Explicit executor overrides
+still bypass routing. Per-attempt safe metadata is retained in existing traces, without nested
+copies of prompts or outputs. Each attempt has the configured timeout and remains within the
+outer execution deadline. This adds latency when the primary is unavailable; it is not a claim
+of improved routing quality. A single live greeting used Qwen thinking OFF after unavailable
+Arch-Router: 0.671s secondary latency, 0.994s chain, 270 input/6 output tokens, thinking_off.
+
+The Qwen-secondary-router default above was subsequently withdrawn at user request.
+NegoCat again uses Arch-Router only, with direct thinking-ON fallback on failure.
+Generic opt-in fallback configuration and historical test evidence remain available;
+Qwen is no longer implicitly invoked as a secondary router.
+
+### A nullable argument can be structurally valid and factually wrong
+
+Run `4f03e5a2-12ac-42ce-9515-ea6cf06a0e44` supplied no upfront fees, but the model recorded
+`upfront_fee=null`. The tool correctly returned missing_upfront_fee; the model then asked for
+information already supplied and mentioned internal system state. NegoCat now describes explicit
+fee waivers as zero directly in the tool argument schema, instructs source-aware record correction,
+and discourages internal bookkeeping in speech. No automatic coercion or parser was introduced.
+Deterministic tests cover unknown versus zero, superseding correction with the same source ID,
+and successful customer-review referral without customer acceptance. Live adherence is unverified.
+
+### Same-settings retry for empty budget exhaustion
+
+Run `5860b4cf-7e80-4012-a01f-a091fb97b38e` reported 4096 output tokens, all reasoning,
+empty final output and finish_reason=stop. At user request, NegoCat enables one model retry
+for empty, budget-exhausted completions, retaining thinking mode and exact inputs. Generic
+runtime default remains disabled. Retry has its own invocation record and explicit event;
+previous tool results remain immutable context, not actions to replay. It consumes the original
+execution deadline and invocation allowance. Same settings can reproduce the same failure;
+this trades extra latency for a chance of recovery without silently changing reasoning policy.
+Deterministic tests verify stream/nonstream behavior, ON/OFF preservation, bounded retries,
+malformed-output exclusion and no duplicate tool execution. No live reliability gain is claimed.
+
+### Opaque source identifiers should be resolved by the application
+
+Run `deb41ac4-b33e-43f4-9ae3-d57080d5c6ae` supplied representative source UUID
+`b18ca50f-45fc-47f3-b55e-6a911c532240`; the model omitted `45fc` when copying it.
+The source check correctly rejected the call, but generic tool_failure led to confused speech.
+NegoCat's model interface now uses current or turn:N source references resolved from actual
+session statements. Internal UUIDs and historical provenance are preserved, not guessed or
+fuzzily repaired. Explicit validation rejects cross-session/unknown references. Recording errors
+return safe actionable domain results. This removes a clerical copying task, not semantic grounding:
+the model can still misread terms or select the wrong valid historical source.
+
+Three live source-reference simulations subsequently reached simulated approval. The correction
+case exposed UUID copying failure in supersedes too; final code adds offer:N resolution rather
+than treating source identifiers as an isolated special case. A separate observed “Then wait”
+utterance motivated separating representative_message from internal control instructions.
+These additional fixes are unit-tested, not claimed as live-verified by the preceding runs.
+See [the full report](negotiator-source-reference-report.md) for actual traces and limitations.
+
+### Timeout selection needs complete dialogue measurements
+
+Three six-turn streaming scenarios were attempted with unchanged thinking-ON fallback and current
+4096-token budget, using existing inference profiling and memory sampling. Each stopped at the
+fifth, above-budget/no-fee offer: 12 turns completed, 3 hit the 300s execution deadline. The 21
+completed model calls took 7.38–32.48s; three calls exhausted 4096 reasoning tokens after about
+166s and their same-settings retries were interrupted by the outer deadline. No identifier or tool
+validation error caused these waits. A provisional 60s total per-invocation deadline would retain
+all observed completed calls, but was not implemented or tested as a policy. Three related examples
+cannot establish an optimal threshold or prove retry benefit. The planned final offers were not run.
+See [the report](negotiator-timeout-benchmark-report.md) for raw profiles, failed attempts, resource
+observations, semantic errors and counterfactual timeout comparisons. No prompts were changed to
+improve benchmark results. Completed execution remains distinct from correct negotiation.
+
+### Distinguish decode work from orchestration overhead before optimizing
+
+Deep inspection of the three long-dialogue failures found one successful recording call, one
+4096-token reasoning exhaustion and one unchanged retry per timed-out turn. Engine logs show
+roughly 25–26 generated tokens/sec and grammar deferral without a reasoning-boundary transition
+on the failed calls. Tool writes were sub-millisecond; there was no tool loop or planner overhead.
+Double-encoded tool JSON and duplicated offer history are confirmed interface burdens, but their
+causal role in prolonged reasoning remains unproven. Do not blame them solely on correlation or
+promote provisional speech as a shortcut. See [deep analysis](negotiator-timeout-deep-analysis.md).
+
+### Total invocation deadlines are separate from socket and whole-turn timeouts
+
+The framework now offers an opt-in total backend-invocation deadline that includes streaming.
+NegoCat provisionally chooses 90s, while generic defaults stay disabled. Timeout and empty-budget
+recovery share one retry allowance; mode/settings/context are unchanged. There must be time for a
+full configured attempt within the original deadline. Failed attempts have their own model_failed
+record, no fabricated assistant output/usage, and remain visible even if recovery succeeds.
+Cancellation is never a retry trigger. The timer bounds waiting, not model correctness.
+
+New model-facing offer feedback separates recording success from eligibility and supplies explicit
+known-cost comparisons. New tool results are JSON objects instead of nested escaped JSON strings;
+compact state references preserve full underlying audit records. These changes are evaluated as a
+bundle, not claimed as a causal ablation. Historical inputs and Preference Lab records are not rewritten.
+
+Fresh bundled-change verification completed 18 turns and 33 calls across three negotiations, all
+reaching simulated approval with correct recorded savings. Individual-call mean was 20.20s and
+maximum 33.79s; whole-turn maximum was 69.63s across multiple calls. No live timeout/retry fired;
+90s remains a provisional margin, with timer behavior tested deterministically. The formerly failed
+post-tool calls completed in 17–20s despite near-identical or slightly larger input token counts.
+This supports investigating representation clarity, not claiming a causal prompt-compression win.
+Unsupported tenure claims and flexible-contract wording remain model failures. See
+[the implementation and verification report](negotiator-reliability-improvements-report.md).

@@ -226,7 +226,12 @@ export function reducer(state: State, action: Action): State {
     turn.toolCalls = event.tool_calls;
     if (event.type !== "model_event") turn.events.push(event);
     if (
-      ["model_started", "tool_requested", "tool_started"].includes(event.type)
+      [
+        "model_started",
+        "model_failed",
+        "tool_requested",
+        "tool_started",
+      ].includes(event.type)
     )
       turn.draft = undefined;
     if (

@@ -45,6 +45,7 @@ export interface InferenceMetrics {
   thinking_observation: string;
 }
 export interface RouterSettings {
+  fallback_models?: ModelSettings[];
   route_format?: "named_routes";
   thinking_on_description?: string;
   thinking_off_description?: string;
@@ -53,6 +54,13 @@ export interface RouterSettings {
   timeout_seconds: number;
 }
 export interface RoutingTrace {
+  attempts?: {
+    provider: string;
+    model: string;
+    status: string;
+    fallback_reason?: string | null;
+    duration_seconds?: number | null;
+  }[];
   route_format?: "boolean" | "named_routes";
   selected_route?: string | null;
   // Read-only compatibility for older records, never a selectable backend.

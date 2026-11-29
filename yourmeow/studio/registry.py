@@ -56,7 +56,17 @@ class AgentRegistration:
             "planning": {
                 **self.planning.model_dump(mode="json", exclude={"model", "router"}),
                 "router": {
-                    **self.planning.router.model_dump(mode="json", exclude={"model"}),
+                    **self.planning.router.model_dump(
+                        mode="json", exclude={"model", "fallback_models"}
+                    ),
+                    "fallback_models": [
+                        {
+                            k: v
+                            for k, v in model.model_dump(mode="json").items()
+                            if k in PublicModel.model_fields
+                        }
+                        for model in self.planning.router.fallback_models
+                    ],
                     "model": {
                         k: v
                         for k, v in self.planning.router.model.model_dump(mode="json").items()

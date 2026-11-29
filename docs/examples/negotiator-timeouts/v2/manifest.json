@@ -1,0 +1,9 @@
+{
+  "database": "/var/folders/pl/vssd4n0j6q71jh2lqjdg9l4h0000gn/T/negocat-source-verification-ylmgp5si/sessions.sqlite3",
+  "synthetic_verification": true,
+  "policy": "Adaptive; no secondary router; existing bounded empty-budget retry only",
+  "cases": 3,
+  "streaming": true,
+  "memory_profiling": true,
+  "continue_after_failure": true
+}

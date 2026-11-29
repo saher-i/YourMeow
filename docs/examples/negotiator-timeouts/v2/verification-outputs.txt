@@ -1,0 +1,91 @@
+YourMeow Python 3.13
+...............................................................s........ [ 18%]
+........................................................................ [ 37%]
+........................................................................ [ 56%]
+........................................................................ [ 75%]
+........................................................................ [ 94%]
+....................                                                     [100%]
+379 passed, 1 skipped in 5.43s
+
+YourMeow Python 3.11
+...............................................................s........ [ 18%]
+........................................................................ [ 37%]
+........................................................................ [ 56%]
+........................................................................ [ 75%]
+........................................................................ [ 94%]
+....................                                                     [100%]
+379 passed, 1 skipped in 5.15s
+
+Base extras
+......ss...s.s.s.sss.ss.s.s.sss.s.s.sss..ss.................ss           [100%]
+38 passed, 44 skipped in 0.49s
+
+NegoCat .venv
+.......................................................                  [100%]
+55 passed in 3.21s
+
+NegoCat .venv-wheel
+.......................................................                  [100%]
+55 passed in 3.76s
+
+Frontend
+ RUN  v4.1.12 /Users/kitty333/Desktop/YourMeow/apps/studio
+
+
+ Test Files  10 passed (10)
+      Tests  66 passed (66)
+   Start at  10:49:18
+   Duration  3.68s (transform 1.04s, setup 1.69s, import 1.68s, tests 4.11s, environment 6.37s)
+
+
+Browser
+  ✓  12 e2e/preferences.spec.ts:227:1 › custom text DPO, failed candidate revision and cancellation (3.5s)
+  ✓  13 e2e/router.spec.ts:2:1 › reasoning router decisions, optional plans, fallback, cancellation and history (1.3s)
+  ✓  14 e2e/sessions.spec.ts:2:1 › full recording survives reload, restores tool cards and traces, exports, renames and deletes (914ms)
+  ✓  15 e2e/sessions.spec.ts:73:1 › metadata recording is view-only on reload; temporary conversations are absent from storage (451ms)
+  ✓  16 e2e/structured.spec.ts:2:1 › structured strategy, tool correlation, historical schema and native switch preserve context (693ms)
+  ✓  17 e2e/structured.spec.ts:55:1 › streams a provisional draft, discards it on cancel and replaces it once on completion (2.6s)
+
+  17 passed (22.0s)
+
+YourMeow wheel
+adding 'yourmeow/tools/executor.py'
+adding 'yourmeow/tools/registry.py'
+adding 'yourmeow-0.1.0.dist-info/METADATA'
+adding 'yourmeow-0.1.0.dist-info/WHEEL'
+adding 'yourmeow-0.1.0.dist-info/top_level.txt'
+adding 'yourmeow-0.1.0.dist-info/RECORD'
+removing build/bdist.macosx-26.0-arm64/wheel
+Successfully built yourmeow-0.1.0-py3-none-any.whl
+
+NegoCat wheel
+adding 'negocat/prompts.py'
+adding 'negocat/tools.py'
+adding 'negocat-0.1.0.dist-info/METADATA'
+adding 'negocat-0.1.0.dist-info/WHEEL'
+adding 'negocat-0.1.0.dist-info/top_level.txt'
+adding 'negocat-0.1.0.dist-info/RECORD'
+removing build/bdist.macosx-26.0-arm64/wheel
+Successfully built negocat-0.1.0-py3-none-any.whl
+
+Frontend build
+dist/assets/index-Dw2dmWBL.js   503.69 kB │ gzip: 150.00 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 163ms
+
+Dependency checks
+No broken requirements found.
+No broken requirements found.
+
+Prettier
+
+> yourmeow-studio@0.1.0 format:check
+> prettier --check src e2e vite.config.ts playwright.config.ts tsconfig.json package.json index.html
+
+Checking formatting...
+All matched files use Prettier code style!

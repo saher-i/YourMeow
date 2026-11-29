@@ -721,3 +721,21 @@ def test_tool_action_with_text_still_validates_every_argument(invalid):
     else:
         assert decoded.content == payload["content"]
         assert len(decoded.tool_calls) == 2 and not decoded.structured_error
+
+
+def test_new_tool_results_are_objects_but_recorded_wire_inputs_are_unchanged():
+    from yourmeow import ToolCallRequest
+
+    protocol = ActionProtocol(ToolRegistry([total]).definitions())
+    messages = [
+        Message(
+            role="assistant",
+            content="",
+            tool_calls=(ToolCallRequest(id="c", name="total", arguments={"amount": 2}),),
+        ),
+        Message(role="tool", tool_call_id="c", content='{"success":true,"output":{"amount":2}}'),
+    ]
+    wire = protocol.messages(messages)
+    assert json.loads(wire[-1].content)["result"] == {"success": True, "output": {"amount": 2}}
+    legacy = Message(role="user", content='{"type":"tool_result","result":"{\\"success\\":true}"}')
+    assert protocol.messages([legacy])[-1] == legacy

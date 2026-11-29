@@ -41,6 +41,8 @@ import type { ModelSettings, PlanningSettings } from "./types";
 const errorMessages: Record<string, string> = {
   tool_retry_blocked:
     "A tool failed argument validation and was requested again. The retry was blocked; clarify the request in a new turn.",
+  model_timeout:
+    "The model call exceeded its time limit. No completed response was available; inspect Run details for any retry.",
   invalid_structured_action:
     "The model returned an invalid or incomplete structured action. No tool was executed.",
   invalid_interaction_action:

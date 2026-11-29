@@ -26,6 +26,9 @@ from ..planning.models import PlanningTrace
 
 class RuntimeConfig(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
+    model_timeout_seconds: float | None = Field(default=None, gt=0, allow_inf_nan=False)
+    max_model_timeout_retries: int = Field(default=0, ge=0, le=1)
+    max_empty_response_retries: int = Field(default=0, ge=0, le=1)
     max_model_calls: int = Field(default=10, ge=1)
     max_tool_calls: int = Field(default=20, ge=0)
     max_tools_per_turn: int = Field(default=5, ge=1)
@@ -35,6 +38,8 @@ class RuntimeConfig(BaseModel):
 
 class AgentState(TypedDict, total=False):
     messages: list[Message]
+    model_retries: int
+    retry_pending: bool
     blocked_tools: list[str]
     error: str | None
     response: AgentResponse | None
@@ -65,6 +70,8 @@ class RuntimeEvent(BaseModel):
         "planner_completed",
         "model_started",
         "model_completed",
+        "model_failed",
+        "model_retry",
         "model_event",
         "tool_requested",
         "tool_started",

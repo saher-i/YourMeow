@@ -521,6 +521,19 @@ export function Trace({
                     </dd>
                   </div>
                 </dl>
+                {!!planning.router.attempts?.length && (
+                  <details>
+                    <summary>Router attempts</summary>
+                    {planning.router.attempts.map((attempt, index) => (
+                      <p key={index}>
+                        {index + 1}. {attempt.provider} · {attempt.model} ·{" "}
+                        {attempt.status} · {ms(attempt.duration_seconds)}
+                        {attempt.fallback_reason &&
+                          ` · ${attempt.fallback_reason}`}
+                      </p>
+                    ))}
+                  </details>
+                )}
                 {planning.router.skip_reason && (
                   <p>Skipped: explicit executor thinking override.</p>
                 )}

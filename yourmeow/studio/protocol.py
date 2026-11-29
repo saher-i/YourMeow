@@ -24,6 +24,7 @@ class PublicModel(BaseModel):
 
 
 class PublicRouter(BaseModel):
+    fallback_models: list[PublicModel] = Field(default_factory=list, max_length=3)
     route_format: Literal["named_routes"] = "named_routes"
     thinking_on_description: str | None = Field(default=None, min_length=1, max_length=300)
     thinking_off_description: str | None = Field(default=None, min_length=1, max_length=300)

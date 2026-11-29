@@ -11,7 +11,7 @@ from pydantic import ValidationError
 from ..core.config import AgentConfig
 from ..core.interfaces import ExecutionBackend
 from ..core.models import Message
-from .models import NamedRouteDecision, RouterConfig, RouterDecision, RoutingTrace
+from .models import NamedRouteDecision, RouterAttempt, RouterConfig, RouterDecision, RoutingTrace
 from .planner import _request_json
 
 
@@ -20,6 +20,28 @@ class ReasoningRouter:
         self.backend, self.owns_backend = backend, owns_backend
 
     async def route(self, config: RouterConfig, messages: Sequence[Message]) -> RoutingTrace:
+        started = monotonic()
+        attempts = []
+        # One attempt per configured model; cancellation and outer request deadlines propagate.
+        for model in (config.model, *config.fallback_models):
+            trace = await self._route_once(config.model_copy(update={"model": model}), messages)
+            attempts.append(
+                RouterAttempt(
+                    provider=trace.provider,
+                    model=trace.model,
+                    status=trace.status,
+                    fallback_reason=trace.fallback_reason,
+                    duration_seconds=trace.duration_seconds,
+                    usage=trace.usage,
+                )
+            )
+            if trace.status == "completed" and trace.decision is not None:
+                break
+        trace.attempts = attempts
+        trace.duration_seconds = monotonic() - started
+        return trace
+
+    async def _route_once(self, config: RouterConfig, messages: Sequence[Message]) -> RoutingTrace:
         started = monotonic()
         trace = RoutingTrace(
             status="running", provider=config.model.provider, model=config.model.name

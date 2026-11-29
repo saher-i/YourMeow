@@ -63,3 +63,27 @@ describe("rejected structured invocation", () => {
     expect(group.outcome).toContain("Structured action rejected");
   });
 });
+
+it("marks a timed-out attempt failed even when the later retry succeeds", () => {
+  const live = {
+    ...turn,
+    status: "completed" as const,
+    error: undefined,
+    events: [
+      { type: "model_started", run_id: "r", model_calls: 1 },
+      {
+        type: "model_failed",
+        run_id: "r",
+        model_calls: 1,
+        error: "model_timeout",
+        duration_seconds: 90,
+      },
+      { type: "model_started", run_id: "r", model_calls: 2 },
+      { type: "model_completed", run_id: "r", model_calls: 2 },
+    ] as Turn["events"],
+  };
+  const groups = invocationGroups(live);
+  expect(groups[0].invocation.status).toBe("failed");
+  expect(groups[0].invocation.error).toBe("model_timeout");
+  expect(groups[1].invocation.status).toBe("completed");
+});

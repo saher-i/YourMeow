@@ -102,3 +102,8 @@ compatibility alternative. No custom KV cache, engine patch or inference optimiz
 
 Historical [v1 report](m484-verification.md), [MLX Serve schema limitation](mlxserve-verification.md),
 and [current v2 verification](structured-envelope-verification.md) distinguish actual observations.
+
+Newly converted tool-role messages embed parsed JSON results as objects instead of escaped JSON
+strings, with a string fallback for non-JSON text. Legacy recorded wire messages are not rewritten
+or re-converted, so exact-input Preference Lab comparisons retain their original representations.
+Full protocol/audit history is retained; this change does not reconstruct history from visible chat.

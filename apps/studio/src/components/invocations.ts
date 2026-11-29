@@ -97,7 +97,8 @@ export function invocationGroups(
         .map((e) => {
           const done = turn.events.find(
             (d) =>
-              d.model_calls === e.model_calls && d.type === "model_completed",
+              d.model_calls === e.model_calls &&
+              ["model_completed", "model_failed"].includes(d.type),
           );
           const failed = turn.events.find(
             (d) =>
@@ -120,7 +121,9 @@ export function invocationGroups(
               failed?.error === "invalid_structured_action"
                 ? "failed"
                 : done
-                  ? "completed"
+                  ? done.error
+                    ? "failed"
+                    : "completed"
                   : failed?.type === "run_cancelled"
                     ? "cancelled"
                     : terminal
@@ -132,7 +135,7 @@ export function invocationGroups(
             response: calls.length
               ? { content: "", tool_calls: calls, finish_reason: "unavailable" }
               : null,
-            error: failed?.error,
+            error: done?.error ?? failed?.error,
           };
         });
   return invocations

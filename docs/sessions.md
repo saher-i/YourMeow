@@ -193,3 +193,9 @@ The server remains localhost-only with explicit origins and mutation-origin chec
 not authentication; this is trusted local development, not multi-tenant hosting.
 
 [Actual verification, performance, screenshots and limitations](m4-verification.md).
+
+Model-call deadline failures are retained as ordinary failed model invocation records with
+`error=model_timeout`, unavailable response/usage where the provider did not supply them, and
+separate IDs/sequences for any retry. A later successful retry does not erase the failed attempt.
+`model_failed` and `model_retry` events retain safe error categories and measured durations under
+the existing recording policy. Metadata/off modes do not gain private input or output capture.

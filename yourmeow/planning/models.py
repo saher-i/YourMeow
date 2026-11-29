@@ -41,10 +41,21 @@ class RouterConfig(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
     enabled: bool = False
     model: ModelConfig
+    fallback_models: tuple[ModelConfig, ...] = Field(default=(), max_length=3)
     timeout_seconds: float = Field(default=15, gt=0, allow_inf_nan=False)
 
 
+class RouterAttempt(BaseModel):
+    provider: str
+    model: str
+    status: str
+    fallback_reason: str | None = None
+    duration_seconds: float | None = None
+    usage: TokenUsage | None = None
+
+
 class RoutingTrace(BaseModel):
+    attempts: list[RouterAttempt] = Field(default_factory=list)
     route_format: Literal["boolean", "named_routes"] = "boolean"
     selected_route: str | None = None
     # Optional legacy metadata remains readable; no classifier inference implementation is retained.

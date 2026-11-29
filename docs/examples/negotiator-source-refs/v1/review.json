@@ -1,0 +1,101 @@
+[
+  {
+    "case": "constraints-session",
+    "status": "completed",
+    "summary": {
+      "binding_acceptance": false,
+      "contract_months": 12,
+      "first_year_savings": 336.0,
+      "known_restrictions": [],
+      "monthly_bill": 62.0,
+      "offer_id": "fa36ce35-56c0-48c0-9e57-793c7bdfb7ac",
+      "provider": "Xfinity",
+      "recurring_savings": {
+        "annual_savings": 336.0,
+        "monthly_savings": 28.0
+      },
+      "unresolved_information": [],
+      "upfront_fee": 0.0
+    },
+    "tool_results": [
+      {
+        "tool": "record_negotiation_offer",
+        "domain_error": null
+      },
+      {
+        "tool": "record_negotiation_offer",
+        "domain_error": null
+      },
+      {
+        "tool": "recommend_for_customer_approval",
+        "domain_error": null
+      }
+    ]
+  },
+  {
+    "case": "correction-session",
+    "status": "completed",
+    "summary": {
+      "binding_acceptance": false,
+      "contract_months": 12,
+      "first_year_savings": 312.0,
+      "known_restrictions": [],
+      "monthly_bill": 64.0,
+      "offer_id": "b4253765-2f79-43b6-aea0-06af0fcbe30e",
+      "provider": "Xfinity",
+      "recurring_savings": {
+        "annual_savings": 312.0,
+        "monthly_savings": 26.0
+      },
+      "unresolved_information": [],
+      "upfront_fee": 0.0
+    },
+    "tool_results": [
+      {
+        "tool": "record_negotiation_offer",
+        "domain_error": null
+      },
+      {
+        "tool": "record_negotiation_offer",
+        "domain_error": "offer_record_rejected"
+      },
+      {
+        "tool": "record_negotiation_offer",
+        "domain_error": null
+      },
+      {
+        "tool": "recommend_for_customer_approval",
+        "domain_error": null
+      }
+    ]
+  },
+  {
+    "case": "missing_fee-session",
+    "status": "completed",
+    "summary": {
+      "binding_acceptance": false,
+      "contract_months": 12,
+      "first_year_savings": 324.0,
+      "known_restrictions": [],
+      "monthly_bill": 63.0,
+      "offer_id": "004deaf1-35e9-414d-9f45-674c7d9939b1",
+      "provider": "Xfinity",
+      "recurring_savings": {
+        "annual_savings": 324.0,
+        "monthly_savings": 27.0
+      },
+      "unresolved_information": [],
+      "upfront_fee": 0.0
+    },
+    "tool_results": [
+      {
+        "tool": "record_negotiation_offer",
+        "domain_error": null
+      },
+      {
+        "tool": "recommend_for_customer_approval",
+        "domain_error": null
+      }
+    ]
+  }
+]

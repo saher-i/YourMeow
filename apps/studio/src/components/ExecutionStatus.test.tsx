@@ -6,6 +6,9 @@ describe("execution step", () => {
   const step = (event: Partial<RuntimeEvent>) =>
     executionStep({ events: [{ model_calls: 2, ...event }] } as Turn);
   it("uses observed router, planner, model and tool events", () => {
+    expect(step({ type: "model_retry", error: "model_timeout" })).toContain(
+      "timed-out",
+    );
     expect(step({ type: "router_started" })).toBe("Routing reasoning mode…");
     expect(step({ type: "planner_started" })).toBe("Planning…");
     expect(step({ type: "model_started" })).toContain("Model call #2");

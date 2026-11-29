@@ -1,0 +1,71 @@
+{
+  "machine": {
+    "os": "macos",
+    "model": "Mac17,2",
+    "free_mib": 1510,
+    "total_mib": 16384
+  },
+  "executor_model": [
+    {
+      "id": "lmstudio-community/Qwen3.5-9B-MLX-4bit",
+      "object": "model",
+      "created": 1795940565,
+      "owned_by": "mlx-serve",
+      "loaded": true,
+      "state": "ready",
+      "bytes_resident": 5950221142,
+      "bytes_on_disk": 5950221142,
+      "context_length": 17408,
+      "max_model_len": 17408,
+      "batched_decode": true,
+      "capabilities": [
+        "chat",
+        "tool_use",
+        "streaming",
+        "vision",
+        "reasoning",
+        "json_schema"
+      ],
+      "input_modalities": [
+        "text",
+        "image",
+        "video"
+      ],
+      "agent_budget": {
+        "context": 17408,
+        "output": 8704,
+        "compaction_reserve": 4352,
+        "too_small_for": {
+          "claude": 65536,
+          "opencode": 32768,
+          "opencode2": 32768
+        }
+      },
+      "engines": [
+        "mlx",
+        "ane"
+      ],
+      "meta": {
+        "architecture": "qwen3_5",
+        "engine": "mlx",
+        "vocab_size": 248320,
+        "hidden_size": 4096,
+        "num_layers": 32,
+        "quantization": "4-bit",
+        "context_length": 17408,
+        "model_max_tokens": 262144,
+        "embedding_max_length": null,
+        "is_moe": false,
+        "drafter_loaded": false,
+        "drafter_path": null,
+        "mtp_loaded": false,
+        "mtp_available": false,
+        "spec_exact": false,
+        "kv_quant": "off",
+        "gen_temperature": null,
+        "gen_top_p": 0.95,
+        "gen_top_k": 20
+      }
+    }
+  ]
+}

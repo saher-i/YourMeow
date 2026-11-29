@@ -81,3 +81,33 @@ tool/lifecycle events with event IDs and UTC timestamps. Private model input ins
 is enabled only for an observer and excluded from ordinary Studio WebSocket projections.
 SessionService supplies the context and handles cancellation/finalization; no SQL was added
 to graph nodes, backends or ToolExecutor. See [sessions](sessions.md).
+
+### Empty budget-exhausted response recovery
+
+`RuntimeConfig(max_empty_response_retries=1)` permits one additional model invocation per
+user request when final content and raw content are empty, there are no normalized tool calls,
+and reported completion-token usage reaches the configured output budget. Default is zero.
+Malformed or partially generated actions are not retried. The thinking mode, token budget,
+messages and tools are unchanged. Both invocations pass through normal recording and usage
+accounting; `model_retry` records the reason. No failed empty assistant message enters context.
+The original deadline, cancellation and model-call limit still apply. Already-executed tools
+are not repeated. This is a bounded recovery attempt, not a guarantee of a usable completion.
+
+### Total model-call deadline and shared recovery
+
+`RuntimeConfig.model_timeout_seconds` is an optional total backend invocation deadline, including
+all streamed chunks; streaming activity does not reset it. Default is None. NegoCat currently sets
+90 seconds provisionally, independently of its backend's 180-second request timeout and 300-second
+whole-turn deadline. The generic framework does not choose a hardware-dependent default.
+
+`max_model_timeout_retries=1` enables one same-settings recovery attempt for a timeout. It shares
+one per-turn allowance with `max_empty_response_retries`: enabling both does not permit two retries.
+The next attempt keeps the exact messages, tools, token budget and thinking configuration. There
+must be enough overall time remaining for the configured model-call limit, and model-call limits
+still apply. User cancellation or the overall deadline stops execution, rather than initiating retry.
+A retry never reruns completed tools. Server-side cancellation remains best-effort.
+
+Each timeout emits `model_failed` with sanitized error `model_timeout`, followed by `model_retry`
+only if recovery will occur. Recorded failed invocations have no fabricated assistant response or
+usage. If recovery succeeds, the earlier failed invocation remains visible. If the shared allowance
+is exhausted, the run ends failed with model_timeout. Runtime defaults keep existing behavior opt-in.

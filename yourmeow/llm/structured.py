@@ -149,7 +149,7 @@ class ActionProtocol:
                                 "type": "tool_result",
                                 "tool_call_id": m.tool_call_id,
                                 "tool_name": names.get(m.tool_call_id),
-                                "result": m.content,
+                                "result": self._tool_result_value(m.content),
                             }
                         ),
                     )
@@ -157,6 +157,14 @@ class ActionProtocol:
             else:
                 converted.append(m.model_copy(deep=True))
         return tuple(converted)
+
+    @staticmethod
+    def _tool_result_value(content):
+        # Recorded exact wire inputs are unchanged; normalize only new tool-role messages.
+        try:
+            return json.loads(content)
+        except (ValueError, TypeError):
+            return content
 
     @staticmethod
     def response_prefix(raw: str) -> str:

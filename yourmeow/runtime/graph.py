@@ -16,6 +16,7 @@ except ImportError:
 from ..core.config import AgentConfig, InferenceOptions
 from ..core.interfaces import ExecutionBackend
 from ..core.models import Message, ToolDefinition, ToolResult
+from ..llm.errors import RequestTimeoutError
 from ..planning import PlanCat, PlanningConfig, PlanningTrace, Router, RoutingTrace
 from ..tools import ExecutableTool, ToolExecutor, ToolRegistry
 from .models import AgentState, ExecutionContext, RunResult, RuntimeConfig, RuntimeEvent
@@ -72,7 +73,9 @@ class LangGraphRuntime:
         graph.add_node("model", model_node)
         graph.add_node("tools", tool_node)
         graph.add_edge(START, "model")
-        graph.add_conditional_edges("model", route, {"tools": "tools", "end": END})
+        graph.add_conditional_edges(
+            "model", route, {"tools": "tools", "retry": "model", "end": END}
+        )
         graph.add_edge("tools", "model")
         return graph
 
@@ -131,6 +134,7 @@ class LangGraphRuntime:
         context: ExecutionContext | None = None,
         streaming: bool,
     ) -> AsyncIterator[RuntimeEvent]:
+        deadline = asyncio.get_running_loop().time() + self.config.max_execution_seconds
         run_id = context.run_id if context else str(uuid4())
         planning_trace = None
         advisory = None
@@ -231,26 +235,61 @@ class LangGraphRuntime:
                 "tools": available,
             }
             response = None
-            if streaming:
-                async with aclosing(backend.stream(**params)) as chunks:
-                    async for chunk in chunks:
-                        if chunk.type == "completed":
-                            response = chunk.response
-                        else:
-                            if first_token is None and chunk.type == "text_delta":
-                                first_token = monotonic() - started
-                            await publish(
-                                event(
-                                    "model_event",
-                                    progress,
-                                    node="model",
-                                    model_event=chunk,
-                                    provisional=True,
-                                ),
-                                writer,
-                            )
-            else:
-                response = await backend.run(**params)
+            try:
+                async with asyncio.timeout(self.config.model_timeout_seconds):
+                    if streaming:
+                        async with aclosing(backend.stream(**params)) as chunks:
+                            async for chunk in chunks:
+                                if chunk.type == "completed":
+                                    response = chunk.response
+                                else:
+                                    if first_token is None and chunk.type == "text_delta":
+                                        first_token = monotonic() - started
+                                    await publish(
+                                        event(
+                                            "model_event",
+                                            progress,
+                                            node="model",
+                                            model_event=chunk,
+                                            provisional=True,
+                                        ),
+                                        writer,
+                                    )
+                    else:
+                        response = await backend.run(**params)
+            except (TimeoutError, RequestTimeoutError):
+                await publish(
+                    event(
+                        "model_failed",
+                        progress,
+                        node="model",
+                        error="model_timeout",
+                        duration_seconds=monotonic() - started,
+                        time_to_first_token_seconds=first_token,
+                    ),
+                    writer,
+                )
+                remaining = deadline - asyncio.get_running_loop().time()
+                retry = (
+                    current.get("model_retries", 0) < self.config.max_model_timeout_retries
+                    and count < self.config.max_model_calls
+                    and remaining > (self.config.model_timeout_seconds or 0)
+                )
+                updated = {
+                    "response": None,
+                    "model_calls": count,
+                    "retry_pending": retry,
+                    "model_retries": current.get("model_retries", 0) + int(retry),
+                }
+                if retry:
+                    progress.update(updated)
+                    await publish(
+                        event("model_retry", progress, node="model", error="model_timeout"), writer
+                    )
+                else:
+                    updated.update(status="failed", error="model_timeout")
+                    progress.update(updated)
+                return updated
             if response is None:
                 raise ValueError("Missing completed response")
             await publish(
@@ -271,7 +310,40 @@ class LangGraphRuntime:
                 ),
                 writer,
             )
+            exhausted_empty = (
+                response.completion_issue
+                and not response.content.strip()
+                and not response.raw_content
+                and not response.tool_calls
+                and response.usage is not None
+                and response.usage.completion_tokens is not None
+                and config.model.max_tokens is not None
+                and response.usage.completion_tokens >= config.model.max_tokens
+                and response.finish_reason in {"stop", "end_turn", "length", "max_tokens"}
+            )
+            if (
+                exhausted_empty
+                and current.get("model_retries", 0) < self.config.max_empty_response_retries
+                and count < self.config.max_model_calls
+                and deadline - asyncio.get_running_loop().time()
+                > (self.config.model_timeout_seconds or 0)
+            ):
+                updated = {
+                    "response": response,
+                    "model_calls": count,
+                    "retry_pending": True,
+                    "model_retries": current.get("model_retries", 0) + 1,
+                }
+                progress.update(updated)
+                await publish(
+                    event(
+                        "model_retry", progress, node="model", error="empty_output_budget_exhausted"
+                    ),
+                    writer,
+                )
+                return updated
             updated = {
+                "retry_pending": False,
                 "response": response,
                 "model_calls": count,
                 "messages": [
@@ -289,6 +361,8 @@ class LangGraphRuntime:
         def route(current: AgentState) -> str:
             if current["status"] != "running":
                 return "end"
+            if current.get("retry_pending"):
+                return "retry"
             return "tools" if current["response"].tool_calls else "end"
 
         async def tool_node(current: AgentState) -> dict[str, Any]:
@@ -381,7 +455,7 @@ class LangGraphRuntime:
         yield await publish(event("run_started", state))
         error = None
         try:
-            async with asyncio.timeout(self.config.max_execution_seconds):
+            async with asyncio.timeout_at(deadline):
                 if self.planning is not None:
                     options = self.planning
                     planning_trace = PlanningTrace(

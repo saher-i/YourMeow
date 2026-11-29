@@ -96,11 +96,15 @@ class SessionRecorder:
                 invocation.tool_fingerprints = {t["name"]: fingerprint(t) for t in definitions}
                 self.invocations[event.model_calls] = invocation
                 records.append(invocation)
-            if event.type == "model_completed" and invocation:
+            if event.type in ("model_completed", "model_failed") and invocation:
                 invocation.status = (
-                    "failed" if event.response and event.response.completion_issue else "completed"
+                    "failed"
+                    if event.error or (event.response and event.response.completion_issue)
+                    else "completed"
                 )
-                invocation.error = event.response.completion_issue if event.response else None
+                invocation.error = event.error or (
+                    event.response.completion_issue if event.response else None
+                )
                 invocation.finished_at = event.timestamp
                 invocation.duration_seconds = event.duration_seconds
                 invocation.time_to_first_token_seconds = event.time_to_first_token_seconds

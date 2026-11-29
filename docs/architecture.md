@@ -134,3 +134,10 @@ wire strategy; private invocation records preserve actual prepared messages/sche
 A request-local blocked-tool list makes invalid_arguments non-retryable; successful calls remain
 repeatable. Engine automatic prefix caching is reused without application cache state. See
 [configuration](constrained-tool-calling.md) and [verification](m484-verification.md).
+
+Reasoning routing supports an optional ordered `RouterConfig.fallback_models` tuple. Each
+model is tried once with the same routing contract and context; the first valid decision wins.
+All failures preserve conservative thinking ON, cancellation aborts, and explicit reasoning
+ON/OFF bypasses the chain. Existing records/configurations default to no secondary models.
+`RoutingTrace.attempts` stores model, provider, status, sanitized failure category, duration and
+usage. Studio exposes these under Router attempts. No new runtime or storage tables are used.

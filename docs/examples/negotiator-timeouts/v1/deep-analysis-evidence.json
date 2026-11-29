@@ -1,0 +1,227 @@
+[
+  {
+    "case": "corrected_terms_100-session",
+    "run_id": "ddd12359-182f-40fb-9af7-8e5c8f934c33",
+    "stages": [
+      {
+        "sequence": 1,
+        "id": "748a1c2a-3c32-531e-b066-8cc7d08fb52a",
+        "status": "completed",
+        "duration_seconds": 24.72572729177773,
+        "error": null
+      },
+      {
+        "sequence": 2,
+        "id": "44333b50-ad3e-543b-b91d-228ed2c384e6",
+        "status": "failed",
+        "duration_seconds": 166.95697954157367,
+        "error": "output_budget_exhausted"
+      },
+      {
+        "sequence": 3,
+        "id": "2e5968e0-4406-5517-b09a-d09560f922bc",
+        "status": "limit_exceeded",
+        "duration_seconds": 108.306188,
+        "error": "execution_timeout"
+      }
+    ],
+    "same_retry_messages": true,
+    "same_retry_schema": true,
+    "same_retry_provenance": true,
+    "post_tool_append_only": true,
+    "request_content_bytes": 18702,
+    "system_content_bytes": 12638,
+    "response_schema_bytes": 519,
+    "tool_execution_seconds": 0.00024179089814424515,
+    "engine_log_windows": [
+      {
+        "line_start": 1716,
+        "lines": [
+          "  pld=enabled (draft_len=5, key_len=3)",
+          "POST /v1/chat/completions (17 msgs, max_tokens=4096, temp=0.00, top_p=0.95, top_k=20, stream=true, thinking=true, sys=13243b, user=3482b, tools=0b, tool_msgs=0) ",
+          "  > \"{\"result\":\"{\\\"tool_call_id\\\":\\\"call_c25ba0b2-351d-42bb-9ae3-42d2c7bb3335\\\",\\\"too...\"",
+          "  prompt=4869 tokens, max_gen=4096, ctx=17408",
+          "  spec-gate: ngram-score=0.259 (threshold=0.010)",
+          "[grammar] deferring JSON schema until the reasoning boundary (vocab=248077, mask=248077b)",
+          "  [hot-cache] trim inputs: tokens=8965 row_bytes=32768 budget=0.00 MB list_len=1 arm=all_lower survivors=[4838] (1 of 1) chosen=none",
+          "  [hot-cache] skipped oversized entry (8965 tokens, 377.13 MB > 0.00 MB budget): no restorable prefix fits the budget",
+          "  <- 4869+4096 tokens streamed [prefill: 872.9 tok/s, decode: 25.4 tok/s] [length]",
+          "  pld=enabled (draft_len=5, key_len=3)",
+          "POST /v1/chat/completions (17 msgs, max_tokens=4096, temp=0.00, top_p=0.95, top_k=20, stream=true, thinking=true, sys=13243b, user=3482b, tools=0b, tool_msgs=0) ",
+          "  > \"{\"result\":\"{\\\"tool_call_id\\\":\\\"call_c25ba0b2-351d-42bb-9ae3-42d2c7bb3335\\\",\\\"too...\"",
+          "  prompt=4869 tokens, max_gen=4096, ctx=17408",
+          "  spec-gate: ngram-score=0.259 (threshold=0.010)"
+        ]
+      },
+      {
+        "line_start": 1725,
+        "lines": [
+          "  pld=enabled (draft_len=5, key_len=3)",
+          "POST /v1/chat/completions (17 msgs, max_tokens=4096, temp=0.00, top_p=0.95, top_k=20, stream=true, thinking=true, sys=13243b, user=3482b, tools=0b, tool_msgs=0) ",
+          "  > \"{\"result\":\"{\\\"tool_call_id\\\":\\\"call_c25ba0b2-351d-42bb-9ae3-42d2c7bb3335\\\",\\\"too...\"",
+          "  prompt=4869 tokens, max_gen=4096, ctx=17408",
+          "  spec-gate: ngram-score=0.259 (threshold=0.010)",
+          "[grammar] deferring JSON schema until the reasoning boundary (vocab=248077, mask=248077b)",
+          "  <- 4869+2638 tokens streamed [prefill: 0.0 tok/s, decode: 0.0 tok/s] [client_disconnect]",
+          "  [hot-cache] decode-end checkpoint at 7508 (4869 prompt + 2639 generated)",
+          "  [hot-cache] trim inputs: tokens=7508 row_bytes=32768 budget=0.00 MB list_len=2 arm=all_lower survivors=[4838,7508] (2 of 2) chosen=none",
+          "  [hot-cache] skipped oversized entry (7508 tokens, 330.25 MB > 0.00 MB budget): no restorable prefix fits the budget",
+          "[hot-cache] memory pressure eased: normal, re-clamping the budgets",
+          "[hot-cache] memory pressure worse: warning, re-clamping the budgets",
+          "[hot-cache] memory pressure eased: normal, re-clamping the budgets",
+          "[hot-cache] memory pressure worse: warning, re-clamping the budgets"
+        ]
+      }
+    ]
+  },
+  {
+    "case": "higher_bill_110-session",
+    "run_id": "5a72fceb-ed04-4747-8d61-b5bb2c1eeee7",
+    "stages": [
+      {
+        "sequence": 1,
+        "id": "54ee5e80-692f-5c7b-82bd-045c2f63c3dd",
+        "status": "completed",
+        "duration_seconds": 32.477428833022714,
+        "error": null
+      },
+      {
+        "sequence": 2,
+        "id": "987735bf-b6fb-5219-ad28-697ef23002c6",
+        "status": "failed",
+        "duration_seconds": 166.4137828326784,
+        "error": "output_budget_exhausted"
+      },
+      {
+        "sequence": 3,
+        "id": "90bc99a1-7d01-5e64-9a07-8da2035338c3",
+        "status": "limit_exceeded",
+        "duration_seconds": 101.089811,
+        "error": "execution_timeout"
+      }
+    ],
+    "same_retry_messages": true,
+    "same_retry_schema": true,
+    "same_retry_provenance": true,
+    "post_tool_append_only": true,
+    "request_content_bytes": 18715,
+    "system_content_bytes": 12688,
+    "response_schema_bytes": 519,
+    "tool_execution_seconds": 0.0002117091789841652,
+    "engine_log_windows": [
+      {
+        "line_start": 1627,
+        "lines": [
+          "  pld=enabled (draft_len=5, key_len=3)",
+          "POST /v1/chat/completions (17 msgs, max_tokens=4096, temp=0.00, top_p=0.95, top_k=20, stream=true, thinking=true, sys=13293b, user=3545b, tools=0b, tool_msgs=0) ",
+          "  > \"{\"result\":\"{\\\"tool_call_id\\\":\\\"call_d2618af3-dd0e-4ce2-a27f-7ab823957fc3\\\",\\\"too...\"",
+          "  prompt=4893 tokens, max_gen=4096, ctx=17408",
+          "  spec-gate: ngram-score=0.259 (threshold=0.010)",
+          "[grammar] deferring JSON schema until the reasoning boundary (vocab=248077, mask=248077b)",
+          "  [hot-cache] trim inputs: tokens=8989 row_bytes=32768 budget=0.00 MB list_len=1 arm=all_lower survivors=[4862] (1 of 1) chosen=none",
+          "  [hot-cache] skipped oversized entry (8989 tokens, 377.13 MB > 0.00 MB budget): no restorable prefix fits the budget",
+          "  <- 4893+4096 tokens streamed [prefill: 880.4 tok/s, decode: 25.5 tok/s] [length]",
+          "  pld=enabled (draft_len=5, key_len=3)",
+          "POST /v1/chat/completions (17 msgs, max_tokens=4096, temp=0.00, top_p=0.95, top_k=20, stream=true, thinking=true, sys=13293b, user=3545b, tools=0b, tool_msgs=0) ",
+          "  > \"{\"result\":\"{\\\"tool_call_id\\\":\\\"call_d2618af3-dd0e-4ce2-a27f-7ab823957fc3\\\",\\\"too...\"",
+          "  prompt=4893 tokens, max_gen=4096, ctx=17408",
+          "  spec-gate: ngram-score=0.259 (threshold=0.010)"
+        ]
+      },
+      {
+        "line_start": 1636,
+        "lines": [
+          "  pld=enabled (draft_len=5, key_len=3)",
+          "POST /v1/chat/completions (17 msgs, max_tokens=4096, temp=0.00, top_p=0.95, top_k=20, stream=true, thinking=true, sys=13293b, user=3545b, tools=0b, tool_msgs=0) ",
+          "  > \"{\"result\":\"{\\\"tool_call_id\\\":\\\"call_d2618af3-dd0e-4ce2-a27f-7ab823957fc3\\\",\\\"too...\"",
+          "  prompt=4893 tokens, max_gen=4096, ctx=17408",
+          "  spec-gate: ngram-score=0.259 (threshold=0.010)",
+          "[grammar] deferring JSON schema until the reasoning boundary (vocab=248077, mask=248077b)",
+          "  <- 4893+2452 tokens streamed [prefill: 0.0 tok/s, decode: 0.0 tok/s] [client_disconnect]",
+          "  [hot-cache] decode-end checkpoint at 7346 (4893 prompt + 2453 generated)",
+          "  [hot-cache] trim inputs: tokens=7346 row_bytes=32768 budget=0.00 MB list_len=2 arm=all_lower survivors=[4862,7346] (2 of 2) chosen=none",
+          "  [hot-cache] skipped oversized entry (7346 tokens, 330.25 MB > 0.00 MB budget): no restorable prefix fits the budget",
+          "  pld=enabled (draft_len=5, key_len=3)",
+          "POST /v1/chat/completions (3 msgs, max_tokens=4096, temp=0.00, top_p=0.95, top_k=20, stream=true, thinking=true, sys=12450b, user=178b, tools=0b, tool_msgs=0) ",
+          "  > \"{\"speaker\": \"provider_representative\", \"source_turn_id\": \"96151f30-b119-4175-afb...\"",
+          "  prompt=2507 tokens, max_gen=4096, ctx=17408"
+        ]
+      }
+    ]
+  },
+  {
+    "case": "user_style_90-session",
+    "run_id": "a0953639-33b7-4483-8be9-d48e3be07c1b",
+    "stages": [
+      {
+        "sequence": 1,
+        "id": "ad39f0df-6880-5861-8959-3d1d8d7bc903",
+        "status": "completed",
+        "duration_seconds": 26.137778458185494,
+        "error": null
+      },
+      {
+        "sequence": 2,
+        "id": "84eae991-557e-5274-85a7-29b3f140c021",
+        "status": "failed",
+        "duration_seconds": 165.68579304078594,
+        "error": "output_budget_exhausted"
+      },
+      {
+        "sequence": 3,
+        "id": "6553f34f-ad41-5d46-9b1a-a58dfc915230",
+        "status": "limit_exceeded",
+        "duration_seconds": 108.156353,
+        "error": "execution_timeout"
+      }
+    ],
+    "same_retry_messages": true,
+    "same_retry_schema": true,
+    "same_retry_provenance": true,
+    "post_tool_append_only": true,
+    "request_content_bytes": 18485,
+    "system_content_bytes": 12619,
+    "response_schema_bytes": 519,
+    "tool_execution_seconds": 0.00026691704988479614,
+    "engine_log_windows": [
+      {
+        "line_start": 1538,
+        "lines": [
+          "  pld=enabled (draft_len=5, key_len=3)",
+          "POST /v1/chat/completions (17 msgs, max_tokens=4096, temp=0.00, top_p=0.95, top_k=20, stream=true, thinking=true, sys=13224b, user=3442b, tools=0b, tool_msgs=0) ",
+          "  > \"{\"result\":\"{\\\"tool_call_id\\\":\\\"call_c3630141-5b57-432f-b77d-619c948355ff\\\",\\\"too...\"",
+          "  prompt=4893 tokens, max_gen=4096, ctx=17408",
+          "  spec-gate: ngram-score=0.270 (threshold=0.010)",
+          "[grammar] deferring JSON schema until the reasoning boundary (vocab=248077, mask=248077b)",
+          "  [hot-cache] trim inputs: tokens=8989 row_bytes=32768 budget=0.00 MB list_len=1 arm=all_lower survivors=[4862] (1 of 1) chosen=none",
+          "  [hot-cache] skipped oversized entry (8989 tokens, 377.13 MB > 0.00 MB budget): no restorable prefix fits the budget",
+          "  <- 4893+4096 tokens streamed [prefill: 920.1 tok/s, decode: 25.6 tok/s] [length]",
+          "  pld=enabled (draft_len=5, key_len=3)",
+          "POST /v1/chat/completions (17 msgs, max_tokens=4096, temp=0.00, top_p=0.95, top_k=20, stream=true, thinking=true, sys=13224b, user=3442b, tools=0b, tool_msgs=0) ",
+          "  > \"{\"result\":\"{\\\"tool_call_id\\\":\\\"call_c3630141-5b57-432f-b77d-619c948355ff\\\",\\\"too...\"",
+          "  prompt=4893 tokens, max_gen=4096, ctx=17408",
+          "  spec-gate: ngram-score=0.270 (threshold=0.010)"
+        ]
+      },
+      {
+        "line_start": 1547,
+        "lines": [
+          "  pld=enabled (draft_len=5, key_len=3)",
+          "POST /v1/chat/completions (17 msgs, max_tokens=4096, temp=0.00, top_p=0.95, top_k=20, stream=true, thinking=true, sys=13224b, user=3442b, tools=0b, tool_msgs=0) ",
+          "  > \"{\"result\":\"{\\\"tool_call_id\\\":\\\"call_c3630141-5b57-432f-b77d-619c948355ff\\\",\\\"too...\"",
+          "  prompt=4893 tokens, max_gen=4096, ctx=17408",
+          "  spec-gate: ngram-score=0.270 (threshold=0.010)",
+          "[grammar] deferring JSON schema until the reasoning boundary (vocab=248077, mask=248077b)",
+          "  <- 4893+2623 tokens streamed [prefill: 0.0 tok/s, decode: 0.0 tok/s] [client_disconnect]",
+          "  [hot-cache] decode-end checkpoint at 7517 (4893 prompt + 2624 generated)",
+          "  [hot-cache] trim inputs: tokens=7517 row_bytes=32768 budget=0.00 MB list_len=2 arm=all_lower survivors=[4862,7517] (2 of 2) chosen=none",
+          "  [hot-cache] skipped oversized entry (7517 tokens, 330.25 MB > 0.00 MB budget): no restorable prefix fits the budget",
+          "  pld=enabled (draft_len=5, key_len=3)",
+          "POST /v1/chat/completions (3 msgs, max_tokens=4096, temp=0.00, top_p=0.95, top_k=20, stream=true, thinking=true, sys=12450b, user=178b, tools=0b, tool_msgs=0) ",
+          "  > \"{\"speaker\": \"provider_representative\", \"source_turn_id\": \"b820bafc-3e4a-46c1-b67...\"",
+          "  prompt=2506 tokens, max_gen=4096, ctx=17408"
+        ]
+      }
+    ]
+  }
+]
