@@ -62,6 +62,22 @@ describe("consumer interaction controls", () => {
     confirm.mockReturnValue(true);
     fireEvent.click(screen.getByText("Finish"));
     expect(action).toHaveBeenCalledWith("finish");
+    rerender(
+      <InteractionPanel
+        view={{
+          ...v,
+          actions: [
+            { ...v.actions[0], payload: { offer_id: "reviewed-offer" } },
+          ],
+        }}
+        disabled={false}
+        onAction={action}
+      />,
+    );
+    fireEvent.click(screen.getByText("Finish"));
+    expect(action).toHaveBeenLastCalledWith("finish", {
+      offer_id: "reviewed-offer",
+    });
     rerender(<InteractionPanel view={v} disabled={true} onAction={action} />);
     expect(screen.getByText("Finish")).toBeDisabled();
     confirm.mockRestore();

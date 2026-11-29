@@ -144,6 +144,11 @@ function InvocationCard({
                     <Json value={i.response.raw_content} />
                   </details>
                 )}
+                {i.response.tool_calls.length > 0 && i.response.content && (
+                  <small>
+                    Intermediate output · requested tool · not a final response
+                  </small>
+                )}
                 <p className="invocation-text">
                   {i.response.content || "No assistant text."}
                 </p>

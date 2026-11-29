@@ -1002,3 +1002,39 @@ contract. The existing graph executes the tools and continues; this text is not 
 Whole-batch argument validation remains mandatory, including when accompanying text is present.
 Regression coverage exercises streaming/non-streaming, both thinking settings, and rejection of an
 invalid second call before any normalized calls are returned. No inference retry or coercion was added.
+
+### Customer approval must close the representative-facing simulation
+
+Previously, NegoCat approval only marked private state completed; it did not tell the
+representative the customer had approved. The consumer now validates the reviewed offer,
+records an exact-term, simulation-only confirmation, and then completes the session.
+The framework transports consumer-supplied public interaction messages and action payloads;
+it contains no negotiation policy. A deterministic confirmation avoids another model call
+altering approved terms. Full-recording metadata preserves the confirmation on restoration;
+recording restrictions still apply. No binding agreement or external action occurs.
+
+### Targets, confirmed-offer savings, and visible execution steps
+
+Observed run `e2a3644c-ce13-499c-a2e3-765d5c809189` recorded an eligible offer, then
+requested savings for the aspirational target rather than that offer; a third invocation
+was cancelled. Intermediate text was easy to mistake for an already completed answer.
+NegoCat guidance now separates goals from hard limits, allows near-target eligible offers
+to reach customer review, and distinguishes hypothetical from confirmed savings.
+Offer-recording results supply actual-price recurring savings when current-bill disclosure
+is authorized, avoiding an unnecessary repeated calculation without revealing private data.
+This does not deterministically enforce semantic grounding or guarantee fewer model calls.
+Studio labels text accompanying tool requests as intermediate and renders observed routing,
+planning, model and tool steps. Its live timer measures time since the status display mounted;
+recorded run metrics remain the source of total request duration. No hidden reasoning is shown.
+
+### Representative confirmation is not customer approval
+
+Observed run `459a331c-f298-45f2-9d4c-575efbc2fc15` recorded a complete eligible offer
+with `confirmed=false`, then repeated an approval recommendation after generic `tool_failure`.
+Eligibility and representative confirmation are separate gates. The consumer's model-facing
+field is now `representative_confirmed`; persisted `confirmed` remains compatible. The consumer
+returns actionable domain rejection codes, with unchanged rejected recommendations blocked
+before repeating the recommendation operation. Corrected facts require a superseding record.
+A completed tool transport can contain a rejected domain result (`success=false`); callers must
+inspect that result. These protections do not guarantee semantic confirmation or useful recovery.
+No generic runtime, approval gate, historical record, or database schema was weakened or rewritten.

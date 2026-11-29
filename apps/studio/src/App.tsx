@@ -1,3 +1,4 @@
+import { ExecutionStatus } from "./components/ExecutionStatus";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowDown,
@@ -713,23 +714,7 @@ export function App() {
                           </div>
                         )}
                       {["queued", "running"].includes(turn.status) && (
-                        <div className="working" role="status">
-                          <span className="working-dots">
-                            <i />
-                            <i />
-                            <i />
-                          </span>
-                          {Object.values(turn.tools).some(
-                            (t) => t.status === "Running",
-                          )
-                            ? "Using tools…"
-                            : "Working on it…"}
-                          <span>
-                            {turn.draft
-                              ? "Draft updates as response text arrives"
-                              : "Waiting for response text; thinking may run first"}
-                          </span>
-                        </div>
+                        <ExecutionStatus key={turn.id} turn={turn} />
                       )}
                       {["cancelled", "interrupted"].includes(turn.status) && (
                         <div className="interrupted">
@@ -789,6 +774,17 @@ export function App() {
                           )}
                         </div>
                       )}
+                    </div>
+                  </article>
+                </section>
+              ))}
+              {interaction?.public_messages?.map((message) => (
+                <section className="turn" key={message.id}>
+                  <article className="message assistant">
+                    <div className="message-body">
+                      <strong>{agent?.name}</strong>
+                      <small> · Simulation confirmation</small>
+                      <p className="spoken-response">{message.text}</p>
                     </div>
                   </article>
                 </section>

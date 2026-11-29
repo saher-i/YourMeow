@@ -272,7 +272,10 @@ export function InteractionPanel({
             key={a.id}
             disabled={disabled}
             onClick={() => {
-              if (!a.confirm || window.confirm(a.confirm)) onAction(a.id);
+              if (!a.confirm || window.confirm(a.confirm)) {
+                if (a.payload) onAction(a.id, a.payload);
+                else onAction(a.id);
+              }
             }}
           >
             {a.label}

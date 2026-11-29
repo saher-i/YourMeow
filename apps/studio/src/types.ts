@@ -20,7 +20,13 @@ export interface InteractionView {
   records?: Record<string, unknown>[];
   records_title?: string;
   summary?: Record<string, unknown> | null;
-  actions?: { id: string; label: string; confirm?: string }[];
+  public_messages?: { id: string; speaker: string; text: string }[];
+  actions?: {
+    id: string;
+    label: string;
+    confirm?: string;
+    payload?: Record<string, unknown>;
+  }[];
 }
 export interface ModelSettings {
   tool_calling?: "native" | "structured";
