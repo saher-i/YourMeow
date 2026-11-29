@@ -33,6 +33,28 @@ class ToolExecutor:
             return None, "invalid_arguments"
         return entry, None
 
+    def validation_details(self, call: ToolCallRequest) -> dict:
+        """Describe schema locations/rules without echoing untrusted argument values."""
+        entry = self.registry.lookup(call.name)
+        issues = []
+        if entry is not None:
+            for error in Draft202012Validator(entry.definition.input_schema).iter_errors(
+                call.arguments
+            ):
+                issues.append(
+                    {
+                        "path": list(error.absolute_path),
+                        "schema_path": list(error.absolute_schema_path),
+                        "rule": error.validator,
+                    }
+                )
+                if len(issues) >= 20:
+                    break
+        return {
+            "issues": issues,
+            "message": "Arguments failed validation. This tool cannot be retried during this user request; respond or ask for clarification.",
+        }
+
     async def execute(self, call: ToolCallRequest) -> ToolResult:
         started = monotonic()
         entry, error = self.validate(call)
@@ -77,5 +99,7 @@ class ToolExecutor:
             success=error is None,
             output=output if error is None else None,
             error=error,
+            retryable=False if error == "invalid_arguments" else None,
+            error_details=self.validation_details(call) if error == "invalid_arguments" else None,
             duration_seconds=monotonic() - started,
         )

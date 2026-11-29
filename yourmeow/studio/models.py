@@ -1,4 +1,4 @@
-"""Metadata-only LM Studio discovery; inference remains behind ExecutionBackend."""
+"""Metadata-only local-server discovery; inference remains behind ExecutionBackend."""
 
 from typing import Literal
 
@@ -12,13 +12,13 @@ from ..llm.errors import CapabilityError
 from ..llm.providers import LOCAL
 from .registry import AgentRegistry
 
-LM_STUDIO = {"lmstudio", "lm_studio"}
+LOCAL_DISCOVERY = {"lmstudio", "lm_studio", "mlxserve"}
 
 
 class DiscoveryRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", hide_input_in_errors=True)
     role: Literal["executor", "planner", "router"] = "executor"
-    provider: Literal["lmstudio", "lm_studio"]
+    provider: Literal["lmstudio", "lm_studio", "mlxserve"]
     base_url: str | None = Field(default=None, max_length=1000)
 
 
@@ -51,7 +51,7 @@ def routes(app: FastAPI, registry: AgentRegistry) -> None:
             model = ModelConfig(
                 provider=command.provider, name=command.name, base_url=command.base_url
             )
-            if source.provider in LM_STUDIO and endpoint(source) == endpoint(model):
+            if source.provider in LOCAL_DISCOVERY and endpoint(source) == endpoint(model):
                 model = model.model_copy(update={"api_key": source.api_key})
             return (await resolver.resolve(model)).model_dump(mode="json")
         except ValidationError:
@@ -61,6 +61,7 @@ def routes(app: FastAPI, registry: AgentRegistry) -> None:
 
     @app.post("/api/agents/{agent_id}/models")
     async def discover(agent_id: str, command: DiscoveryRequest) -> dict:
+        server = "MLX Serve" if command.provider == "mlxserve" else "LM Studio"
         registration = registry.agents.get(agent_id)
         if registration is None:
             raise HTTPException(404, "Unknown registered agent")
@@ -73,12 +74,12 @@ def routes(app: FastAPI, registry: AgentRegistry) -> None:
             )
         except ValidationError:
             raise HTTPException(
-                422, "Invalid LM Studio base URL; use its OpenAI-compatible /v1 URL"
+                422, f"Invalid {server} base URL; use its OpenAI-compatible /v1 URL"
             ) from None
         base = endpoint(model)
         headers = {}
         # Discovery obeys the same backend-owned credential isolation as execution.
-        if source.provider in LM_STUDIO and endpoint(source) == base and source.api_key:
+        if source.provider in LOCAL_DISCOVERY and endpoint(source) == base and source.api_key:
             headers["Authorization"] = f"Bearer {source.api_key.get_secret_value()}"
         try:
             async with httpx.AsyncClient(
@@ -87,11 +88,13 @@ def routes(app: FastAPI, registry: AgentRegistry) -> None:
                 response = await client.get(base + "/models", headers=headers)
             if response.status_code in (401, 403):
                 raise HTTPException(
-                    502, "LM Studio rejected server credentials; configure them on the Python host"
+                    502,
+                    f"{server} rejected server credentials; configure them on the Python host",
                 )
             if response.status_code != 200:
                 raise HTTPException(
-                    502, "LM Studio model listing failed; check that the base URL ends in /v1"
+                    502,
+                    f"{server} model listing failed; check that the base URL ends in /v1",
                 )
             payload = response.json()
             if not isinstance(payload, dict) or not isinstance(payload.get("data"), list):
@@ -108,12 +111,12 @@ def routes(app: FastAPI, registry: AgentRegistry) -> None:
                     identifiers.append(item["id"])
         except httpx.RequestError:
             raise HTTPException(
-                503, "Cannot reach LM Studio; start its server or check the base URL"
+                503, f"Cannot reach {server}; start its server or check the base URL"
             ) from None
         except (ValueError, TypeError):
             raise HTTPException(
                 502,
-                "LM Studio returned an invalid model listing; enter a custom identifier or check the server",
+                f"{server} returned an invalid model listing; enter a custom identifier or check the server",
             ) from None
         if command.role == "planner" and registration.planning is None:
             raise HTTPException(422, "Planner is not configured for this agent")

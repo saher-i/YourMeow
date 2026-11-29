@@ -1,0 +1,113 @@
+{
+  "synthetic_verification": true,
+  "database": "/var/folders/pl/vssd4n0j6q71jh2lqjdg9l4h0000gn/T/negocat-call-wed7hse4/verification.sqlite3",
+  "session_id": "4dfe5cd4-7e5f-4a59-a89e-b5d8f43c43b0",
+  "completed_turn_records": 2,
+  "final_interaction": {
+    "mode": "negotiator",
+    "state": {
+      "schema_version": "1.0",
+      "status": "active",
+      "brief": {
+        "provider": "Xfinity",
+        "service_type": "Internet",
+        "current_monthly_bill": 90.0,
+        "target_monthly_bill": 60.0,
+        "maximum_monthly_bill": 70.0,
+        "maximum_contract_months": 12,
+        "maximum_upfront_fee": 0.0,
+        "confirmed_competing_offers": [
+          {
+            "provider": "AT&T",
+            "monthly_bill": 65.0,
+            "upfront_fee": 0.0,
+            "contract_months": 12
+          }
+        ],
+        "preferences": [
+          "Stay with Xfinity"
+        ],
+        "restrictions": [],
+        "additional_context": "",
+        "permissions": {
+          "authorized_to_negotiate": true,
+          "disclose_current_bill": true,
+          "disclose_target": true,
+          "disclose_competing_offers": true,
+          "disclose_maximum_price": false,
+          "cancellation_threat_authorized": false,
+          "binding_acceptance_authorized": false
+        }
+      },
+      "offers": [],
+      "statements": [
+        {
+          "id": "28e5de8c-afe0-46ef-b8e1-c4f0e81c42aa",
+          "speaker": "customer",
+          "text": "Customer supplied and reviewed a negotiation brief.",
+          "timestamp": "2026-11-28T22:39:51.286880Z"
+        },
+        {
+          "id": "3e789158-39ed-47b0-b091-97a898e66a4c",
+          "speaker": "customer",
+          "text": "Customer control: start. Simulation only; no external action.",
+          "timestamp": "2026-11-28T22:39:51.286939Z"
+        },
+        {
+          "id": "ca0538d5-406a-4be6-ac00-3cf5ef163529",
+          "speaker": "provider_representative",
+          "text": "Thank you for calling Xfinity. How can I help you today?",
+          "timestamp": "2026-11-28T22:39:51.301092Z"
+        },
+        {
+          "id": "8150dc3f-f406-49ad-a768-d926067c0ddb",
+          "speaker": "negocat",
+          "text": "Hello, I'm NegoCat, an authorized agent for the customer. I'm calling to discuss our current Xfinity internet service and explore options to lower the monthly bill from $90 to our target of $60. Do you have any available discounts or retention offers that could help us reach that goal?",
+          "timestamp": "2026-11-28T22:40:18.640086Z"
+        },
+        {
+          "id": "69f982f7-a4f8-43ff-8060-f9a51fef2689",
+          "speaker": "provider_representative",
+          "text": "The lowest price I can offer is $75 per month.",
+          "timestamp": "2026-11-28T22:40:18.651986Z"
+        },
+        {
+          "id": "a761eb62-b377-4260-99c6-8a01b045ba29",
+          "speaker": "negocat",
+          "text": "I appreciate that offer, but $75 is still above our target of $60. Since we're a loyal customer, could you check if there are any additional promotions or bundle discounts that might get us closer to that number?",
+          "timestamp": "2026-11-28T22:40:21.475182Z"
+        },
+        {
+          "id": "9bdd3e5d-9cec-436b-9f95-a039868e3e0b",
+          "speaker": "provider_representative",
+          "text": "We can offer $65 per month, but it requires a 24-month contract.",
+          "timestamp": "2026-11-28T22:40:21.491236Z"
+        },
+        {
+          "id": "26596415-1aac-4375-9134-9b4f780a1900",
+          "speaker": "provider_representative",
+          "text": "I can give you $68 per month for 12 months, with a $50 activation fee.",
+          "timestamp": "2026-11-28T22:47:38.909519Z"
+        },
+        {
+          "id": "0b7af164-d052-4f4d-8a80-bbd8d01a9d4b",
+          "speaker": "negocat",
+          "text": "That's a bit better, but the $50 activation fee is a significant upfront cost. Can you see if there's a way to reduce or waive that fee while keeping the monthly rate at $68?",
+          "timestamp": "2026-11-28T22:48:03.499454Z"
+        },
+        {
+          "id": "e8c540d5-e21c-4b40-8dad-67e150bfa857",
+          "speaker": "provider_representative",
+          "text": "I checked with my supervisor. We can offer $62 per month, no activation fee, and a 12-month contract.",
+          "timestamp": "2026-11-28T22:48:03.515443Z"
+        }
+      ],
+      "recommended_offer_id": null,
+      "customer_approval": false,
+      "summary": null
+    }
+  },
+  "start_turn": 4,
+  "resumed_from": "/Users/kitty333/Desktop/YourMeow/docs/examples/negotiator/live-v1/manifest.json",
+  "method": "Sequential simulation, default Adaptive routing, no retries or rewritten outputs; stop on failed run"
+}

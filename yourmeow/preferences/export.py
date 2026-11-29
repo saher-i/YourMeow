@@ -50,7 +50,10 @@ async def export_dataset(
             reason = "missing_context"
         elif dataset.policy.mode != "full" or example.policy.mode != "full":
             reason = "recording_policy"
-        elif context_fingerprint(example.messages, example.tools) != example.context_fingerprint:
+        elif (
+            context_fingerprint(example.messages, example.tools, example.response_schema)
+            != example.context_fingerprint
+        ):
             reason = "context_fingerprint_mismatch"
         elif label is None:
             reason = "unlabeled"
@@ -95,6 +98,8 @@ async def export_dataset(
                 for c in (chosen, rejected)
             ):
                 reason = "empty_output"
+            elif format == "dpo" and example.response_schema is not None:
+                reason = "structured_protocol_not_supported"
             elif format == "dpo" and (
                 example.tools
                 or any(m.role == "tool" or m.tool_calls for m in example.messages)
@@ -141,6 +146,11 @@ async def export_dataset(
                     "synthetic": label.synthetic,
                     "prompt": prompt,
                     "tools": [t.model_dump(mode="json") for t in example.tools],
+                    **(
+                        {"response_schema": example.response_schema}
+                        if example.response_schema is not None
+                        else {}
+                    ),
                     "chosen": left,
                     "rejected": right,
                     "chosen_candidate_id": chosen.id,

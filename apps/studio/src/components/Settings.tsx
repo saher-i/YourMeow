@@ -36,7 +36,10 @@ export function Settings({
   const [routerModels, setRouterModels] = useState<string[]>([]);
   useEffect(() => {
     const router = planning?.router;
-    if (!router || !["lmstudio", "lm_studio"].includes(router.model.provider))
+    if (
+      !router ||
+      !["lmstudio", "lm_studio", "mlxserve"].includes(router.model.provider)
+    )
       return;
     const abort = new AbortController();
     void fetch(`/api/agents/${encodeURIComponent(agent.id)}/models`, {
@@ -66,7 +69,7 @@ export function Settings({
   useEffect(() => {
     if (
       !planning ||
-      !["lmstudio", "lm_studio"].includes(planning.model.provider)
+      !["lmstudio", "lm_studio", "mlxserve"].includes(planning.model.provider)
     )
       return;
     const abort = new AbortController();
@@ -97,7 +100,7 @@ export function Settings({
     setPlannerThinkingModes([]);
     if (
       !planning ||
-      !["lmstudio", "lm_studio"].includes(planning.model.provider)
+      !["lmstudio", "lm_studio", "mlxserve"].includes(planning.model.provider)
     )
       return;
     const abort = new AbortController();
@@ -138,13 +141,15 @@ export function Settings({
   const [discovering, setDiscovering] = useState(false);
   const [discoveryError, setDiscoveryError] = useState<string | null>(null);
   const [refresh, setRefresh] = useState(0);
-  const lmStudio = ["lmstudio", "lm_studio"].includes(draft.provider);
+  const localDiscovery = ["lmstudio", "lm_studio", "mlxserve"].includes(
+    draft.provider,
+  );
   const [thinkingModes, setThinkingModes] = useState<string[]>([]);
   const [thinkingDefault, setThinkingDefault] = useState<string | null>(null);
   useEffect(() => {
     setThinkingModes([]);
     setThinkingDefault(null);
-    if (!lmStudio || !draft.name.trim()) return;
+    if (!localDiscovery || !draft.name.trim()) return;
     let stale = false;
     const abort = new AbortController();
     const timer = setTimeout(async () => {
@@ -180,12 +185,12 @@ export function Settings({
       clearTimeout(timer);
       abort.abort();
     };
-  }, [agent.id, draft.provider, draft.name, draft.base_url, lmStudio]);
+  }, [agent.id, draft.provider, draft.name, draft.base_url, localDiscovery]);
   useEffect(() => {
     setAvailable([]);
     setDiscoveryError(null);
-    setDiscovering(lmStudio);
-    if (!lmStudio) return;
+    setDiscovering(localDiscovery);
+    if (!localDiscovery) return;
     let stale = false;
     const abort = new AbortController();
     const timer = setTimeout(async () => {
@@ -228,7 +233,7 @@ export function Settings({
       clearTimeout(timer);
       abort.abort();
     };
-  }, [agent.id, draft.provider, draft.base_url, lmStudio, refresh]);
+  }, [agent.id, draft.provider, draft.base_url, localDiscovery, refresh]);
   return (
     <div className="modal-backdrop" onClick={onClose}>
       <section
@@ -321,6 +326,29 @@ export function Settings({
           }}
         >
           <label>
+            Tool calling strategy
+            <select
+              aria-label="Tool calling strategy"
+              value={draft.tool_calling ?? "native"}
+              onChange={(e) =>
+                setDraft({
+                  ...draft,
+                  tool_calling: e.target.value as "native" | "structured",
+                })
+              }
+            >
+              <option value="native">Native tools</option>
+              <option value="structured">
+                Structured actions · JSON envelope
+              </option>
+            </select>
+            <small>
+              The backend constrains the JSON envelope. YourMeow validates every
+              tool argument before execution. Invalid or partial actions never
+              execute.
+            </small>
+          </label>
+          <label>
             Provider
             <input
               autoFocus
@@ -339,6 +367,7 @@ export function Settings({
             <datalist id="providers">
               {[
                 "lmstudio",
+                "mlxserve",
                 "ollama",
                 "openai",
                 "anthropic",
@@ -349,12 +378,16 @@ export function Settings({
               ))}
             </datalist>
           </label>
-          {lmStudio && (
+          {localDiscovery && (
             <>
               <label>
                 Available models
                 <select
-                  aria-label="Available LM Studio models"
+                  aria-label={
+                    draft.provider === "mlxserve"
+                      ? "Available MLX Serve models"
+                      : "Available LM Studio models"
+                  }
                   value={available.includes(draft.name) ? draft.name : ""}
                   onChange={(e) =>
                     setDraft({
@@ -380,7 +413,7 @@ export function Settings({
               <div className="model-discovery-status">
                 <span role="status">
                   {discovering
-                    ? "Checking LM Studio…"
+                    ? "Checking local model server…"
                     : (discoveryError ??
                       (agent.allowed_models
                         ? available.length

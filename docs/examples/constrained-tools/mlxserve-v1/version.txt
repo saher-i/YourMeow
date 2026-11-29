@@ -1,0 +1,8 @@
+mlx-serve 26.11.4 (fast)
+mlx 0.32.5
+mlx-c 56b2d39fc831
+nax on (M5 neural accelerators)
+ggml 0.29.0 (cd959bae9)
+llama.cpp b12110
+gguf 3
+ds4 9139e2a

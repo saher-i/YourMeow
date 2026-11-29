@@ -1,0 +1,154 @@
+{
+  "case": "savings-off",
+  "elapsed_seconds": 8.114061125088483,
+  "result": {
+    "planning": {
+      "schema_version": "1.0",
+      "status": "disabled",
+      "router": {
+        "route_format": "named_routes",
+        "selected_route": null,
+        "implementation": "generative",
+        "input_text": null,
+        "status": "disabled",
+        "provider": "mlxserve",
+        "model": "katanemo/Arch-Router-1.5B.gguf",
+        "actual_model": null,
+        "decision": null,
+        "skip_reason": null,
+        "fallback_reason": null,
+        "duration_seconds": null,
+        "usage": null,
+        "inference_metrics": null,
+        "output_text": null,
+        "output_format": "prompt_validation",
+        "prompt_fingerprint": null,
+        "model_config_snapshot": null
+      },
+      "planner_invoked": false,
+      "provider": "lmstudio",
+      "model": "qwen/qwen3.5-9b",
+      "actual_model": null,
+      "output_text": null,
+      "output_format": "prompt_validation",
+      "finish_reason": null,
+      "prompt_fingerprint": null,
+      "model_config_snapshot": null,
+      "reasoning_mode": "off",
+      "applied_thinking": "off",
+      "decision": null,
+      "fallback_reason": null,
+      "duration_seconds": null,
+      "usage": null,
+      "inference_metrics": null
+    },
+    "run_id": "94f24009-a5ee-4a95-a501-4888163c3cfb",
+    "agent": "NegoCat",
+    "status": "completed",
+    "response": {
+      "content": "Great news! By reducing your bill from $90 to $65, you will save $25 per month, which adds up to $300 in annual savings.",
+      "raw_content": "{\"action\":\"respond\",\"content\":\"Great news! By reducing your bill from $90 to $65, you will save $25 per month, which adds up to $300 in annual savings.\"}",
+      "structured_error": null,
+      "structured_error_details": null,
+      "finish_reason": "stop",
+      "tool_calls": [],
+      "usage": {
+        "prompt_tokens": 1502,
+        "completion_tokens": 45,
+        "total_tokens": 1547
+      },
+      "model": "lmstudio-community/Qwen3.5-9B-MLX-4bit",
+      "inference_metrics": {
+        "schema_version": "1.0",
+        "requested_thinking": "off",
+        "values": {
+          "input_tokens": {
+            "value": 1502.0,
+            "unit": "tokens",
+            "source": "provider_reported"
+          },
+          "output_tokens": {
+            "value": 45.0,
+            "unit": "tokens",
+            "source": "provider_reported"
+          },
+          "reasoning_tokens": {
+            "value": 0.0,
+            "unit": "tokens",
+            "source": "provider_reported"
+          },
+          "cached_input_tokens": {
+            "value": 0.0,
+            "unit": "tokens",
+            "source": "provider_reported"
+          },
+          "end_to_end_seconds": {
+            "value": 3.4978993330150843,
+            "unit": "seconds",
+            "source": "client_measured"
+          },
+          "first_stream_event_seconds": {
+            "value": 0.01164370821788907,
+            "unit": "seconds",
+            "source": "client_measured"
+          },
+          "first_token_seconds": {
+            "value": 1.7066539581865072,
+            "unit": "seconds",
+            "source": "client_measured"
+          },
+          "first_visible_text_seconds": {
+            "value": 3.498035792261362,
+            "unit": "seconds",
+            "source": "client_measured"
+          }
+        },
+        "thinking_observation": "reasoning_tokens_zero"
+      }
+    },
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are NegoCat, an AI agent that helps users negotiate bills and services.\nUnderstand the user's goals and constraints before proposing a strategy.\nDistinguish information the user provides from actions they request.\nCall a tool only when needed for the request and every required argument is established in the conversation or trusted tool results.\nNever invent missing values or assume numerical defaults. If information is missing, ask a concise clarifying question instead of calling a tool.\nWhen the user simply provides information, acknowledge it and ask what they want to achieve before taking action.\nUse actual tool results accurately. Do not invent savings, offers, fees, contract terms, or negotiation outcomes.",
+        "tool_calls": [],
+        "tool_call_id": null
+      },
+      {
+        "role": "user",
+        "content": "Use calculate_savings with current_bill=90 and target_bill=65. Then state the monthly and annual savings from the actual result.",
+        "tool_calls": [],
+        "tool_call_id": null
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_8d73e8f6-2146-4752-9b87-ab79a69074f0",
+            "name": "calculate_savings",
+            "arguments": {
+              "current_bill": 90,
+              "target_bill": 65
+            }
+          }
+        ],
+        "tool_call_id": null
+      },
+      {
+        "role": "tool",
+        "content": "{\"tool_call_id\":\"call_8d73e8f6-2146-4752-9b87-ab79a69074f0\",\"tool_name\":\"calculate_savings\",\"success\":true,\"output\":{\"monthly_savings\":25,\"annual_savings\":300},\"error\":null,\"retryable\":null,\"error_details\":null}",
+        "tool_calls": [],
+        "tool_call_id": "call_8d73e8f6-2146-4752-9b87-ab79a69074f0"
+      },
+      {
+        "role": "assistant",
+        "content": "Great news! By reducing your bill from $90 to $65, you will save $25 per month, which adds up to $300 in annual savings.",
+        "tool_calls": [],
+        "tool_call_id": null
+      }
+    ],
+    "model_calls": 2,
+    "tool_calls": 1,
+    "error": null
+  }
+}

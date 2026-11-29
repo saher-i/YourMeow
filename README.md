@@ -322,3 +322,24 @@ NegoCat now uses Arch-Router 1.5B Q4_K_M through the existing LiteLLM/LM Studio 
 Qwen Adaptive execution and PlanCat OFF. The Python/Transformers classifier implementation,
 optional extra and Studio controls have been removed. Historical measurements remain available.
 See [current guide](docs/arch-router.md) and [actual verification](docs/arch-router-verification.md).
+
+## NegoCat call simulation (M4.8.3)
+
+Studio now supports consumer-owned modes, private setup schemas and session-state panels.
+NegoCat registers Advisor and Negotiator without adding negotiation rules to the framework.
+See [setup, lifecycle and privacy](docs/negotiator-mode.md) and [actual verification](docs/m483-verification.md).
+
+## Optional constrained tool actions (M4.8.4)
+
+`ModelConfig(tool_calling="structured", ...)` uses a JSON Schema action adapter with the existing
+LangGraph runtime. Native remains the default. Invalid arguments are non-retryable per user request.
+See [configuration and safety semantics](docs/constrained-tool-calling.md),
+[actual verification and known thinking-ON limitation](docs/m484-verification.md), and
+[automatic prefix-cache evidence](docs/m484-task3.md). No custom KV cache was introduced.
+
+
+Structured calling now uses a [simple JSON envelope plus exact local tool validation](docs/constrained-tool-calling.md).
+The optional `mlxserve` provider reuses existing MLX files; native and LM Studio defaults remain unchanged.
+See [v2 verification and limitations](docs/structured-envelope-verification.md).
+
+Structured conversational text now [streams as a labelled provisional draft](docs/streaming-verification.md), while tool actions still wait for complete validation.

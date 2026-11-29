@@ -1,0 +1,42 @@
+import asyncio,json,tempfile,time
+from pathlib import Path
+import httpx
+from yourmeow import AgentConfig,ModelConfig,InferenceOptions,Message
+from yourmeow.backends.litellm import LiteLLMBackend
+from yourmeow.runtime import RuntimeConfig
+from yourmeow.runtime.graph import LangGraphRuntime
+from yourmeow.sessions import SessionService,RecordingPolicy
+from yourmeow.sessions.sqlite import SQLiteRepository
+from yourmeow.sessions.export import export_session
+from yourmeow.tools import ToolRegistry
+from negocat import NegoCat
+root=Path('/private/tmp/yourmeow-envelope-v2')
+async def main():
+ model=ModelConfig(provider='mlxserve',name='lmstudio-community/Qwen3.5-9B-MLX-4bit',base_url='http://127.0.0.1:11234/v1',tool_calling='structured',inference=InferenceOptions(thinking='off'),temperature=0,max_tokens=4096,request_timeout=180)
+ service=SessionService(SQLiteRepository(root/'verification.sqlite3'))
+ requests=[];case='';original=httpx.AsyncClient.send
+ async def capture(client,req,*a,**kw):
+  if req.method=='POST' and req.url.host in ('localhost','127.0.0.1') and req.url.port==11234:
+   requests.append({'case':case,'body':json.loads(req.content)})
+  return await original(client,req,*a,**kw)
+ httpx.AsyncClient.send=capture
+ try:
+  for case,mode in [('savings-off','off'),('savings-adaptive','adaptive')]:
+   planning=NegoCat.planning_config(enabled=False,reasoning_mode=mode,router=NegoCat.router_config(enabled=mode=='adaptive',model=ModelConfig(provider='mlxserve',name='katanemo/Arch-Router-1.5B.gguf',base_url='http://127.0.0.1:11234/v1')))
+   handle=await service.create('negocat','NegoCat',policy=RecordingPolicy(mode='full'))
+   async with NegoCat(config=AgentConfig(name='NegoCat',model=model),backend=LiteLLMBackend(max_retries=0),owns_backend=True,runtime=LangGraphRuntime(RuntimeConfig(max_model_calls=4,max_tool_calls=4,max_execution_seconds=240)),planning=planning) as agent:
+    started=time.monotonic();events=[e async for e in service.execution(handle,agent,'Use calculate_savings with current_bill=90 and target_bill=65. Then state the monthly and annual savings from the actual result.').stream()];result=events[-1].result
+    row={'case':case,'elapsed_seconds':time.monotonic()-started,'result':result.model_dump(mode='json')};(root/(case+'-result.json')).write_text(json.dumps(row,indent=2));(root/(case+'-session.json')).write_text(json.dumps(await export_session(service.repository,handle.session.id),indent=2));print(json.dumps({'case':case,'status':result.status,'model_calls':result.model_calls,'tool_calls':result.tool_calls,'content':result.response.content if result.response else None,'planning':result.planning.model_dump(mode='json') if result.planning else None,'elapsed_seconds':row['elapsed_seconds']}),flush=True)
+  case='original-offers-on-model-only'
+  async with NegoCat(config=AgentConfig(name='NegoCat',model=model.model_copy(update={'inference':InferenceOptions(thinking='on')})),backend=LiteLLMBackend(max_retries=0),owns_backend=True) as agent:
+   prompt='My current bill is $90. Offer A is $60 per month with a $150 setup fee and a 24-month contract. Offer B is $70 per month with no setup fee and a 12-month contract. My maximum contract duration is 12 months. Compare both offers and recommend the best one.'
+   # No graph, callable tool or tool executor is passed into this model-only probe.
+   from negocat.tools import calculate_savings,compare_offers,validate_offer
+   tools=ToolRegistry([calculate_savings,compare_offers,validate_offer]).definitions()
+   started=time.monotonic();response=await agent.backend.run(config=agent.config,messages=[Message(role='system',content=agent.get_system_prompt()),Message(role='user',content=prompt)],tools=tools)
+   row={'case':case,'elapsed_seconds':time.monotonic()-started,'tools_executed':0,'response':response.model_dump(mode='json')};(root/(case+'-result.json')).write_text(json.dumps(row,indent=2));print(json.dumps(row),flush=True)
+ finally:
+  httpx.AsyncClient.send=original
+  (root/'requests.json').write_text(json.dumps(requests,indent=2))
+  await service.aclose()
+asyncio.run(main())

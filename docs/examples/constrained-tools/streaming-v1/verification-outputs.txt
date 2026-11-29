@@ -1,0 +1,59 @@
+streaming-tests313-final2.log
+.....................................................s.................. [ 20%]
+........................................................................ [ 41%]
+........................................................................ [ 61%]
+........................................................................ [ 82%]
+...............................................................          [100%]
+350 passed, 1 skipped in 5.25s
+
+streaming-tests311-final2.log
+.....................................................s.................. [ 20%]
+........................................................................ [ 41%]
+........................................................................ [ 61%]
+........................................................................ [ 82%]
+...............................................................          [100%]
+350 passed, 1 skipped in 5.48s
+
+streaming-frontend-final.log
+
+
+ Test Files  9 passed (9)
+      Tests  62 passed (62)
+   Start at  20:22:31
+   Duration  3.35s (transform 649ms, setup 893ms, import 1.29s, tests 3.75s, environment 5.56s)
+
+
+streaming-browser-final.log
+  ✓  12 e2e/router.spec.ts:2:1 › reasoning router decisions, optional plans, fallback, cancellation and history (1.3s)
+  ✓  13 e2e/sessions.spec.ts:2:1 › full recording survives reload, restores tool cards and traces, exports, renames and deletes (855ms)
+  ✓  14 e2e/sessions.spec.ts:73:1 › metadata recording is view-only on reload; temporary conversations are absent from storage (385ms)
+  ✓  15 e2e/structured.spec.ts:2:1 › structured strategy, tool correlation, historical schema and native switch preserve context (651ms)
+  ✓  16 e2e/structured.spec.ts:55:1 › streams a provisional draft, discards it on cancel and replaces it once on completion (2.6s)
+
+  16 passed (20.3s)
+
+streaming-build-frontend.log
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.45 kB │ gzip:   0.28 kB
+dist/assets/index-CsjtOCDS.css   45.40 kB │ gzip:   9.70 kB
+dist/assets/index-ChzLs4ka.js   499.71 kB │ gzip: 148.67 kB
+
+✓ built in 175ms
+
+streaming-build-final.log
+adding 'yourmeow/tools/registry.py'
+adding 'yourmeow-0.1.0.dist-info/METADATA'
+adding 'yourmeow-0.1.0.dist-info/WHEEL'
+adding 'yourmeow-0.1.0.dist-info/top_level.txt'
+adding 'yourmeow-0.1.0.dist-info/RECORD'
+removing build/bdist.macosx-26.0-arm64/wheel
+Successfully built yourmeow-0.1.0.tar.gz and yourmeow-0.1.0-py3-none-any.whl
+
+streaming-prettier.log
+
+> yourmeow-studio@0.1.0 format:check
+> prettier --check src e2e vite.config.ts playwright.config.ts tsconfig.json package.json index.html
+
+Checking formatting...
+All matched files use Prettier code style!

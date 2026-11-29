@@ -215,6 +215,7 @@ export function useStudio() {
     model?: ModelSettings,
     allowCloud = false,
     planning?: PlanningSettings | null,
+    mode?: string,
   ) {
     if (creatingRef.current || socket.current?.readyState !== WebSocket.OPEN)
       return;
@@ -227,6 +228,7 @@ export function useStudio() {
       !request({
         type: "start_conversation",
         agent_id: agentId,
+        ...(mode ? { mode } : {}),
         request_id: requestId,
         recording_mode: modeRef.current,
       })
@@ -299,6 +301,8 @@ export function useStudio() {
               temperature: item.run.model_config_snapshot.temperature ?? null,
               max_tokens: item.run.model_config_snapshot.max_tokens ?? null,
               inference: item.run.model_config_snapshot.inference ?? null,
+              tool_calling:
+                item.run.model_config_snapshot.tool_calling ?? "native",
             },
             modelCalls: 0,
             toolCalls: 0,
@@ -338,13 +342,14 @@ export function useStudio() {
           turn.usageModelCalls = turn.modelCalls;
         }
         turn.elapsed = item.run.duration_seconds ?? undefined;
-        turn.error = item.run.error ?? undefined;
+        turn.error = item.run.error ?? turn.error;
         for (const tool of Object.values(turn.tools))
           if (["Requested", "Running"].includes(tool.status))
             tool.status = "Interrupted";
       }
       const conversation: Conversation = {
         ...restored.conversations[sessionId],
+        interaction: data.interaction,
         title: data.session.title,
         readonly:
           !data.session.restorable || data.session.status === "archived",
@@ -400,6 +405,19 @@ export function useStudio() {
     }
   }
   return {
+    interactionAction: (
+      action: string,
+      payload: Record<string, unknown> = {},
+    ) => {
+      if (current.current.activeId)
+        request({
+          type: "interaction_action",
+          conversation_id: current.current.activeId,
+          request_id: id(),
+          action,
+          payload,
+        });
+    },
     state,
     agents,
     dispatch,

@@ -276,3 +276,29 @@ it("does not report partial usage as a complete run total", () => {
     total_tokens: null,
   });
 });
+
+it("keeps streaming drafts provisional, replaces on final and discards on failure", () => {
+  const update = {
+    type: "model_event",
+    model_event: { type: "text_delta", delta: "Hello" },
+  };
+  let state = event(setup(), update);
+  expect(state.conversations.c.turns[0].draft).toBe("Hello");
+  expect(state.conversations.c.turns[0].answer).toBeUndefined();
+  const completed = event(state, {
+    type: "final_response",
+    result: { status: "completed", response: { content: "Hello!" } },
+  });
+  expect(completed.conversations.c.turns[0].draft).toBeUndefined();
+  expect(completed.conversations.c.turns[0].answer).toBe("Hello!");
+  const failed = event(state, {
+    type: "run_failed",
+    result: { status: "failed", error: "invalid_structured_action" },
+  });
+  expect(failed.conversations.c.turns[0].draft).toBeUndefined();
+  expect(failed.conversations.c.turns[0].answer).toBeUndefined();
+  const disconnected = reducer(state, { type: "connection", connected: false });
+  expect(disconnected.conversations.c.turns[0].draft).toBeUndefined();
+  state = event(state, { type: "model_started", model_calls: 2 });
+  expect(state.conversations.c.turns[0].draft).toBeUndefined();
+});

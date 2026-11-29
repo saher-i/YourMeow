@@ -1,0 +1,11 @@
+MM README.md
+A  examples/fixtures/negotiation.json
+MM examples/studio.py
+AM examples/verify_negotiation.py
+MM negocat/agent.py
+A  negocat/interaction.py
+A  negocat/negotiation.py
+M  negocat/prompts.py
+ M tests/test_agent.py
+A  tests/test_negotiation.py
+A  tests/test_negotiation_studio.py

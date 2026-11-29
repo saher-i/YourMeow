@@ -33,6 +33,13 @@ class YourMeow:
         self._owns_runtime = owns_runtime
         self._closed = False
 
+    def set_session_state(self, state: dict) -> None:
+        """Optional consumer hook after acquiring the session execution boundary."""
+
+    def get_session_state(self) -> dict | None:
+        """Optional consumer-owned private interaction state, recorded under the session policy."""
+        return None
+
     def get_system_prompt(self) -> str:
         return f"You are {self.config.name}."
 

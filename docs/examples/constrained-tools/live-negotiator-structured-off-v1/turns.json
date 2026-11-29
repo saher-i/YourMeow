@@ -1,0 +1,717 @@
+[
+  {
+    "turn": 1,
+    "representative": "Thank you for calling Xfinity. How can I help you today?",
+    "response": "Hi, this is NegoCat calling on behalf of my customer. I'm calling to discuss potential discounts or retention offers to help lower my current Xfinity internet bill of $90 to a target of $60. Do you have any current promotions available?",
+    "run_id": "beea2bca-c3ef-44bd-8d91-7be2315cc409",
+    "status": "completed",
+    "error": null,
+    "elapsed_seconds": 4.465125999879092,
+    "model_calls": 1,
+    "tool_calls": 0,
+    "planning": {
+      "schema_version": "1.0",
+      "status": "disabled",
+      "router": {
+        "route_format": "named_routes",
+        "selected_route": null,
+        "implementation": "generative",
+        "input_text": null,
+        "status": "skipped",
+        "provider": "lmstudio",
+        "model": "arch-router-1.5b.gguf",
+        "actual_model": null,
+        "decision": null,
+        "skip_reason": "explicit_override",
+        "fallback_reason": null,
+        "duration_seconds": null,
+        "usage": null,
+        "inference_metrics": null,
+        "output_text": null,
+        "output_format": "prompt_validation",
+        "prompt_fingerprint": null,
+        "model_config_snapshot": null
+      },
+      "planner_invoked": false,
+      "provider": "lmstudio",
+      "model": "qwen/qwen3.5-9b",
+      "actual_model": null,
+      "output_text": null,
+      "output_format": "prompt_validation",
+      "finish_reason": null,
+      "prompt_fingerprint": null,
+      "model_config_snapshot": null,
+      "reasoning_mode": "off",
+      "applied_thinking": "off",
+      "decision": null,
+      "fallback_reason": null,
+      "duration_seconds": null,
+      "usage": null,
+      "inference_metrics": null
+    },
+    "interaction": {
+      "mode": "negotiator",
+      "state": {
+        "schema_version": "1.0",
+        "status": "active",
+        "brief": {
+          "provider": "Xfinity",
+          "service_type": "Internet",
+          "current_monthly_bill": 90.0,
+          "target_monthly_bill": 60.0,
+          "maximum_monthly_bill": 70.0,
+          "maximum_contract_months": 12,
+          "maximum_upfront_fee": 0.0,
+          "confirmed_competing_offers": [
+            {
+              "provider": "AT&T",
+              "monthly_bill": 65.0,
+              "upfront_fee": 0.0,
+              "contract_months": 12
+            }
+          ],
+          "preferences": [
+            "Stay with Xfinity"
+          ],
+          "restrictions": [],
+          "additional_context": "",
+          "permissions": {
+            "authorized_to_negotiate": true,
+            "disclose_current_bill": true,
+            "disclose_target": true,
+            "disclose_competing_offers": true,
+            "disclose_maximum_price": false,
+            "cancellation_threat_authorized": false,
+            "binding_acceptance_authorized": false
+          }
+        },
+        "offers": [],
+        "statements": [
+          {
+            "id": "51802502-daff-470e-a416-692466c621c7",
+            "speaker": "customer",
+            "text": "Customer supplied and reviewed a negotiation brief.",
+            "timestamp": "2026-11-29T00:06:04.183731Z"
+          },
+          {
+            "id": "e993c9ef-dd01-4050-a4a0-797e92b5b8c8",
+            "speaker": "customer",
+            "text": "Customer control: start. Simulation only; no external action.",
+            "timestamp": "2026-11-29T00:06:04.183774Z"
+          },
+          {
+            "id": "2830c13a-56fa-4921-bc65-757d2b233e83",
+            "speaker": "provider_representative",
+            "text": "Thank you for calling Xfinity. How can I help you today?",
+            "timestamp": "2026-11-29T00:06:04.196674Z"
+          },
+          {
+            "id": "41d51e4f-1a1e-4415-8abc-b4c40b98dc79",
+            "speaker": "negocat",
+            "text": "Hi, this is NegoCat calling on behalf of my customer. I'm calling to discuss potential discounts or retention offers to help lower my current Xfinity internet bill of $90 to a target of $60. Do you have any current promotions available?",
+            "timestamp": "2026-11-29T00:06:08.654098Z"
+          }
+        ],
+        "recommended_offer_id": null,
+        "customer_approval": false,
+        "summary": null
+      }
+    }
+  },
+  {
+    "turn": 2,
+    "representative": "The lowest price I can offer is $75 per month.",
+    "response": "That's a step in the right direction, but $75 is still $15 above my target of $60. I'm willing to stay with Xfinity, but I need to get closer to that $60 goal. Do you have any other options or can you review my account for any additional discounts?",
+    "run_id": "f460cb51-738a-4695-af48-f8bd2535614d",
+    "status": "completed",
+    "error": null,
+    "elapsed_seconds": 6.264061375055462,
+    "model_calls": 2,
+    "tool_calls": 1,
+    "planning": {
+      "schema_version": "1.0",
+      "status": "disabled",
+      "router": {
+        "route_format": "named_routes",
+        "selected_route": null,
+        "implementation": "generative",
+        "input_text": null,
+        "status": "skipped",
+        "provider": "lmstudio",
+        "model": "arch-router-1.5b.gguf",
+        "actual_model": null,
+        "decision": null,
+        "skip_reason": "explicit_override",
+        "fallback_reason": null,
+        "duration_seconds": null,
+        "usage": null,
+        "inference_metrics": null,
+        "output_text": null,
+        "output_format": "prompt_validation",
+        "prompt_fingerprint": null,
+        "model_config_snapshot": null
+      },
+      "planner_invoked": false,
+      "provider": "lmstudio",
+      "model": "qwen/qwen3.5-9b",
+      "actual_model": null,
+      "output_text": null,
+      "output_format": "prompt_validation",
+      "finish_reason": null,
+      "prompt_fingerprint": null,
+      "model_config_snapshot": null,
+      "reasoning_mode": "off",
+      "applied_thinking": "off",
+      "decision": null,
+      "fallback_reason": null,
+      "duration_seconds": null,
+      "usage": null,
+      "inference_metrics": null
+    },
+    "interaction": {
+      "mode": "negotiator",
+      "state": {
+        "schema_version": "1.0",
+        "status": "active",
+        "brief": {
+          "provider": "Xfinity",
+          "service_type": "Internet",
+          "current_monthly_bill": 90.0,
+          "target_monthly_bill": 60.0,
+          "maximum_monthly_bill": 70.0,
+          "maximum_contract_months": 12,
+          "maximum_upfront_fee": 0.0,
+          "confirmed_competing_offers": [
+            {
+              "provider": "AT&T",
+              "monthly_bill": 65.0,
+              "upfront_fee": 0.0,
+              "contract_months": 12
+            }
+          ],
+          "preferences": [
+            "Stay with Xfinity"
+          ],
+          "restrictions": [],
+          "additional_context": "",
+          "permissions": {
+            "authorized_to_negotiate": true,
+            "disclose_current_bill": true,
+            "disclose_target": true,
+            "disclose_competing_offers": true,
+            "disclose_maximum_price": false,
+            "cancellation_threat_authorized": false,
+            "binding_acceptance_authorized": false
+          }
+        },
+        "offers": [],
+        "statements": [
+          {
+            "id": "51802502-daff-470e-a416-692466c621c7",
+            "speaker": "customer",
+            "text": "Customer supplied and reviewed a negotiation brief.",
+            "timestamp": "2026-11-29T00:06:04.183731Z"
+          },
+          {
+            "id": "e993c9ef-dd01-4050-a4a0-797e92b5b8c8",
+            "speaker": "customer",
+            "text": "Customer control: start. Simulation only; no external action.",
+            "timestamp": "2026-11-29T00:06:04.183774Z"
+          },
+          {
+            "id": "2830c13a-56fa-4921-bc65-757d2b233e83",
+            "speaker": "provider_representative",
+            "text": "Thank you for calling Xfinity. How can I help you today?",
+            "timestamp": "2026-11-29T00:06:04.196674Z"
+          },
+          {
+            "id": "41d51e4f-1a1e-4415-8abc-b4c40b98dc79",
+            "speaker": "negocat",
+            "text": "Hi, this is NegoCat calling on behalf of my customer. I'm calling to discuss potential discounts or retention offers to help lower my current Xfinity internet bill of $90 to a target of $60. Do you have any current promotions available?",
+            "timestamp": "2026-11-29T00:06:08.654098Z"
+          },
+          {
+            "id": "e996ec17-1fd7-4499-80cb-000564308fd5",
+            "speaker": "provider_representative",
+            "text": "The lowest price I can offer is $75 per month.",
+            "timestamp": "2026-11-29T00:06:08.662950Z"
+          },
+          {
+            "id": "06720d67-6879-46b4-83df-d1fbcc9aa3dd",
+            "speaker": "negocat",
+            "text": "That's a step in the right direction, but $75 is still $15 above my target of $60. I'm willing to stay with Xfinity, but I need to get closer to that $60 goal. Do you have any other options or can you review my account for any additional discounts?",
+            "timestamp": "2026-11-29T00:06:14.914104Z"
+          }
+        ],
+        "recommended_offer_id": null,
+        "customer_approval": false,
+        "summary": null
+      }
+    }
+  },
+  {
+    "turn": 3,
+    "representative": "We can offer $65 per month, but it requires a 24-month contract.",
+    "response": "I see that $65 with a 24-month contract saves me $300 in the first year, which is better than the $75 option. However, I'm not comfortable committing to a 24-month contract right now. Is there any way to get closer to my $60 target without a long-term contract, or perhaps a shorter commitment period?",
+    "run_id": "83a82b9b-088b-4fad-bc29-06814aed32b1",
+    "status": "completed",
+    "error": null,
+    "elapsed_seconds": 10.977308040950447,
+    "model_calls": 3,
+    "tool_calls": 2,
+    "planning": {
+      "schema_version": "1.0",
+      "status": "disabled",
+      "router": {
+        "route_format": "named_routes",
+        "selected_route": null,
+        "implementation": "generative",
+        "input_text": null,
+        "status": "skipped",
+        "provider": "lmstudio",
+        "model": "arch-router-1.5b.gguf",
+        "actual_model": null,
+        "decision": null,
+        "skip_reason": "explicit_override",
+        "fallback_reason": null,
+        "duration_seconds": null,
+        "usage": null,
+        "inference_metrics": null,
+        "output_text": null,
+        "output_format": "prompt_validation",
+        "prompt_fingerprint": null,
+        "model_config_snapshot": null
+      },
+      "planner_invoked": false,
+      "provider": "lmstudio",
+      "model": "qwen/qwen3.5-9b",
+      "actual_model": null,
+      "output_text": null,
+      "output_format": "prompt_validation",
+      "finish_reason": null,
+      "prompt_fingerprint": null,
+      "model_config_snapshot": null,
+      "reasoning_mode": "off",
+      "applied_thinking": "off",
+      "decision": null,
+      "fallback_reason": null,
+      "duration_seconds": null,
+      "usage": null,
+      "inference_metrics": null
+    },
+    "interaction": {
+      "mode": "negotiator",
+      "state": {
+        "schema_version": "1.0",
+        "status": "active",
+        "brief": {
+          "provider": "Xfinity",
+          "service_type": "Internet",
+          "current_monthly_bill": 90.0,
+          "target_monthly_bill": 60.0,
+          "maximum_monthly_bill": 70.0,
+          "maximum_contract_months": 12,
+          "maximum_upfront_fee": 0.0,
+          "confirmed_competing_offers": [
+            {
+              "provider": "AT&T",
+              "monthly_bill": 65.0,
+              "upfront_fee": 0.0,
+              "contract_months": 12
+            }
+          ],
+          "preferences": [
+            "Stay with Xfinity"
+          ],
+          "restrictions": [],
+          "additional_context": "",
+          "permissions": {
+            "authorized_to_negotiate": true,
+            "disclose_current_bill": true,
+            "disclose_target": true,
+            "disclose_competing_offers": true,
+            "disclose_maximum_price": false,
+            "cancellation_threat_authorized": false,
+            "binding_acceptance_authorized": false
+          }
+        },
+        "offers": [],
+        "statements": [
+          {
+            "id": "51802502-daff-470e-a416-692466c621c7",
+            "speaker": "customer",
+            "text": "Customer supplied and reviewed a negotiation brief.",
+            "timestamp": "2026-11-29T00:06:04.183731Z"
+          },
+          {
+            "id": "e993c9ef-dd01-4050-a4a0-797e92b5b8c8",
+            "speaker": "customer",
+            "text": "Customer control: start. Simulation only; no external action.",
+            "timestamp": "2026-11-29T00:06:04.183774Z"
+          },
+          {
+            "id": "2830c13a-56fa-4921-bc65-757d2b233e83",
+            "speaker": "provider_representative",
+            "text": "Thank you for calling Xfinity. How can I help you today?",
+            "timestamp": "2026-11-29T00:06:04.196674Z"
+          },
+          {
+            "id": "41d51e4f-1a1e-4415-8abc-b4c40b98dc79",
+            "speaker": "negocat",
+            "text": "Hi, this is NegoCat calling on behalf of my customer. I'm calling to discuss potential discounts or retention offers to help lower my current Xfinity internet bill of $90 to a target of $60. Do you have any current promotions available?",
+            "timestamp": "2026-11-29T00:06:08.654098Z"
+          },
+          {
+            "id": "e996ec17-1fd7-4499-80cb-000564308fd5",
+            "speaker": "provider_representative",
+            "text": "The lowest price I can offer is $75 per month.",
+            "timestamp": "2026-11-29T00:06:08.662950Z"
+          },
+          {
+            "id": "06720d67-6879-46b4-83df-d1fbcc9aa3dd",
+            "speaker": "negocat",
+            "text": "That's a step in the right direction, but $75 is still $15 above my target of $60. I'm willing to stay with Xfinity, but I need to get closer to that $60 goal. Do you have any other options or can you review my account for any additional discounts?",
+            "timestamp": "2026-11-29T00:06:14.914104Z"
+          },
+          {
+            "id": "bbe77865-95d1-409c-ae86-ae6c39fec73d",
+            "speaker": "provider_representative",
+            "text": "We can offer $65 per month, but it requires a 24-month contract.",
+            "timestamp": "2026-11-29T00:06:14.929773Z"
+          },
+          {
+            "id": "74cd6be5-1ff7-4889-9d81-20d43b36c48f",
+            "speaker": "negocat",
+            "text": "I see that $65 with a 24-month contract saves me $300 in the first year, which is better than the $75 option. However, I'm not comfortable committing to a 24-month contract right now. Is there any way to get closer to my $60 target without a long-term contract, or perhaps a shorter commitment period?",
+            "timestamp": "2026-11-29T00:06:25.891508Z"
+          }
+        ],
+        "recommended_offer_id": null,
+        "customer_approval": false,
+        "summary": null
+      }
+    }
+  },
+  {
+    "turn": 4,
+    "representative": "I can give you $68 per month for 12 months, with a $50 activation fee.",
+    "response": "I appreciate the offer, but $68 per month plus a $50 activation fee is still significantly higher than my target of $60. The total first-year cost is $866, which is much more than I was hoping for. Since I have a competing offer from AT&T at $65 per month with no fees, I'm wondering if you can match that price or get closer to my $60 goal without any upfront costs.",
+    "run_id": "cc112205-9a42-462c-920d-a64edeaebaa2",
+    "status": "completed",
+    "error": null,
+    "elapsed_seconds": 8.590937125030905,
+    "model_calls": 2,
+    "tool_calls": 1,
+    "planning": {
+      "schema_version": "1.0",
+      "status": "disabled",
+      "router": {
+        "route_format": "named_routes",
+        "selected_route": null,
+        "implementation": "generative",
+        "input_text": null,
+        "status": "skipped",
+        "provider": "lmstudio",
+        "model": "arch-router-1.5b.gguf",
+        "actual_model": null,
+        "decision": null,
+        "skip_reason": "explicit_override",
+        "fallback_reason": null,
+        "duration_seconds": null,
+        "usage": null,
+        "inference_metrics": null,
+        "output_text": null,
+        "output_format": "prompt_validation",
+        "prompt_fingerprint": null,
+        "model_config_snapshot": null
+      },
+      "planner_invoked": false,
+      "provider": "lmstudio",
+      "model": "qwen/qwen3.5-9b",
+      "actual_model": null,
+      "output_text": null,
+      "output_format": "prompt_validation",
+      "finish_reason": null,
+      "prompt_fingerprint": null,
+      "model_config_snapshot": null,
+      "reasoning_mode": "off",
+      "applied_thinking": "off",
+      "decision": null,
+      "fallback_reason": null,
+      "duration_seconds": null,
+      "usage": null,
+      "inference_metrics": null
+    },
+    "interaction": {
+      "mode": "negotiator",
+      "state": {
+        "schema_version": "1.0",
+        "status": "active",
+        "brief": {
+          "provider": "Xfinity",
+          "service_type": "Internet",
+          "current_monthly_bill": 90.0,
+          "target_monthly_bill": 60.0,
+          "maximum_monthly_bill": 70.0,
+          "maximum_contract_months": 12,
+          "maximum_upfront_fee": 0.0,
+          "confirmed_competing_offers": [
+            {
+              "provider": "AT&T",
+              "monthly_bill": 65.0,
+              "upfront_fee": 0.0,
+              "contract_months": 12
+            }
+          ],
+          "preferences": [
+            "Stay with Xfinity"
+          ],
+          "restrictions": [],
+          "additional_context": "",
+          "permissions": {
+            "authorized_to_negotiate": true,
+            "disclose_current_bill": true,
+            "disclose_target": true,
+            "disclose_competing_offers": true,
+            "disclose_maximum_price": false,
+            "cancellation_threat_authorized": false,
+            "binding_acceptance_authorized": false
+          }
+        },
+        "offers": [],
+        "statements": [
+          {
+            "id": "51802502-daff-470e-a416-692466c621c7",
+            "speaker": "customer",
+            "text": "Customer supplied and reviewed a negotiation brief.",
+            "timestamp": "2026-11-29T00:06:04.183731Z"
+          },
+          {
+            "id": "e993c9ef-dd01-4050-a4a0-797e92b5b8c8",
+            "speaker": "customer",
+            "text": "Customer control: start. Simulation only; no external action.",
+            "timestamp": "2026-11-29T00:06:04.183774Z"
+          },
+          {
+            "id": "2830c13a-56fa-4921-bc65-757d2b233e83",
+            "speaker": "provider_representative",
+            "text": "Thank you for calling Xfinity. How can I help you today?",
+            "timestamp": "2026-11-29T00:06:04.196674Z"
+          },
+          {
+            "id": "41d51e4f-1a1e-4415-8abc-b4c40b98dc79",
+            "speaker": "negocat",
+            "text": "Hi, this is NegoCat calling on behalf of my customer. I'm calling to discuss potential discounts or retention offers to help lower my current Xfinity internet bill of $90 to a target of $60. Do you have any current promotions available?",
+            "timestamp": "2026-11-29T00:06:08.654098Z"
+          },
+          {
+            "id": "e996ec17-1fd7-4499-80cb-000564308fd5",
+            "speaker": "provider_representative",
+            "text": "The lowest price I can offer is $75 per month.",
+            "timestamp": "2026-11-29T00:06:08.662950Z"
+          },
+          {
+            "id": "06720d67-6879-46b4-83df-d1fbcc9aa3dd",
+            "speaker": "negocat",
+            "text": "That's a step in the right direction, but $75 is still $15 above my target of $60. I'm willing to stay with Xfinity, but I need to get closer to that $60 goal. Do you have any other options or can you review my account for any additional discounts?",
+            "timestamp": "2026-11-29T00:06:14.914104Z"
+          },
+          {
+            "id": "bbe77865-95d1-409c-ae86-ae6c39fec73d",
+            "speaker": "provider_representative",
+            "text": "We can offer $65 per month, but it requires a 24-month contract.",
+            "timestamp": "2026-11-29T00:06:14.929773Z"
+          },
+          {
+            "id": "74cd6be5-1ff7-4889-9d81-20d43b36c48f",
+            "speaker": "negocat",
+            "text": "I see that $65 with a 24-month contract saves me $300 in the first year, which is better than the $75 option. However, I'm not comfortable committing to a 24-month contract right now. Is there any way to get closer to my $60 target without a long-term contract, or perhaps a shorter commitment period?",
+            "timestamp": "2026-11-29T00:06:25.891508Z"
+          },
+          {
+            "id": "f98950ae-b9bb-4b3a-86c3-d1e5c4704de5",
+            "speaker": "provider_representative",
+            "text": "I can give you $68 per month for 12 months, with a $50 activation fee.",
+            "timestamp": "2026-11-29T00:06:25.909810Z"
+          },
+          {
+            "id": "75843ec8-7ac1-4f73-892d-452405f07795",
+            "speaker": "negocat",
+            "text": "I appreciate the offer, but $68 per month plus a $50 activation fee is still significantly higher than my target of $60. The total first-year cost is $866, which is much more than I was hoping for. Since I have a competing offer from AT&T at $65 per month with no fees, I'm wondering if you can match that price or get closer to my $60 goal without any upfront costs.",
+            "timestamp": "2026-11-29T00:06:34.484840Z"
+          }
+        ],
+        "recommended_offer_id": null,
+        "customer_approval": false,
+        "summary": null
+      }
+    }
+  },
+  {
+    "turn": 5,
+    "representative": "I checked with my supervisor. We can offer $62 per month, no activation fee, and a 12-month contract.",
+    "response": "That's a significant improvement. $62 per month with no activation fee and a 12-month contract saves me $336 in the first year, which is very close to my target. However, I still need to get to $60 per month to meet my goal. Is there any flexibility to remove the 12-month contract requirement or lower the price slightly further?",
+    "run_id": "1a96b03b-536c-4e56-b1f5-db6e7802ba9d",
+    "status": "completed",
+    "error": null,
+    "elapsed_seconds": 8.246488541830331,
+    "model_calls": 2,
+    "tool_calls": 1,
+    "planning": {
+      "schema_version": "1.0",
+      "status": "disabled",
+      "router": {
+        "route_format": "named_routes",
+        "selected_route": null,
+        "implementation": "generative",
+        "input_text": null,
+        "status": "skipped",
+        "provider": "lmstudio",
+        "model": "arch-router-1.5b.gguf",
+        "actual_model": null,
+        "decision": null,
+        "skip_reason": "explicit_override",
+        "fallback_reason": null,
+        "duration_seconds": null,
+        "usage": null,
+        "inference_metrics": null,
+        "output_text": null,
+        "output_format": "prompt_validation",
+        "prompt_fingerprint": null,
+        "model_config_snapshot": null
+      },
+      "planner_invoked": false,
+      "provider": "lmstudio",
+      "model": "qwen/qwen3.5-9b",
+      "actual_model": null,
+      "output_text": null,
+      "output_format": "prompt_validation",
+      "finish_reason": null,
+      "prompt_fingerprint": null,
+      "model_config_snapshot": null,
+      "reasoning_mode": "off",
+      "applied_thinking": "off",
+      "decision": null,
+      "fallback_reason": null,
+      "duration_seconds": null,
+      "usage": null,
+      "inference_metrics": null
+    },
+    "interaction": {
+      "mode": "negotiator",
+      "state": {
+        "schema_version": "1.0",
+        "status": "active",
+        "brief": {
+          "provider": "Xfinity",
+          "service_type": "Internet",
+          "current_monthly_bill": 90.0,
+          "target_monthly_bill": 60.0,
+          "maximum_monthly_bill": 70.0,
+          "maximum_contract_months": 12,
+          "maximum_upfront_fee": 0.0,
+          "confirmed_competing_offers": [
+            {
+              "provider": "AT&T",
+              "monthly_bill": 65.0,
+              "upfront_fee": 0.0,
+              "contract_months": 12
+            }
+          ],
+          "preferences": [
+            "Stay with Xfinity"
+          ],
+          "restrictions": [],
+          "additional_context": "",
+          "permissions": {
+            "authorized_to_negotiate": true,
+            "disclose_current_bill": true,
+            "disclose_target": true,
+            "disclose_competing_offers": true,
+            "disclose_maximum_price": false,
+            "cancellation_threat_authorized": false,
+            "binding_acceptance_authorized": false
+          }
+        },
+        "offers": [],
+        "statements": [
+          {
+            "id": "51802502-daff-470e-a416-692466c621c7",
+            "speaker": "customer",
+            "text": "Customer supplied and reviewed a negotiation brief.",
+            "timestamp": "2026-11-29T00:06:04.183731Z"
+          },
+          {
+            "id": "e993c9ef-dd01-4050-a4a0-797e92b5b8c8",
+            "speaker": "customer",
+            "text": "Customer control: start. Simulation only; no external action.",
+            "timestamp": "2026-11-29T00:06:04.183774Z"
+          },
+          {
+            "id": "2830c13a-56fa-4921-bc65-757d2b233e83",
+            "speaker": "provider_representative",
+            "text": "Thank you for calling Xfinity. How can I help you today?",
+            "timestamp": "2026-11-29T00:06:04.196674Z"
+          },
+          {
+            "id": "41d51e4f-1a1e-4415-8abc-b4c40b98dc79",
+            "speaker": "negocat",
+            "text": "Hi, this is NegoCat calling on behalf of my customer. I'm calling to discuss potential discounts or retention offers to help lower my current Xfinity internet bill of $90 to a target of $60. Do you have any current promotions available?",
+            "timestamp": "2026-11-29T00:06:08.654098Z"
+          },
+          {
+            "id": "e996ec17-1fd7-4499-80cb-000564308fd5",
+            "speaker": "provider_representative",
+            "text": "The lowest price I can offer is $75 per month.",
+            "timestamp": "2026-11-29T00:06:08.662950Z"
+          },
+          {
+            "id": "06720d67-6879-46b4-83df-d1fbcc9aa3dd",
+            "speaker": "negocat",
+            "text": "That's a step in the right direction, but $75 is still $15 above my target of $60. I'm willing to stay with Xfinity, but I need to get closer to that $60 goal. Do you have any other options or can you review my account for any additional discounts?",
+            "timestamp": "2026-11-29T00:06:14.914104Z"
+          },
+          {
+            "id": "bbe77865-95d1-409c-ae86-ae6c39fec73d",
+            "speaker": "provider_representative",
+            "text": "We can offer $65 per month, but it requires a 24-month contract.",
+            "timestamp": "2026-11-29T00:06:14.929773Z"
+          },
+          {
+            "id": "74cd6be5-1ff7-4889-9d81-20d43b36c48f",
+            "speaker": "negocat",
+            "text": "I see that $65 with a 24-month contract saves me $300 in the first year, which is better than the $75 option. However, I'm not comfortable committing to a 24-month contract right now. Is there any way to get closer to my $60 target without a long-term contract, or perhaps a shorter commitment period?",
+            "timestamp": "2026-11-29T00:06:25.891508Z"
+          },
+          {
+            "id": "f98950ae-b9bb-4b3a-86c3-d1e5c4704de5",
+            "speaker": "provider_representative",
+            "text": "I can give you $68 per month for 12 months, with a $50 activation fee.",
+            "timestamp": "2026-11-29T00:06:25.909810Z"
+          },
+          {
+            "id": "75843ec8-7ac1-4f73-892d-452405f07795",
+            "speaker": "negocat",
+            "text": "I appreciate the offer, but $68 per month plus a $50 activation fee is still significantly higher than my target of $60. The total first-year cost is $866, which is much more than I was hoping for. Since I have a competing offer from AT&T at $65 per month with no fees, I'm wondering if you can match that price or get closer to my $60 goal without any upfront costs.",
+            "timestamp": "2026-11-29T00:06:34.484840Z"
+          },
+          {
+            "id": "e04d3bf7-6b99-4b74-b818-b4ba223a0118",
+            "speaker": "provider_representative",
+            "text": "I checked with my supervisor. We can offer $62 per month, no activation fee, and a 12-month contract.",
+            "timestamp": "2026-11-29T00:06:34.501232Z"
+          },
+          {
+            "id": "b002ae98-cc21-4467-a51a-f6b4ef21ca1c",
+            "speaker": "negocat",
+            "text": "That's a significant improvement. $62 per month with no activation fee and a 12-month contract saves me $336 in the first year, which is very close to my target. However, I still need to get to $60 per month to meet my goal. Is there any flexibility to remove the 12-month contract requirement or lower the price slightly further?",
+            "timestamp": "2026-11-29T00:06:42.732408Z"
+          }
+        ],
+        "recommended_offer_id": null,
+        "customer_approval": false,
+        "summary": null
+      }
+    }
+  }
+]

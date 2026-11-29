@@ -401,3 +401,73 @@ it("retains the named-route contract without classifier implementation controls"
   fireEvent.click(screen.getByRole("button", { name: "Apply preferences" }));
   expect(apply.mock.calls[0][2].router.route_format).toBe("named_routes");
 });
+
+it("applies the optional structured action strategy without changing the model", () => {
+  vi.stubGlobal(
+    "fetch",
+    vi
+      .fn()
+      .mockResolvedValue({ ok: true, json: async () => ({ models: list }) }),
+  );
+  const apply = vi.fn();
+  render(
+    <Settings
+      agent={agent}
+      model={model}
+      allowCloud={false}
+      onApply={apply}
+      onClose={() => {}}
+    />,
+  );
+  fireEvent.change(screen.getByLabelText("Tool calling strategy"), {
+    target: { value: "structured" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Apply preferences" }));
+  expect(apply.mock.calls[0][0]).toEqual({
+    ...model,
+    tool_calling: "structured",
+  });
+});
+
+it("discovers MLX Serve models and preserves the structured strategy", async () => {
+  const selected = {
+    ...model,
+    provider: "mlxserve",
+    base_url: "http://127.0.0.1:11234/v1",
+    name: "org/model",
+    tool_calling: "structured" as const,
+  };
+  vi.stubGlobal(
+    "fetch",
+    vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        models: ["org/model"],
+        thinking_modes: ["off", "on"],
+      }),
+    }),
+  );
+  const apply = vi.fn();
+  render(
+    <Settings
+      agent={{ ...agent, model: selected }}
+      model={selected}
+      allowCloud={false}
+      onApply={apply}
+      onClose={() => {}}
+    />,
+  );
+  expect(
+    await screen.findByRole("combobox", { name: "Available MLX Serve models" }),
+  ).toBeInTheDocument();
+  await screen.findByRole("option", { name: "org/model" });
+  fireEvent.click(screen.getByRole("button", { name: "Apply preferences" }));
+  expect(apply).toHaveBeenCalledWith(
+    expect.objectContaining({
+      provider: "mlxserve",
+      name: "org/model",
+      tool_calling: "structured",
+    }),
+    false,
+  );
+});

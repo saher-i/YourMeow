@@ -1,0 +1,62 @@
+[
+  {
+    "environment": ".venv",
+    "command": [
+      "-m",
+      "pip",
+      "install"
+    ],
+    "exit_code": 0,
+    "output_tail": "Processing /Users/kitty333/Desktop/YourMeow/dist/yourmeow-0.1.0-py3-none-any.whl\nInstalling collected packages: yourmeow\n  Attempting uninstall: yourmeow\n    Found existing installation: yourmeow 0.1.0\n    Uninstalling yourmeow-0.1.0:\n      Successfully uninstalled yourmeow-0.1.0\nSuccessfully installed yourmeow-0.1.0\n"
+  },
+  {
+    "environment": ".venv",
+    "command": [
+      "-m",
+      "pytest",
+      "-q"
+    ],
+    "exit_code": 0,
+    "output_tail": "............................................                             [100%]\n44 passed in 2.91s\n"
+  },
+  {
+    "environment": ".venv",
+    "command": [
+      "-m",
+      "pip",
+      "check"
+    ],
+    "exit_code": 0,
+    "output_tail": "No broken requirements found.\n"
+  },
+  {
+    "environment": ".venv-wheel",
+    "command": [
+      "-m",
+      "pip",
+      "install"
+    ],
+    "exit_code": 0,
+    "output_tail": "Processing /Users/kitty333/Desktop/YourMeow/dist/yourmeow-0.1.0-py3-none-any.whl\nInstalling collected packages: yourmeow\n  Attempting uninstall: yourmeow\n    Found existing installation: yourmeow 0.1.0\n    Uninstalling yourmeow-0.1.0:\n      Successfully uninstalled yourmeow-0.1.0\nSuccessfully installed yourmeow-0.1.0\n"
+  },
+  {
+    "environment": ".venv-wheel",
+    "command": [
+      "-m",
+      "pytest",
+      "-q"
+    ],
+    "exit_code": 0,
+    "output_tail": "............................................                             [100%]\n44 passed in 3.01s\n"
+  },
+  {
+    "environment": ".venv-wheel",
+    "command": [
+      "-m",
+      "pip",
+      "check"
+    ],
+    "exit_code": 0,
+    "output_tail": "No broken requirements found.\n"
+  }
+]

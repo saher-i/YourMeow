@@ -1,0 +1,77 @@
+/private/tmp/m484-yourmeow313.log
+.....................................................s.................. [ 21%]
+........................................................................ [ 43%]
+........................................................................ [ 65%]
+........................................................................ [ 87%]
+.........................................                                [100%]
+328 passed, 1 skipped in 4.42s
+
+/private/tmp/m484-yourmeow311-final.log
+.....................................................s.................. [ 21%]
+........................................................................ [ 43%]
+........................................................................ [ 65%]
+........................................................................ [ 87%]
+.........................................                                [100%]
+328 passed, 1 skipped in 4.41s
+
+/private/tmp/m484-frontend-final.log
+ RUN  v4.1.12 /Users/kitty333/Desktop/YourMeow/apps/studio
+
+
+ Test Files  8 passed (8)
+      Tests  58 passed (58)
+   Start at  16:20:15
+   Duration  3.03s (transform 645ms, setup 834ms, import 1.17s, tests 3.44s, environment 4.18s)
+
+
+/private/tmp/m484-browser.log
+  ✓  10 e2e/preferences.spec.ts:36:1 › recorded invocation, blind tool proposals, human-label API, revisions, reload and native export (2.6s)
+  ✓  11 e2e/preferences.spec.ts:227:1 › custom text DPO, failed candidate revision and cancellation (3.7s)
+  ✓  12 e2e/router.spec.ts:2:1 › reasoning router decisions, optional plans, fallback, cancellation and history (1.6s)
+  ✓  13 e2e/sessions.spec.ts:2:1 › full recording survives reload, restores tool cards and traces, exports, renames and deletes (926ms)
+  ✓  14 e2e/sessions.spec.ts:73:1 › metadata recording is view-only on reload; temporary conversations are absent from storage (497ms)
+  ✓  15 e2e/structured.spec.ts:2:1 › structured strategy, tool correlation, historical schema and native switch preserve context (689ms)
+
+  15 passed (22.5s)
+
+/private/tmp/m484-frontend-build.log
+✓ 2408 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.45 kB │ gzip:   0.29 kB
+dist/assets/index-Cwd6uSJ0.css   45.31 kB │ gzip:   9.68 kB
+dist/assets/index-BN_zTMmB.js   497.72 kB │ gzip: 148.12 kB
+
+✓ built in 151ms
+
+/private/tmp/m484-prettier.log
+
+> yourmeow-studio@0.1.0 format:check
+> prettier --check src e2e vite.config.ts playwright.config.ts tsconfig.json package.json index.html
+
+Checking formatting...
+All matched files use Prettier code style!
+
+/private/tmp/m484-yourmeow-build-final.log
+adding 'yourmeow/tools/executor.py'
+adding 'yourmeow/tools/registry.py'
+adding 'yourmeow-0.1.0.dist-info/METADATA'
+adding 'yourmeow-0.1.0.dist-info/WHEEL'
+adding 'yourmeow-0.1.0.dist-info/top_level.txt'
+adding 'yourmeow-0.1.0.dist-info/RECORD'
+removing build/bdist.macosx-26.0-arm64/wheel
+Successfully built yourmeow-0.1.0.tar.gz and yourmeow-0.1.0-py3-none-any.whl
+
+/private/tmp/m484-negocat-build-final.log
+adding 'negocat/prompts.py'
+adding 'negocat/tools.py'
+adding 'negocat-0.1.0.dist-info/METADATA'
+adding 'negocat-0.1.0.dist-info/WHEEL'
+adding 'negocat-0.1.0.dist-info/top_level.txt'
+adding 'negocat-0.1.0.dist-info/RECORD'
+removing build/bdist.macosx-26.0-arm64/wheel
+Successfully built negocat-0.1.0.tar.gz and negocat-0.1.0-py3-none-any.whl
+
+Final consumer checks: .venv 42 passed; .venv-wheel 42 passed. Both pip checks passed.
+YourMeow pip check passed in .venv, .venv311, .venv-base. Base tests:38 passed,41 skipped.
+Source/installed Python byte comparison: no mismatches for either package.

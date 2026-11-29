@@ -34,9 +34,16 @@ import { useStudio } from "./useStudio";
 import { ToolCard } from "./components/ToolCard";
 import { Trace } from "./components/Trace";
 import { PreferenceLab } from "./components/preferences/PreferenceLab";
+import { InteractionPanel } from "./components/InteractionPanel";
 import { Settings } from "./components/Settings";
 import type { ModelSettings, PlanningSettings } from "./types";
 const errorMessages: Record<string, string> = {
+  tool_retry_blocked:
+    "A tool failed argument validation and was requested again. The retry was blocked; clarify the request in a new turn.",
+  invalid_structured_action:
+    "The model returned an invalid or incomplete structured action. No tool was executed.",
+  invalid_interaction_action:
+    "The control was rejected. Check the setup fields, permissions and current session status.",
   output_budget_exhausted:
     "The model exhausted its output-token budget before completing a usable answer. No automatic retry was performed.",
   empty_model_response:
@@ -78,6 +85,7 @@ const errorMessages: Record<string, string> = {
 export function App() {
   const {
     state,
+    interactionAction,
     agents,
     dispatch,
     creating,
@@ -129,6 +137,7 @@ export function App() {
   const model = agent
     ? models[agent.id] || conversation?.turns.at(-1)?.model || agent.model
     : undefined;
+  const interaction = conversation?.interaction;
   const turns = conversation?.turns || [];
   const last = turns.at(-1);
   const active =
@@ -161,7 +170,8 @@ export function App() {
       active ||
       !state.connected ||
       !text.trim() ||
-      conversation?.readonly
+      conversation?.readonly ||
+      interaction?.can_send === false
     )
       return;
     send(
@@ -472,6 +482,33 @@ export function App() {
             )}
           </div>
           <div className="topbar-actions">
+            {!!agent?.modes?.length && (
+              <label className="mode-select">
+                Mode
+                <select
+                  aria-label="Conversation mode"
+                  value={interaction?.mode ?? agent.modes[0]?.id ?? ""}
+                  disabled={active}
+                  onChange={(e) =>
+                    create(
+                      agent.id,
+                      undefined,
+                      undefined,
+                      false,
+                      undefined,
+                      e.target.value,
+                    )
+                  }
+                >
+                  {agent.modes.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+
             <span
               title="Connection to the local Studio server"
               className={`connection ${state.connected ? "online" : ""}`}
@@ -533,7 +570,8 @@ export function App() {
               <div className="eyebrow">YOUR SPACE TO FIGURE THINGS OUT</div>
               <h1>{agent?.name || "Your next conversation."}</h1>
               <p className="agent-description">
-                {agent?.description ||
+                {interaction?.notice ||
+                  agent?.description ||
                   "Register an agent with YourMeow Studio to get started."}
               </p>
               {model && (
@@ -547,7 +585,7 @@ export function App() {
                   <ChevronDown size={12} />
                 </button>
               )}
-              {agent?.examples.length > 0 && (
+              {!interaction?.plain_text && agent?.examples.length > 0 && (
                 <div className="suggestions">
                   <div className="suggestion-caption">
                     A few places to begin
@@ -590,7 +628,10 @@ export function App() {
                 <section className="turn" key={turn.id}>
                   <article className="message user-message">
                     <div className="message-label">
-                      <span className="user-avatar">Y</span>You
+                      <span className="user-avatar">
+                        {interaction?.plain_text ? "P" : "Y"}
+                      </span>
+                      {interaction?.user_label ?? "You"}
                     </div>
                     <div className="user-content">{turn.user}</div>
                   </article>
@@ -624,33 +665,53 @@ export function App() {
                             Export run
                           </a>
                         )}
-                      {Object.entries(turn.tools).map(([key, tool]) => (
-                        <ToolCard key={key} tool={tool} />
-                      ))}
-                      {turn.answer !== undefined && (
-                        <div className="markdown">
-                          <Markdown
-                            remarkPlugins={[remarkGfm]}
-                            skipHtml
-                            components={{
-                              img: ({ alt }) => (
-                                <span>[Image: {alt || "omitted"}]</span>
-                              ),
-                              a: ({ children, href }) => (
-                                <a
-                                  href={href}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                >
-                                  {children}
-                                </a>
-                              ),
-                            }}
-                          >
-                            {turn.answer}
-                          </Markdown>
-                        </div>
+                      {interaction?.plain_text ? (
+                        <details className="private-tools">
+                          <summary>Internal tools · private</summary>
+                          {Object.entries(turn.tools).map(([key, tool]) => (
+                            <ToolCard key={key} tool={tool} />
+                          ))}
+                        </details>
+                      ) : (
+                        Object.entries(turn.tools).map(([key, tool]) => (
+                          <ToolCard key={key} tool={tool} />
+                        ))
                       )}
+                      {interaction?.plain_text && turn.answer !== undefined && (
+                        <div className="spoken-response">{turn.answer}</div>
+                      )}
+                      {!interaction?.plain_text &&
+                        turn.answer !== undefined && (
+                          <div className="markdown">
+                            <Markdown
+                              remarkPlugins={[remarkGfm]}
+                              skipHtml
+                              components={{
+                                img: ({ alt }) => (
+                                  <span>[Image: {alt || "omitted"}]</span>
+                                ),
+                                a: ({ children, href }) => (
+                                  <a
+                                    href={href}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                  >
+                                    {children}
+                                  </a>
+                                ),
+                              }}
+                            >
+                              {turn.answer}
+                            </Markdown>
+                          </div>
+                        )}
+                      {turn.draft &&
+                        ["queued", "running"].includes(turn.status) && (
+                          <div className="streaming-draft" role="status">
+                            <small>Streaming draft · awaiting validation</small>
+                            <div className="spoken-response">{turn.draft}</div>
+                          </div>
+                        )}
                       {["queued", "running"].includes(turn.status) && (
                         <div className="working" role="status">
                           <span className="working-dots">
@@ -663,13 +724,20 @@ export function App() {
                           )
                             ? "Using tools…"
                             : "Working on it…"}
-                          <span>Final answer follows the completed run</span>
+                          <span>
+                            {turn.draft
+                              ? "Draft updates as response text arrives"
+                              : "Waiting for response text; thinking may run first"}
+                          </span>
                         </div>
                       )}
                       {["cancelled", "interrupted"].includes(turn.status) && (
                         <div className="interrupted">
                           <Square size={12} />
-                          Run interrupted. No final response was added.
+                          {turn.status === "cancelled"
+                            ? "Run cancelled."
+                            : "Run interrupted."}{" "}
+                          No final response was added.
                         </div>
                       )}
                       {turn.status === "failed" && (
@@ -743,6 +811,14 @@ export function App() {
             <ArrowDown size={16} />
           </button>
         )}
+        {interaction && (
+          <InteractionPanel
+            key={conversation?.id}
+            view={interaction}
+            disabled={active || !!conversation?.readonly || !state.connected}
+            onAction={interactionAction}
+          />
+        )}
         <div className="composer-area">
           <form
             className={`composer ${active ? "busy" : ""}`}
@@ -756,11 +832,19 @@ export function App() {
               ref={textarea}
               aria-label="Message"
               placeholder={
-                agent ? `Message ${agent.name}…` : "Register an agent to begin…"
+                interaction?.plain_text
+                  ? (interaction.placeholder ?? "Enter the next statement…")
+                  : agent
+                    ? `Message ${agent.name}…`
+                    : "Register an agent to begin…"
               }
               value={draft}
               disabled={
-                !agent || !state.connected || creating || conversation?.readonly
+                !agent ||
+                !state.connected ||
+                creating ||
+                conversation?.readonly ||
+                interaction?.can_send === false
               }
               rows={1}
               onChange={(e) => setDraft(e.target.value)}
@@ -808,6 +892,7 @@ export function App() {
                     !draft.trim() ||
                     !state.connected ||
                     !agent ||
+                    interaction?.can_send === false ||
                     conversation?.readonly
                   }
                   aria-label="Send message"

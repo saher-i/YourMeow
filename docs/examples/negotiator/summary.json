@@ -1,0 +1,66 @@
+{
+  "synthetic_verification": true,
+  "session_id": "4dfe5cd4-7e5f-4a59-a89e-b5d8f43c43b0",
+  "turns": [
+    {
+      "turn": 1,
+      "run_id": "752312d1-5e4c-4248-bfd7-b238bc571e2e",
+      "status": "completed",
+      "duration_seconds": 27.339264082722366,
+      "router_seconds": 0.854398624971509,
+      "thinking": "off",
+      "model_calls": 1,
+      "tool_calls": 0,
+      "tool_successes": 0
+    },
+    {
+      "turn": 2,
+      "run_id": "3178c6f9-c0a1-4c0f-9911-913775cff0ff",
+      "status": "completed",
+      "duration_seconds": 2.823712334036827,
+      "router_seconds": 0.4505374999716878,
+      "thinking": "off",
+      "model_calls": 1,
+      "tool_calls": 0,
+      "tool_successes": 0
+    },
+    {
+      "turn": 3,
+      "run_id": "e072a735-69cc-4b22-a6a6-d483d27278e2",
+      "status": "limit_exceeded",
+      "duration_seconds": 150.26282987510785,
+      "router_seconds": 0.17710541700944304,
+      "thinking": "on",
+      "model_calls": 10,
+      "tool_calls": 9,
+      "tool_successes": 0
+    },
+    {
+      "turn": 4,
+      "run_id": "42cb1b92-1891-4e8a-a8ec-f660d44a2031",
+      "status": "completed",
+      "duration_seconds": 24.590281791985035,
+      "router_seconds": 0.8303457084111869,
+      "thinking": "off",
+      "model_calls": 1,
+      "tool_calls": 0,
+      "tool_successes": 0
+    },
+    {
+      "turn": 5,
+      "run_id": "803e4bfd-3d77-4df1-9602-a856364ef061",
+      "status": "limit_exceeded",
+      "duration_seconds": 136.10249145887792,
+      "router_seconds": 0.24919716687873006,
+      "thinking": "on",
+      "model_calls": 10,
+      "tool_calls": 9,
+      "tool_successes": 0
+    }
+  ],
+  "live_approval_reached": false,
+  "deterministic_expected_savings": {
+    "monthly": 28,
+    "annual": 336
+  }
+}

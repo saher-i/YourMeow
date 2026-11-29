@@ -78,6 +78,7 @@ class SessionRecorder:
                     requested_model=self.run.model_config_snapshot["name"],
                     started_at=event.timestamp,
                     messages=event.model_input if full else None,
+                    response_schema=event.response_schema if full else None,
                     tool_definitions=event.tool_definitions if full else None,
                     request_provenance=event.request_provenance,
                 )
@@ -134,6 +135,7 @@ class SessionRecorder:
                 exclude={
                     "result",
                     "model_input",
+                    "response_schema",
                     "tool_definitions",
                     "response",
                     "request_provenance",

@@ -1,0 +1,32 @@
+{
+  "thinking": "on",
+  "started_at": "2026-11-29T03:50:24.120379+00:00",
+  "overall_timeout_seconds": 180,
+  "read_timeout_seconds": 60,
+  "retries": 0,
+  "tools_executed": 0,
+  "request_source_run": "5814736f-0cbe-4be4-85e0-5b97414c98c4",
+  "http_status": 200,
+  "content": "{\"action\":\"tool_calls\",\"calls\":[{\"tool_name\":\"compare_offers\",\"arguments\":{\"current_bill\":90,\"offers\":[{\"name\":\"Offer A\",\"monthly_bill\":60,\"upfront_fee\":150,\"contract_months\":24},{\"name\":\"Offer B\",\"monthly_bill\":70,\"upfront_fee\":0,\"contract_months\":12}]}},{\"tool_name\":\"validate_offer\",\"arguments\":{\"offer\":{\"name\":\"Offer A\",\"monthly_bill\":60,\"upfront_fee\":150,\"contract_months\":24},\"max_monthly_bill\":null}},{\"tool_name\":\"validate_offer\",\"arguments\":{\"offer\":{\"name\":\"Offer B\",\"monthly_bill\":70,\"upfront_fee\":0,\"contract_months\":12},\"max_monthly_bill\":null}}]}",
+  "reasoning_content_character_count": 4367,
+  "finish_reason": "stop",
+  "finish_details": null,
+  "usage": {
+    "prompt_tokens": 2022,
+    "completion_tokens": 1198,
+    "total_tokens": 3220,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 1038
+    }
+  },
+  "first_event_seconds": 2.8247857922688127,
+  "first_reasoning_seconds": 5.619627042207867,
+  "first_visible_seconds": 45.01133658410981,
+  "event_count": 1200,
+  "latency_seconds": 54.87836549989879,
+  "valid_final_action": false,
+  "validation_error_type": "ValidationError"
+}

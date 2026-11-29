@@ -1,0 +1,113 @@
+YourMeow Python3.13
+.....................................................s.................. [ 24%]
+........................................................................ [ 48%]
+........................................................................ [ 72%]
+........................................................................ [ 96%]
+...........                                                              [100%]
+298 passed, 1 skipped in 4.50s
+
+
+YourMeow Python3.11
+.....................................................s.................. [ 24%]
+........................................................................ [ 48%]
+........................................................................ [ 72%]
+........................................................................ [ 96%]
+...........                                                              [100%]
+298 passed, 1 skipped in 4.47s
+
+
+Base optional isolation
+......ss...s.s.s.sss.ss.s.s.sss.s.s.sss..ss.................ss           [100%]
+38 passed, 39 skipped in 1.28s
+
+
+NegoCat installed wheel environment
+..........................................                               [100%]
+42 passed in 3.41s
+
+
+NegoCat second wheel environment
+..........................................                               [100%]
+42 passed in 3.41s
+
+
+Frontend unit tests
+
+> yourmeow-studio@0.1.0 test
+> vitest run
+
+
+ RUN  v4.1.12 /Users/kitty333/Desktop/YourMeow/apps/studio
+
+
+ Test Files  8 passed (8)
+      Tests  56 passed (56)
+   Start at  14:53:56
+   Duration  3.16s (transform 593ms, setup 1.04s, import 1.04s, tests 3.39s, environment 4.69s)
+
+
+
+Offline Playwright
+
+> yourmeow-studio@0.1.0 test:e2e
+> playwright test
+
+
+Running 14 tests using 1 worker
+
+(node:33440) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 e2e/interaction.spec.ts:2:1 › consumer modes, private setup, plain replies and refresh restoration (669ms)
+  ✓   2 e2e/interaction.spec.ts:35:1 › historical execution limits retain the actual failure category (288ms)
+  ✓   3 e2e/invocations.spec.ts:3:1 › recorded invocation inspection, exact tool inputs, raw events and read-only refresh (496ms)
+  ✓   4 e2e/models.spec.ts:3:1 › discovered and custom model settings preserve a saved conversation across switching and refresh (2.2s)
+  ✓   5 e2e/named-router.spec.ts:2:1 › named-route setting, selected route and read-only restoration (602ms)
+  ✓   6 e2e/offline.spec.ts:2:1 › offline chat, complete tool cards, Markdown, context, cancellation, errors and isolation (651ms)
+  ✓   7 e2e/offline.spec.ts:65:1 › responsive themes, settings, safe Markdown and scroll behavior (942ms)
+  ✓   8 e2e/offline.spec.ts:119:1 › mobile workspace drawer exposes registered agents and temporary conversations (312ms)
+  ✓   9 e2e/plancat.spec.ts:5:1 › PlanCat settings, upfront trace and read-only historical restoration (789ms)
+  ✓  10 e2e/preferences.spec.ts:36:1 › recorded invocation, blind tool proposals, human-label API, revisions, reload and native export (2.3s)
+  ✓  11 e2e/preferences.spec.ts:227:1 › custom text DPO, failed candidate revision and cancellation (3.4s)
+  ✓  12 e2e/router.spec.ts:2:1 › reasoning router decisions, optional plans, fallback, cancellation and history (1.4s)
+  ✓  13 e2e/sessions.spec.ts:2:1 › full recording survives reload, restores tool cards and traces, exports, renames and deletes (841ms)
+  ✓  14 e2e/sessions.spec.ts:73:1 › metadata recording is view-only on reload; temporary conversations are absent from storage (447ms)
+
+  14 passed (17.1s)
+
+
+YourMeow Ruff
+All checks passed!
+123 files already formatted
+
+
+NegoCat Ruff
+All checks passed!
+28 files already formatted
+
+
+Prettier
+
+> yourmeow-studio@0.1.0 format:check
+> prettier --check src e2e vite.config.ts playwright.config.ts tsconfig.json package.json index.html
+
+Checking formatting...
+All matched files use Prettier code style!
+
+
+Frontend build
+dist/assets/index-Cwd6uSJ0.css   45.31 kB │ gzip:   9.68 kB
+dist/assets/index-BreL2XbP.js   496.37 kB │ gzip: 147.77 kB
+
+✓ built in 150ms
+
+YourMeow local build
+adding 'yourmeow-0.1.0.dist-info/top_level.txt'
+adding 'yourmeow-0.1.0.dist-info/RECORD'
+removing build/bdist.macosx-26.0-arm64/wheel
+Successfully built yourmeow-0.1.0.tar.gz and yourmeow-0.1.0-py3-none-any.whl
+
+NegoCat local build
+adding 'negocat-0.1.0.dist-info/top_level.txt'
+adding 'negocat-0.1.0.dist-info/RECORD'
+removing build/bdist.macosx-26.0-arm64/wheel
+Successfully built negocat-0.1.0.tar.gz and negocat-0.1.0-py3-none-any.whl

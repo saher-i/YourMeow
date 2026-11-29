@@ -15,7 +15,7 @@ except ImportError:
     raise ImportError('Install orchestration: pip install "yourmeow[runtime]"') from None
 from ..core.config import AgentConfig, InferenceOptions
 from ..core.interfaces import ExecutionBackend
-from ..core.models import Message, ToolDefinition
+from ..core.models import Message, ToolDefinition, ToolResult
 from ..planning import PlanCat, PlanningConfig, PlanningTrace, Router, RoutingTrace
 from ..tools import ExecutableTool, ToolExecutor, ToolRegistry
 from .models import AgentState, ExecutionContext, RunResult, RuntimeConfig, RuntimeEvent
@@ -139,6 +139,8 @@ class LangGraphRuntime:
         state: AgentState = {
             "messages": [m.model_copy(deep=True) for m in messages],
             "response": None,
+            "blocked_tools": [],
+            "error": None,
             "model_calls": 0,
             "tool_calls": 0,
             "status": "running",
@@ -180,26 +182,53 @@ class LangGraphRuntime:
             progress.update(current, model_calls=count)
             started = monotonic()
             first_token = None
+            available = tuple(
+                t for t in registry.definitions() if t.name not in current.get("blocked_tools", [])
+            )
+            request_messages = model_messages(current["messages"])
+            prepare = getattr(backend, "prepare_invocation", None)
+            if config.model.tool_calling == "structured" and not callable(prepare):
+                from ..llm.errors import ConfigurationError
+
+                raise ConfigurationError("Backend does not implement structured tool calling")
+            prepared = (
+                prepare(config=config, messages=request_messages, tools=available)
+                if callable(prepare)
+                else None
+            )
+            provenance = (
+                backend.request_provenance(tools=available)
+                if context and callable(getattr(backend, "request_provenance", None))
+                else None
+            )
+            if provenance and prepared:
+                provenance = {
+                    **provenance,
+                    "tool_calling_strategy": "structured" if prepared.protocol else "native",
+                    "native_tools_supplied": bool(prepared.tools),
+                    "response_schema_fingerprint": prepared.protocol.fingerprint
+                    if prepared.protocol
+                    else None,
+                }
             await publish(
                 event(
                     "model_started",
                     progress,
                     node="model",
-                    model_input=tuple(model_messages(current["messages"])) if context else None,
+                    model_input=tuple(prepared.messages if prepared else request_messages)
+                    if context
+                    else None,
+                    response_schema=prepared.schema if context and prepared else None,
                     model_config_snapshot=config.model.model_dump(mode="json"),
-                    tool_definitions=tuple(registry.definitions()) if context else None,
-                    request_provenance=(
-                        backend.request_provenance(tools=registry.definitions())
-                        if context and callable(getattr(backend, "request_provenance", None))
-                        else None
-                    ),
+                    tool_definitions=available if context else None,
+                    request_provenance=provenance,
                 ),
                 writer,
             )
             params = {
                 "config": config,
                 "messages": model_messages(current["messages"]),
-                "tools": registry.definitions(),
+                "tools": available,
             }
             response = None
             if streaming:
@@ -233,7 +262,12 @@ class LangGraphRuntime:
                     response=response if context else None,
                     inference_metrics=response.inference_metrics,
                     duration_seconds=monotonic() - started,
-                    time_to_first_token_seconds=first_token,
+                    time_to_first_token_seconds=(
+                        response.inference_metrics.values["first_token_seconds"].value
+                        if response.inference_metrics
+                        and "first_token_seconds" in response.inference_metrics.values
+                        else first_token
+                    ),
                 ),
                 writer,
             )
@@ -271,6 +305,8 @@ class LangGraphRuntime:
                 raise ValueError("Duplicate tool call IDs")
             updated = list(current["messages"])
             count = current["tool_calls"]
+            blocked = set(current.get("blocked_tools", []))
+            rejected_retry = False
             for call in calls:
                 await publish(
                     event(
@@ -284,7 +320,7 @@ class LangGraphRuntime:
                     writer,
                 )
                 _, invalid = executor.validate(call)
-                if invalid is None:
+                if invalid is None and call.name not in blocked:
                     await publish(
                         event(
                             "tool_started",
@@ -297,7 +333,22 @@ class LangGraphRuntime:
                     )
                 count += 1
                 progress.update(current, tool_calls=count, messages=updated)
-                result = await executor.execute(call)
+                if call.name in blocked:
+                    rejected_retry = True
+                    result = ToolResult(
+                        tool_call_id=call.id,
+                        tool_name=call.name,
+                        success=False,
+                        error="tool_retry_blocked",
+                        retryable=False,
+                        error_details={
+                            "message": "This tool failed argument validation earlier in this user request. No retry was executed."
+                        },
+                    )
+                else:
+                    result = await executor.execute(call)
+                    if result.error == "invalid_arguments":
+                        blocked.add(call.name)
                 await publish(
                     event(
                         "tool_completed" if result.success else "tool_failed",
@@ -320,7 +371,12 @@ class LangGraphRuntime:
                     ),
                 ]
                 progress.update(messages=updated)
-            return {"messages": updated, "tool_calls": count}
+            return {
+                "messages": updated,
+                "tool_calls": count,
+                "blocked_tools": sorted(blocked),
+                **({"status": "failed", "error": "tool_retry_blocked"} if rejected_retry else {}),
+            }
 
         yield await publish(event("run_started", state))
         error = None
@@ -478,6 +534,7 @@ class LangGraphRuntime:
         status = state["status"]
         if status == "running":
             status = "completed"
+        error = error or state.get("error")
         if error is None and state.get("response") is not None:
             error = state["response"].completion_issue
         result = RunResult(

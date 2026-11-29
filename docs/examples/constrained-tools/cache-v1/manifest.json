@@ -1,0 +1,8 @@
+{
+  "model": "qwen/qwen3.5-9b",
+  "server_log": "/Users/kitty333/.lmstudio/server-logs/2026-11/2026-11-28.1.log",
+  "seed": "20d9ae975b634c82a468b5ae2ea6a324",
+  "method": "sequential nonce-isolated prefixes; no model unload or cache reset; no executable tools",
+  "cached_tokens_source": "engine log only unless API metrics explicitly contain cached_input_tokens",
+  "grammar_compile_seconds": null
+}

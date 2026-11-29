@@ -6,7 +6,15 @@ import tempfile
 from pathlib import Path
 from uuid import uuid4
 
-from yourmeow import AgentConfig, AgentResponse, MockBackend, ModelConfig, ToolCallRequest, YourMeow
+from yourmeow import (
+    AgentConfig,
+    AgentResponse,
+    MockBackend,
+    ModelConfig,
+    StreamEvent,
+    ToolCallRequest,
+    YourMeow,
+)
 from yourmeow.runtime.graph import LangGraphRuntime
 from yourmeow.studio import Studio
 from yourmeow.tools import tool
@@ -23,7 +31,46 @@ def add_numbers(a: float, b: float) -> dict:
 
 
 class BrowserBackend(MockBackend):
+    def prepare_invocation(self, *, config, messages, tools):
+        from yourmeow.llm.structured import ActionProtocol, PreparedInvocation
+
+        if config.model.tool_calling == "structured":
+            protocol = ActionProtocol(tools)
+            return PreparedInvocation(protocol.messages(messages), (), protocol.schema, protocol)
+        return PreparedInvocation(tuple(messages), tuple(tools))
+
     async def run(self, *, config, messages, tools):
+        result = await self._fixture_response(config=config, messages=messages, tools=tools)
+        if config.model.tool_calling == "native":
+            return result
+        # Explicit scripted model fixture, not a claim of engine grammar masking.
+        from yourmeow.llm.structured import ActionProtocol, canonical
+
+        action = (
+            {
+                "action": "tool_calls",
+                "calls": [
+                    {"tool_name": t.name, "arguments": t.arguments} for t in result.tool_calls
+                ],
+            }
+            if result.tool_calls
+            else {"action": "respond", "content": result.content}
+        )
+        return ActionProtocol(tools).decode(
+            result.model_copy(update={"content": canonical(action), "tool_calls": ()})
+        )
+
+    async def stream(self, *, config, messages, tools):
+        if messages[-1].content == "stream fixture":
+            yield StreamEvent(type="text_delta", delta="Hello")
+            await asyncio.sleep(2)
+            yield StreamEvent(type="text_delta", delta=" streamed.")
+            yield StreamEvent(type="completed", response=AgentResponse(content="Hello streamed."))
+            return
+        async for event in super().stream(config=config, messages=messages, tools=tools):
+            yield event
+
+    async def _fixture_response(self, *, config, messages, tools):
         # Explicit deterministic Preference Lab fixtures; never production responses.
         if config.model.name == "preference-proposal":
             return AgentResponse(
@@ -46,6 +93,15 @@ class BrowserBackend(MockBackend):
             if len(PREFERENCE_FAILURES) == 1:
                 raise ConnectionError("private fixture provider details")
             return AgentResponse(content="Explicitly regenerated fixture response.")
+        if any(m.role == "user" and m.content == "loop fixture" for m in messages):
+            return AgentResponse(
+                content="",
+                tool_calls=(
+                    ToolCallRequest(
+                        id=str(uuid4()), name="add_numbers", arguments={"a": 2, "b": 3}
+                    ),
+                ),
+            )
         if messages[-1].role == "tool":
             value = json.loads(messages[-1].content)["output"]["sum"]
             return AgentResponse(
@@ -160,6 +216,72 @@ studio.register_agent(
     ),
 )
 studio.app.get("/verification/tool-count")(lambda: {"count": len(TOOL_EXECUTIONS)})
+
+
+class InteractiveNotebook(Notebook):
+    def set_session_state(self, state):
+        self.state = state
+
+    def get_session_state(self):
+        return self.state
+
+
+class WorkspaceExtension:
+    """Domain-neutral UI fixture exercising real session control and persistence."""
+
+    def modes(self):
+        return [{"id": "default", "label": "Default"}, {"id": "work", "label": "Work"}]
+
+    def initialize(self, mode=None, setup=None):
+        return {"mode": mode or "default", "state": {"ready": False}}
+
+    def apply(self, state, action, payload):
+        if action != "configure" or not payload.get("authorized"):
+            raise ValueError("Setup authorization required")
+        return {**state, "state": {**payload, "ready": True}}
+
+    def bind(self, agent, state):
+        agent.set_session_state(state)
+
+    def view(self, state):
+        ready = state.get("state", {}).get("ready", False)
+        if state.get("mode") == "default":
+            return {"mode": "default", "can_send": True}
+        return {
+            "mode": "work",
+            "title": "Private workspace",
+            "status": "active" if ready else "setup",
+            "can_send": ready,
+            "expanded": True,
+            "user_label": "Participant",
+            "plain_text": True,
+            "setup_action": "configure",
+            "setup_submit_label": "Review setup",
+            "setup_schema": None
+            if ready
+            else {
+                "type": "object",
+                "properties": {
+                    "subject": {"type": "string", "title": "Subject"},
+                    "authorized": {"type": "boolean", "title": "Authorized", "default": False},
+                },
+            },
+            "fields": {"Retained setup": state.get("state", {})},
+        }
+
+
+studio.register_agent(
+    agent_id="interactive-notebook",
+    name="Interactive notebook",
+    model=ModelConfig(provider="mock", name="browser-test"),
+    factory=lambda model: InteractiveNotebook(
+        config=AgentConfig(name="Interactive notebook", model=model),
+        backend=BrowserBackend(),
+        runtime=LangGraphRuntime(),
+    ),
+    interaction=WorkspaceExtension(),
+)
+
 
 if __name__ == "__main__":
     try:

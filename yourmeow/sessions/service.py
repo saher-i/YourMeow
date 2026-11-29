@@ -95,6 +95,46 @@ class SessionService:
             policy=RecordingPolicy.model_validate(session.policy),
         )
 
+    async def update_metadata(self, handle: SessionHandle, transform) -> None:
+        """Serialize local consumer controls against runs; persist content only in full mode."""
+        sid = handle.session.id
+        if sid in self.active:
+            raise SessionBusy("A run or control update is active")
+        if handle.readonly:
+            raise StorageError("This session is read-only")
+        self.active.add(sid)
+        try:
+            if handle.policy.mode != "off" and self.repository:
+                current = await self.repository.get("sessions", sid)
+                if current is None or current.status == "archived":
+                    raise StorageError("Session is unavailable")
+                if current.restorable:
+                    handle.session = current
+            metadata = transform(dict(handle.session.metadata))
+            handle.session.metadata = metadata
+            handle.session.updated_at = now()
+            if handle.policy.mode != "off" and self.repository:
+                saved = handle.session.model_copy(deep=True)
+                if handle.policy.mode != "full":
+                    saved.metadata = (
+                        {
+                            "interaction": {
+                                "mode": metadata["interaction"].get("mode"),
+                                "content_retained": False,
+                            }
+                        }
+                        if "interaction" in metadata
+                        else {}
+                    )
+                data, changed = handle.policy.clean(saved.model_dump(mode="json"))
+                saved = Session.model_validate(data)
+                if changed:
+                    saved.content_redacted = True
+                    saved.restorable = False
+                await self.repository.save(saved)
+        finally:
+            self.active.discard(sid)
+
     async def rename(
         self, session_id: str, title: str | None = None, *, archive: bool = False
     ) -> Session:
@@ -203,9 +243,14 @@ class RecordedExecution:
                 raise StorageError("Recorded session was deleted")
             if current.status == "archived":
                 raise StorageError("Archived sessions are read-only")
+            live_metadata = self.handle.session.metadata
             self.handle.session = session = current
+            if session.recording_mode != "full":
+                session.metadata = live_metadata
             if session.restorable:
                 self.handle.history = await self.service.repository.history(session.id)
+            if "interaction" in session.metadata:
+                self.agent.set_session_state(session.metadata["interaction"])
             # Preserve independent per-agent credentials; never persist secret values or hashes.
             secrets = list(self.handle.policy.secrets)
             secrets.extend(
@@ -256,8 +301,26 @@ class RecordedExecution:
                 sequence=1,
                 user_message=user if policy.mode == "full" else None,
             )
-            await self.service.repository.begin(session, turn, run)
-            self.recorder = SessionRecorder(self.service.repository, session, turn, run, policy)
+            recorded_session = (
+                session
+                if policy.mode == "full"
+                else session.model_copy(
+                    update={
+                        "metadata": {
+                            "interaction": {
+                                "mode": session.metadata["interaction"].get("mode"),
+                                "content_retained": False,
+                            }
+                        }
+                        if "interaction" in session.metadata
+                        else {}
+                    }
+                )
+            )
+            await self.service.repository.begin(recorded_session, turn, run)
+            self.recorder = SessionRecorder(
+                self.service.repository, recorded_session, turn, run, policy
+            )
             return ExecutionContext(run_id, self.recorder)
         except BaseException:
             self.service.active.discard(session.id)
@@ -277,6 +340,15 @@ class RecordedExecution:
                         history.pop(i)
                         break
                 self.handle.history = history
+            application = self.agent.get_session_state()
+            if application is not None:
+                self.handle.session.metadata["interaction"] = application
+                if self.recorder and self.handle.policy.mode == "full":
+                    clean, changed = self.recorder.policy.clean(application)
+                    self.recorder.session.metadata["interaction"] = clean
+                    if changed:
+                        self.recorder.session.content_redacted = True
+                        self.recorder.session.restorable = False
             if self.recorder:
                 await self.recorder.finish(status, result, error=error, history=history)
         finally:

@@ -90,6 +90,26 @@ describe("chat interactions", () => {
         },
       }),
     );
+    act(() =>
+      Socket.instance.emit({
+        type: "runtime_event",
+        conversation_id: "c",
+        request_id: req.request_id,
+        run_id: "run",
+        event: {
+          type: "model_event",
+          run_id: "run",
+          agent: "Notebook",
+          model_calls: 1,
+          tool_calls: 0,
+          model_event: { type: "text_delta", delta: "Visible draft" },
+        },
+      }),
+    );
+    expect(
+      screen.getByText("Streaming draft · awaiting validation"),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Visible draft")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Stop generation" }));
     expect(Socket.instance.sent.at(-1)?.type).toBe("cancel_run");
     act(() =>

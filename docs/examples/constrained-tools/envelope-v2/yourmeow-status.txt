@@ -1,0 +1,74 @@
+MM README.md
+A  apps/studio/e2e/interaction.spec.ts
+M  apps/studio/e2e/offline.spec.ts
+MM apps/studio/src/App.tsx
+A  apps/studio/src/components/InteractionPanel.test.tsx
+A  apps/studio/src/components/InteractionPanel.tsx
+ M apps/studio/src/components/Settings.test.tsx
+ M apps/studio/src/components/Settings.tsx
+ M apps/studio/src/components/ToolCard.tsx
+ M apps/studio/src/components/Trace.tsx
+ M apps/studio/src/components/components.test.tsx
+ M apps/studio/src/components/invocations.ts
+MM apps/studio/src/state.ts
+M  apps/studio/src/styles.css
+MM apps/studio/src/types.ts
+MM apps/studio/src/useStudio.ts
+MM docs/architecture.md
+MM docs/engineering-lessons.md
+A  docs/examples/negotiator/live-v1-continuation/fixture.json
+A  docs/examples/negotiator/live-v1-continuation/manifest.json
+A  docs/examples/negotiator/live-v1-continuation/requests.json
+A  docs/examples/negotiator/live-v1-continuation/session.json
+A  docs/examples/negotiator/live-v1-continuation/turns.json
+A  docs/examples/negotiator/live-v1/fixture.json
+A  docs/examples/negotiator/live-v1/manifest.json
+A  docs/examples/negotiator/live-v1/requests.json
+A  docs/examples/negotiator/live-v1/session.json
+A  docs/examples/negotiator/live-v1/turns.json
+A  docs/examples/negotiator/summary.json
+A  docs/examples/negotiator/verification-outputs.txt
+A  docs/m483-verification.md
+A  docs/negotiator-mode.md
+MM tests/fixtures/studio_host.py
+A  tests/test_interaction.py
+ M tests/test_studio_models.py
+ M yourmeow/backends/litellm.py
+M  yourmeow/core/agent.py
+ M yourmeow/core/config.py
+ M yourmeow/core/models.py
+ M yourmeow/inference/capabilities.py
+ M yourmeow/inference/profiler.py
+ M yourmeow/llm/providers.py
+ M yourmeow/preferences/export.py
+ M yourmeow/preferences/generator.py
+ M yourmeow/preferences/models.py
+ M yourmeow/preferences/service.py
+ M yourmeow/runtime/graph.py
+ M yourmeow/runtime/models.py
+ M yourmeow/sessions/models.py
+ M yourmeow/sessions/recorder.py
+M  yourmeow/sessions/service.py
+A  yourmeow/studio/interaction.py
+ M yourmeow/studio/models.py
+MM yourmeow/studio/protocol.py
+M  yourmeow/studio/registry.py
+MM yourmeow/studio/server.py
+MM yourmeow/studio/sessions.py
+ M yourmeow/tools/executor.py
+?? apps/studio/e2e/structured.spec.ts
+?? apps/studio/src/components/invocations.test.ts
+?? docs/constrained-tool-calling.md
+?? docs/examples/constrained-tools/
+?? docs/m484-task1.md
+?? docs/m484-task2.md
+?? docs/m484-task3.md
+?? docs/m484-verification.md
+?? docs/mlxserve-verification.md
+?? docs/structured-envelope-verification.md
+?? examples/probe_prompt_cache.py
+?? examples/verify_constrained_tools.py
+?? examples/verify_structured_edges.py
+?? tests/test_nonretryable_tools.py
+?? tests/test_structured_tools.py
+?? yourmeow/llm/structured.py

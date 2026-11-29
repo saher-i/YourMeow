@@ -2654,3 +2654,131 @@ p {
 .planner-card {
   margin: 0 18px 14px;
 }
+.mode-select {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.mode-select select {
+  background: var(--paper);
+  color: inherit;
+  border: 1px solid var(--line);
+  padding: 6px;
+  border-radius: 5px;
+}
+.interaction-panel {
+  margin: 8px auto 0;
+  width: min(92%, 850px);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 12px 16px;
+  max-height: 48vh;
+  overflow: auto;
+  flex-shrink: 0;
+}
+.interaction-panel > summary {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  cursor: pointer;
+  font-size: 13px;
+}
+.interaction-panel small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.interaction-panel pre {
+  white-space: pre-wrap;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.brief-form,
+.brief-group {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 12px 0;
+}
+.brief-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+}
+.brief-form input,
+.brief-form textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--paper);
+  color: inherit;
+  padding: 8px;
+}
+.brief-form .checkbox-label {
+  flex-direction: row;
+  align-items: center;
+}
+.brief-form input[type="checkbox"] {
+  width: auto;
+}
+.brief-group {
+  grid-column: 1 / -1;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+.interaction-actions {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 12px 0;
+}
+.spoken-response {
+  white-space: pre-wrap;
+  line-height: 1.7;
+}
+.private-tools {
+  color: var(--muted);
+  font-size: 12px;
+}
+@media (max-width: 600px) {
+  .brief-form,
+  .brief-group {
+    grid-template-columns: 1fr;
+  }
+  .mode-select {
+    font-size: 11px;
+  }
+  .interaction-panel {
+    max-height: 50vh;
+  }
+  .interaction-panel > summary {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+}
+
+.streaming-draft > small {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.setup-json-controls,
+.setup-json-editor {
+  grid-column: 1 / -1;
+}
+.setup-json-editor textarea {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  line-height: 1.5;
+  resize: vertical;
+}
+.brief-form select {
+  background: var(--paper);
+  color: inherit;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 8px;
+}

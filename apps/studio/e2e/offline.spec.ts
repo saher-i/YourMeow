@@ -49,7 +49,7 @@ test("offline chat, complete tool cards, Markdown, context, cancellation, errors
   await expect(stop).toBeEnabled();
   await stop.click();
   await expect(
-    page.getByText("Run interrupted. No final response was added."),
+    page.getByText("Run cancelled. No final response was added."),
   ).toBeVisible();
   await input.fill("fail");
   await input.press("Enter");
@@ -127,6 +127,7 @@ test("mobile workspace drawer exposes registered agents and temporary conversati
   await expect(page.locator(".sidebar .agent-item")).toHaveText([
     "Notebook",
     "Plan notebook",
+    "Interactive notebook",
   ]);
   await page.getByRole("button", { name: "New chat", exact: true }).click();
   await expect(page.locator(".sidebar-backdrop")).not.toBeVisible();

@@ -35,6 +35,8 @@ class RuntimeConfig(BaseModel):
 
 class AgentState(TypedDict, total=False):
     messages: list[Message]
+    blocked_tools: list[str]
+    error: str | None
     response: AgentResponse | None
     model_calls: int
     tool_calls: int
@@ -78,6 +80,7 @@ class RuntimeEvent(BaseModel):
     timestamp: datetime = Field(default_factory=lambda: datetime.now(UTC))
     run_id: str
     agent: str
+    response_schema: dict | None = None
     model_input: tuple[Message, ...] | None = None
     tool_definitions: tuple[ToolDefinition, ...] | None = None
     request_provenance: RequestProvenance | None = None

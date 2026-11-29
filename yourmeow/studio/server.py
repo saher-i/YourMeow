@@ -23,10 +23,20 @@ from ..planning import PlanningConfig
 from ..preferences import PreferenceService
 from ..runtime.models import RuntimeEvent
 from ..sessions import RecordingPolicy, SessionHandle, SessionService, StorageError
+from .interaction import StudioInteraction
 from .models import routes as model_routes
 from .preferences import routes as preference_routes
 from .preferences import service_for
-from .protocol import LOCAL_PROVIDERS, Attach, Cancel, Send, ServerMessage, Start, client_command
+from .protocol import (
+    LOCAL_PROVIDERS,
+    Attach,
+    Cancel,
+    InteractionCommand,
+    Send,
+    ServerMessage,
+    Start,
+    client_command,
+)
 from .registry import AgentRegistration, AgentRegistry
 from .sessions import routes
 
@@ -145,6 +155,7 @@ class Studio:
         planning: PlanningConfig | None = None,
         planner_models: tuple[ModelConfig, ...] = (),
         router_models: tuple[ModelConfig, ...] = (),
+        interaction: StudioInteraction | None = None,
     ) -> None:
         self.registry.register(
             AgentRegistration(
@@ -158,6 +169,7 @@ class Studio:
                 planning,
                 planner_models,
                 router_models,
+                interaction,
             )
         )
 
@@ -236,6 +248,16 @@ class Studio:
             try:
                 registration = self.registry.agents[conversation.agent_id]
                 agent = registration.factory(model)
+                if registration.interaction:
+                    if conversation.handle.policy.mode == "full":
+                        fresh = await self.sessions.attach(conversation.id)
+                        conversation.handle = fresh
+                    state = conversation.handle.session.metadata.get(
+                        "interaction", registration.interaction.initialize(None, None)
+                    )
+                    if not registration.interaction.view(state).get("can_send", True):
+                        raise ValueError("Interaction is not ready for messages")
+                    registration.interaction.bind(agent, state)
                 if not isinstance(agent, YourMeow) or agent.runtime is None:
                     raise ValueError("Studio agents must have a runtime")
                 if registration.planning:
@@ -287,6 +309,7 @@ class Studio:
                             exclude={
                                 "result",
                                 "model_input",
+                                "response_schema",
                                 "tool_definitions",
                                 "response",
                                 "request_provenance",
@@ -357,6 +380,15 @@ class Studio:
                     conversation.run_id = None
             # Publish the terminal frame only once cleanup/history are ready for a new turn.
             if outcome is not None:
+                registration = self.registry.agents[conversation.agent_id]
+                if registration.interaction:
+                    application = agent.get_session_state() if isinstance(agent, YourMeow) else None
+                    state = application or conversation.handle.session.metadata.get(
+                        "interaction", {}
+                    )
+                    outcome["interaction"], _ = conversation.handle.policy.clean(
+                        registration.interaction.view(state)
+                    )
                 outcome["elapsed_seconds"] = monotonic() - started
                 if execution is not None:
                     outcome["recording_status"] = execution.recording_status
@@ -408,11 +440,30 @@ class Studio:
                             if len(conversations) >= 50:
                                 await error("conversation_limit", command.request_id)
                                 continue
+                            state = None
+                            if registration.interaction:
+                                if command.mode and command.mode not in {
+                                    item["id"] for item in registration.interaction.modes()
+                                }:
+                                    raise ValueError("Unknown interaction mode")
+                                state = registration.interaction.initialize(
+                                    command.mode, command.setup
+                                )
+                            elif command.mode or command.setup:
+                                raise ValueError("Agent has no registered interaction modes")
                             handle = await self.sessions.create(
                                 command.agent_id,
                                 registration.name,
                                 policy=RecordingPolicy(mode=command.recording_mode),
                             )
+                            if state is not None:
+                                await self.sessions.update_metadata(
+                                    handle,
+                                    lambda metadata, state=state: {
+                                        **metadata,
+                                        "interaction": state,
+                                    },
+                                )
                         else:
                             UUID(command.conversation_id)
                             handle = await self.sessions.attach(command.conversation_id)
@@ -431,6 +482,11 @@ class Studio:
                                 "agent_id": conversation.agent_id,
                                 "request_id": command.request_id,
                                 "recording_mode": handle.session.recording_mode,
+                                "interaction": self.registry.agents[
+                                    conversation.agent_id
+                                ].interaction.view(handle.session.metadata.get("interaction", {}))
+                                if self.registry.agents[conversation.agent_id].interaction
+                                else None,
                             }
                         )
                     except (StorageError, ValueError):
@@ -440,7 +496,40 @@ class Studio:
                     if conversation is None:
                         await error("unknown_conversation", command.request_id)
                         continue
-                    if isinstance(command, Cancel):
+                    if isinstance(command, InteractionCommand):
+                        extension = self.registry.agents[conversation.agent_id].interaction
+                        try:
+                            if extension is None:
+                                raise ValueError("No interaction registered")
+                            if conversation.task and not conversation.task.done():
+                                raise StorageError("Stop the current run before using controls")
+                            await self.sessions.update_metadata(
+                                conversation.handle,
+                                lambda metadata, extension=extension, command=command: {
+                                    **metadata,
+                                    "interaction": extension.apply(
+                                        metadata.get("interaction", {}),
+                                        command.action,
+                                        command.payload,
+                                    ),
+                                },
+                            )
+                            view, _ = conversation.handle.policy.clean(
+                                extension.view(conversation.handle.session.metadata["interaction"])
+                            )
+                            await send(
+                                {
+                                    "type": "interaction_state",
+                                    "conversation_id": conversation.id,
+                                    "request_id": command.request_id,
+                                    "interaction": view,
+                                }
+                            )
+                        except (ValueError, StorageError):
+                            await error(
+                                "invalid_interaction_action", command.request_id, conversation.id
+                            )
+                    elif isinstance(command, Cancel):
                         if (
                             conversation.task
                             and not conversation.task.done()

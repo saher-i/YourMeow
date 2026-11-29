@@ -43,6 +43,7 @@ class PreferenceExample(Record):
     messages: tuple[Message, ...] = Field(min_length=1)
     tools: tuple[ToolDefinition, ...] = ()
     context_fingerprint: str
+    response_schema: dict | None = None
     source: Literal["custom", "recorded"]
     source_session_id: str | None = None
     source_turn_id: str | None = None

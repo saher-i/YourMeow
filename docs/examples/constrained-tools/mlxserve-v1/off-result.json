@@ -1,0 +1,79 @@
+{
+  "thinking": "off",
+  "started_at": "2026-11-29T03:51:19.006335+00:00",
+  "overall_timeout_seconds": 180,
+  "read_timeout_seconds": 60,
+  "retries": 0,
+  "tools_executed": 0,
+  "request_source_run": "5814736f-0cbe-4be4-85e0-5b97414c98c4",
+  "http_status": 200,
+  "content": "{\n  \"action\": \"tool_calls\",\n  \"calls\": [\n    {\n      \"tool_name\": \"compare_offers\",\n      \"arguments\": {\n        \"current_bill\": 90,\n        \"offers\": [\n          {\n            \"name\": \"Offer A\",\n            \"monthly_bill\": 60,\n            \"upfront_fee\": 150,\n            \"contract_months\": 24\n          },\n          {\n            \"name\": \"Offer B\",\n            \"monthly_bill\": 70,\n            \"upfront_fee\": 0,\n            \"contract_months\": 12\n          }\n        ]\n      }\n    },\n    {\n      \"tool_name\": \"validate_offer\",\n      \"arguments\": {\n        \"offer\": {\n          \"name\": \"Offer A\",\n          \"monthly_bill\": 60,\n          \"upfront_fee\": 150,\n          \"contract_months\": 24\n        },\n        \"max_monthly_bill\": 90,\n        \"max_contract_months\": 12\n      }\n    },\n    {\n      \"tool_name\": \"validate_offer\",\n      \"arguments\": {\n        \"offer\": {\n          \"name\": \"Offer B\",\n          \"monthly_bill\": 70,\n          \"upfront_fee\": 0,\n          \"contract_months\": 12\n        },\n        \"max_monthly_bill\": 90,\n        \"max_contract_months\": 12\n      }\n    }\n  ]\n}",
+  "reasoning_content_character_count": 0,
+  "finish_reason": "stop",
+  "finish_details": null,
+  "usage": {
+    "prompt_tokens": 2024,
+    "completion_tokens": 346,
+    "total_tokens": 2370,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    }
+  },
+  "first_event_seconds": 0.009802000131458044,
+  "first_reasoning_seconds": null,
+  "first_visible_seconds": 2.74712145794183,
+  "event_count": 349,
+  "latency_seconds": 20.096295916941017,
+  "valid_final_action": true,
+  "action": {
+    "action": "tool_calls",
+    "calls": [
+      {
+        "tool_name": "compare_offers",
+        "arguments": {
+          "current_bill": 90,
+          "offers": [
+            {
+              "name": "Offer A",
+              "monthly_bill": 60,
+              "upfront_fee": 150,
+              "contract_months": 24
+            },
+            {
+              "name": "Offer B",
+              "monthly_bill": 70,
+              "upfront_fee": 0,
+              "contract_months": 12
+            }
+          ]
+        }
+      },
+      {
+        "tool_name": "validate_offer",
+        "arguments": {
+          "offer": {
+            "name": "Offer A",
+            "monthly_bill": 60,
+            "upfront_fee": 150,
+            "contract_months": 24
+          },
+          "max_monthly_bill": 90,
+          "max_contract_months": 12
+        }
+      },
+      {
+        "tool_name": "validate_offer",
+        "arguments": {
+          "offer": {
+            "name": "Offer B",
+            "monthly_bill": 70,
+            "upfront_fee": 0,
+            "contract_months": 12
+          },
+          "max_monthly_bill": 90,
+          "max_contract_months": 12
+        }
+      }
+    ]
+  }
+}

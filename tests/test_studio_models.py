@@ -280,3 +280,18 @@ def test_registered_model_allowlist_is_optional_and_enforced(monkeypatch):
                 }
             )
             assert ws.receive_json()["error"] == "model_not_allowed_for_agent"
+
+
+def test_mlxserve_discovery_is_local_and_does_not_reuse_other_server_credentials(monkeypatch):
+    requests = []
+
+    def handler(request):
+        requests.append(request)
+        return httpx.Response(200, json={"data": [{"id": "org/model"}]})
+
+    studio, _ = setup(monkeypatch, handler)
+    with TestClient(studio.app) as client:
+        result = client.post("/api/agents/agent/models", json={"provider": "mlxserve"})
+        assert result.status_code == 200 and result.json()["models"] == ["org/model"]
+    assert str(requests[0].url) == "http://127.0.0.1:11234/v1/models"
+    assert "authorization" not in requests[0].headers

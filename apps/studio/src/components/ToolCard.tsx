@@ -45,6 +45,12 @@ export function ToolCard({ tool }: { tool: ToolCardState }) {
                 ? "No completed result was received."
                 : "Awaiting tool result")}
         </pre>
+        {tool.retryable === false && (
+          <p>Non-retryable for this user request.</p>
+        )}
+        {tool.errorDetails != null && (
+          <pre>{JSON.stringify(tool.errorDetails, null, 2)}</pre>
+        )}
         {tool.duration !== undefined && (
           <p>
             Duration <span>{(tool.duration * 1000).toFixed(1)} ms</span>

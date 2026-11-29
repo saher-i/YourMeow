@@ -1,0 +1,62 @@
+[
+  {
+    "environment": ".venv",
+    "command": [
+      "-m",
+      "pip",
+      "install"
+    ],
+    "exit_code": 0,
+    "tail": "/yourmeow-0.1.0-py3-none-any.whl\nProcessing ./dist/negocat-0.1.0-py3-none-any.whl\nInstalling collected packages: yourmeow, negocat\n  Attempting uninstall: yourmeow\n    Found existing installation: yourmeow 0.1.0\n    Uninstalling yourmeow-0.1.0:\n      Successfully uninstalled yourmeow-0.1.0\n  Attempting uninstall: negocat\n    Found existing installation: negocat 0.1.0\n    Uninstalling negocat-0.1.0:\n      Successfully uninstalled negocat-0.1.0\n\nSuccessfully installed negocat-0.1.0 yourmeow-0.1.0\n new release of pip is available: 26.0 -> 26.3\n[notice] To update, run: /Users/kitty333/Desktop/NegoCat/.venv/bin/python -m pip install --upgrade pip\n"
+  },
+  {
+    "environment": ".venv",
+    "command": [
+      "-m",
+      "pytest",
+      "-q"
+    ],
+    "exit_code": 0,
+    "tail": "............................................                             [100%]\n44 passed in 2.76s\n"
+  },
+  {
+    "environment": ".venv",
+    "command": [
+      "-m",
+      "pip",
+      "check"
+    ],
+    "exit_code": 0,
+    "tail": "No broken requirements found.\n"
+  },
+  {
+    "environment": ".venv-wheel",
+    "command": [
+      "-m",
+      "pip",
+      "install"
+    ],
+    "exit_code": 0,
+    "tail": "/yourmeow-0.1.0-py3-none-any.whl\nProcessing ./dist/negocat-0.1.0-py3-none-any.whl\nInstalling collected packages: yourmeow, negocat\n  Attempting uninstall: yourmeow\n    Found existing installation: yourmeow 0.1.0\n    Uninstalling yourmeow-0.1.0:\n      Successfully uninstalled yourmeow-0.1.0\n  Attempting uninstall: negocat\n    Found existing installation: negocat 0.1.0\n    Uninstalling negocat-0.1.0:\n      Successfully uninstalled negocat-0.1.0\n\nSuccessfully installed negocat-0.1.0 yourmeow-0.1.0\nelease of pip is available: 26.0 -> 26.3\n[notice] To update, run: /Users/kitty333/Desktop/NegoCat/.venv-wheel/bin/python -m pip install --upgrade pip\n"
+  },
+  {
+    "environment": ".venv-wheel",
+    "command": [
+      "-m",
+      "pytest",
+      "-q"
+    ],
+    "exit_code": 0,
+    "tail": "............................................                             [100%]\n44 passed in 2.96s\n"
+  },
+  {
+    "environment": ".venv-wheel",
+    "command": [
+      "-m",
+      "pip",
+      "check"
+    ],
+    "exit_code": 0,
+    "tail": "No broken requirements found.\n"
+  }
+]

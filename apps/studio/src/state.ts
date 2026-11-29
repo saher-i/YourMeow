@@ -63,6 +63,7 @@ export function reducer(state: State, action: Action): State {
               ? {
                   ...t,
                   status: "interrupted" as const,
+                  draft: undefined,
                   tools: Object.fromEntries(
                     Object.entries(t.tools).map(([key, tool]) => [
                       key,
@@ -122,6 +123,7 @@ export function reducer(state: State, action: Action): State {
         ...state.conversations,
         [data.conversation_id]: {
           id: data.conversation_id,
+          interaction: data.interaction,
           agentId: data.agent_id,
           title: "Untitled conversation",
           recordingMode: data.recording_mode || "off",
@@ -129,6 +131,21 @@ export function reducer(state: State, action: Action): State {
         },
       },
     };
+  if (
+    data.type === "interaction_state" &&
+    data.conversation_id &&
+    state.conversations[data.conversation_id]
+  ) {
+    const c = state.conversations[data.conversation_id];
+    return {
+      ...state,
+      conversations: {
+        ...state.conversations,
+        [c.id]: { ...c, interaction: data.interaction },
+      },
+      error: null,
+    };
+  }
   if (data.type === "error") {
     const c = data.conversation_id
       ? state.conversations[data.conversation_id]
@@ -183,6 +200,7 @@ export function reducer(state: State, action: Action): State {
   if (data.type === "run_cancelled" || data.type === "run_failed") {
     turn.status = data.type === "run_cancelled" ? "cancelled" : "failed";
     turn.error = data.error;
+    turn.draft = undefined;
     const previous = turn.events.at(-1);
     if (previous)
       turn.events.push({
@@ -207,6 +225,16 @@ export function reducer(state: State, action: Action): State {
     turn.modelCalls = event.model_calls;
     turn.toolCalls = event.tool_calls;
     if (event.type !== "model_event") turn.events.push(event);
+    if (
+      ["model_started", "tool_requested", "tool_started"].includes(event.type)
+    )
+      turn.draft = undefined;
+    if (
+      event.type === "model_event" &&
+      event.model_event?.type === "text_delta" &&
+      turn.answer === undefined
+    )
+      turn.draft = (turn.draft ?? "") + (event.model_event.delta ?? "");
     const readyCall =
       event.model_event?.type === "tool_call_completed"
         ? event.model_event.tool_call
@@ -250,14 +278,19 @@ export function reducer(state: State, action: Action): State {
         arguments: event.tool_call?.arguments ?? previous.arguments,
         result: event.tool_result ? event.tool_result.output : previous.result,
         error: event.tool_result?.error || event.error,
+        retryable: event.tool_result?.retryable,
+        errorDetails: event.tool_result?.error_details,
         duration: event.duration_seconds ?? previous.duration,
       };
     }
-    if (event.type === "final_response")
+    if (event.type === "final_response") {
       turn.answer = event.result?.response?.content;
+      turn.draft = undefined;
+    }
     if (event.type === "run_completed" || event.type === "run_failed") {
       turn.status =
         event.result?.status === "completed" ? "completed" : "failed";
+      turn.draft = undefined;
       turn.error =
         event.result?.error ||
         event.error ||
@@ -273,7 +306,10 @@ export function reducer(state: State, action: Action): State {
   turns[index] = turn;
   return {
     ...state,
-    conversations: { ...state.conversations, [c.id]: { ...c, turns } },
+    conversations: {
+      ...state.conversations,
+      [c.id]: { ...c, turns, interaction: data.interaction ?? c.interaction },
+    },
   };
 }
 export function validateSettings(model: ModelSettings): string | null {
@@ -306,5 +342,12 @@ export function validateSettings(model: ModelSettings): string | null {
   return null;
 }
 export const isLocal = (provider: string) =>
-  ["mock", "ollama", "ollama_chat", "lmstudio", "lm_studio"].includes(provider);
+  [
+    "mock",
+    "ollama",
+    "ollama_chat",
+    "lmstudio",
+    "lm_studio",
+    "mlxserve",
+  ].includes(provider);
 import type { ModelSettings } from "./types";

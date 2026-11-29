@@ -1,0 +1,25 @@
+  loaded 248044 vocab entries in 5ms
+  loaded 247587 merges in 6ms
+Tokenizer loaded: 248077 vocab, 247587 merges, 33 special tokens (byte-level BPE)
+Loading model-00001-of-00002.safetensors...
+Loading model-00002-of-00002.safetensors...
+Loaded 1260 weights from 2 file(s)
+[nax-sdpa] engaged: stock fused sdpa (force_fused) serves hd-256 causal prefill and verify blocks > 8 rows; msv_attn_p256 causal arm declined
+Prefill chunk: 512 tokens (memory-sized down from 8192; --prefill-chunk overrides)
+[hot-cache] budget clamped 2048 -> 169 MB (weights + ctx KV + prefill reserve vs GPU ceiling)
+[registry] default model -> lmstudio-community/Qwen3.5-9B-MLX-4bit (latest chat-capable load on a headless server)
+[grammar] building token-byte table for lmstudio-community/Qwen3.5-9B-MLX-4bit (one-time, ~50ms)
+POST /v1/chat/completions (3 msgs, max_tokens=4096, temp=0.00, top_p=0.95, top_k=20, stream=true, thinking=true, sys=9365b, user=254b, tools=0b, tool_msgs=0) 
+[grammar] deferring JSON schema until the reasoning boundary (vocab=248077, mask=248077b)
+[hot-cache] memory pressure worse: warning, re-clamping the budgets
+  [hot-cache] budget revised 169 -> 0 MB
+  [hot-cache] resident=0.00 / 0.00 MB (0/1 entries)
+[grammar] reasoning boundary reached; enforcing final-answer schema
+  [hot-cache] trim inputs: tokens=3220 row_bytes=32768 budget=0.00 MB list_len=1 arm=all_lower survivors=[1991] (1 of 1) chosen=none
+  [hot-cache] skipped oversized entry (3220 tokens, 129.13 MB > 0.00 MB budget): no restorable prefix fits the budget
+  <- 2022+1198 tokens streamed [prefill: 784.3 tok/s, decode: 24.3 tok/s] [stop]
+POST /v1/chat/completions (3 msgs, max_tokens=4096, temp=0.00, top_p=0.95, top_k=20, stream=true, thinking=false, sys=9365b, user=254b, tools=0b, tool_msgs=0) 
+[grammar] enforcing JSON schema from token 0 (vocab=248077, mask=248077b)
+  [hot-cache] trim inputs: tokens=2370 row_bytes=32768 budget=0.00 MB list_len=1 arm=all_lower survivors=[1993] (1 of 1) chosen=none
+  [hot-cache] skipped oversized entry (2370 tokens, 105.13 MB > 0.00 MB budget): no restorable prefix fits the budget
+  <- 2024+346 tokens streamed [prefill: 830.8 tok/s, decode: 19.8 tok/s] [stop]

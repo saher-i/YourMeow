@@ -52,6 +52,18 @@ class ProfilingBackend:
         )
         self.owns_backend = owns_backend
 
+    def prepare_invocation(self, *, config, messages, tools):
+        prepare = getattr(self.backend, "prepare_invocation", None)
+        if callable(prepare):
+            return prepare(config=config, messages=messages, tools=tools)
+        if config.model.tool_calling == "structured":
+            from ..llm.errors import ConfigurationError
+
+            raise ConfigurationError("Wrapped backend cannot prepare structured actions")
+        from ..llm.structured import PreparedInvocation
+
+        return PreparedInvocation(tuple(messages), tuple(tools))
+
     def request_provenance(self, *, tools):
         inspect = getattr(self.backend, "request_provenance", None)
         return inspect(tools=tools) if callable(inspect) else None
@@ -111,15 +123,25 @@ class ProfilingBackend:
         return response.model_copy(update={"inference_metrics": metrics.merged(memory)})
 
     async def stream(
-        self, *, config: AgentConfig, messages: Sequence[Message], tools: Sequence[ToolDefinition]
+        self,
+        *,
+        config: AgentConfig,
+        messages: Sequence[Message],
+        tools: Sequence[ToolDefinition],
+        response_schema: dict | None = None,
     ) -> AsyncIterator[StreamEvent]:
         sampler = await self._sampler()
         started = self.clock()
         first_event = first_token = first_text = first_tool = None
         try:
-            async with aclosing(
-                self.backend.stream(config=config, messages=messages, tools=tools)
-            ) as events:
+            source = (
+                self.backend.stream_structured(
+                    config=config, messages=messages, schema=response_schema
+                )
+                if response_schema is not None
+                else self.backend.stream(config=config, messages=messages, tools=tools)
+            )
+            async with aclosing(source) as events:
                 async for event in events:
                     now = self.clock() - started
                     first_event = now if first_event is None else first_event
@@ -154,6 +176,9 @@ class ProfilingBackend:
         finally:
             if sampler:
                 await sampler.close()
+
+    def stream_structured(self, *, config, messages, schema):
+        return self.stream(config=config, messages=messages, tools=(), response_schema=schema)
 
     async def aclose(self) -> None:
         if self.owns_backend:

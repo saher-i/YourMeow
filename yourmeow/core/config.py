@@ -32,6 +32,7 @@ class ModelConfig(BaseModel):
     max_tokens: int | None = Field(default=None, gt=0)
     request_timeout: float | None = Field(default=None, gt=0, allow_inf_nan=False)
     inference: InferenceOptions | None = None
+    tool_calling: Literal["native", "structured"] = "native"
 
     @model_validator(mode="after")
     def safe_endpoint(self) -> "ModelConfig":

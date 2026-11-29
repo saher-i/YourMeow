@@ -91,7 +91,7 @@ test("LM Studio tools and multi-turn context through the actual interface", asyn
   ).toBeEnabled();
   await page.getByRole("button", { name: "Stop generation" }).click();
   await expect(
-    page.getByText("Run interrupted. No final response was added."),
+    page.getByText("Run cancelled. No final response was added."),
   ).toBeVisible();
   await expect(page.getByText("Connected", { exact: true })).toBeVisible();
 });

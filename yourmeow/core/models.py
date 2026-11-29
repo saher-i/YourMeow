@@ -25,6 +25,9 @@ class RequestProvenance(BaseModel):
     """Content-free request facts. Unknown provider behavior remains None."""
 
     model_config = ConfigDict(frozen=True, extra="forbid")
+    tool_calling_strategy: Literal["native", "structured"] = "native"
+    response_schema_fingerprint: str | None = None
+    native_tools_supplied: bool | None = None
     boundary: Literal["litellm.acompletion", "custom_backend"]
     tools_enabled: bool
     tool_choice_supplied: bool
@@ -43,6 +46,9 @@ class Message(BaseModel):
 class AgentResponse(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
     content: str
+    raw_content: str | None = None
+    structured_error: Literal["invalid_structured_action"] | None = None
+    structured_error_details: dict[str, JsonValue] | None = None
     finish_reason: str = "stop"
     tool_calls: tuple[ToolCallRequest, ...] = ()
     usage: TokenUsage | None = None
@@ -52,6 +58,10 @@ class AgentResponse(BaseModel):
     @property
     def completion_issue(self) -> str | None:
         """Transport completion is distinct from producing a usable answer."""
+        if self.structured_error is not None:
+            return self.structured_error
+        if self.finish_reason == "invalid_action":
+            return "invalid_structured_action"
         if self.finish_reason in {"length", "max_tokens"}:
             return "output_budget_exhausted"
         if not self.content.strip() and not self.tool_calls:
@@ -86,3 +96,5 @@ class ToolResult(BaseModel):
     output: JsonValue = None
     error: str | None = None
     duration_seconds: float = 0
+    retryable: bool | None = None
+    error_details: JsonValue = None

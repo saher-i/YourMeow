@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from ..core.agent import YourMeow
 from ..core.config import ModelConfig
 from ..planning import PlanningConfig
+from .interaction import StudioInteraction
 from .protocol import PublicModel
 
 
@@ -23,6 +24,7 @@ class AgentRegistration:
     planning: PlanningConfig | None = None
     planner_models: tuple[ModelConfig, ...] = ()
     router_models: tuple[ModelConfig, ...] = ()
+    interaction: StudioInteraction | None = None
 
     def permits(self, model: ModelConfig) -> bool:
         return self.allowed_models is None or (model.provider, model.name) in self.allowed_models
@@ -30,6 +32,7 @@ class AgentRegistration:
     def public(self) -> dict:
         return {
             "id": self.agent_id,
+            "modes": self.interaction.modes() if self.interaction else [],
             "name": self.name,
             "description": self.description,
             "examples": self.examples,

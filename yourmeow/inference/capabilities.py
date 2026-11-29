@@ -42,6 +42,41 @@ class CapabilityResolver:
         self.cache: dict[tuple[str, str], tuple[float, ModelCapabilities]] = {}
 
     async def resolve(self, model: ModelConfig) -> ModelCapabilities:
+        if model.provider == "mlxserve":
+            import httpx
+
+            base = (str(model.base_url) if model.base_url else LOCAL[model.provider][1]).rstrip("/")
+            headers = (
+                {"Authorization": f"Bearer {model.api_key.get_secret_value()}"}
+                if model.api_key
+                else {}
+            )
+            try:
+                async with httpx.AsyncClient(
+                    timeout=5, follow_redirects=False, trust_env=False
+                ) as client:
+                    response = await client.get(base + "/models", headers=headers)
+                    response.raise_for_status()
+                    item = next(
+                        row for row in response.json()["data"] if row.get("id") == model.name
+                    )
+                return ModelCapabilities(
+                    thinking_modes=("off", "on"),
+                    engine_format=item.get("meta", {}).get("engine"),
+                    context_length=item.get("context_length"),
+                    source="mlxserve:documented_enable_thinking_api;model_listing_verified",
+                )
+            except (
+                httpx.HTTPError,
+                ValueError,
+                KeyError,
+                TypeError,
+                AttributeError,
+                StopIteration,
+            ):
+                raise CapabilityError(
+                    "Cannot find the selected model on MLX Serve; check its identifier and base URL"
+                ) from None
         if model.provider not in ("lmstudio", "lm_studio"):
             raise CapabilityError(
                 "Thinking controls are not verified for this provider; leave inference options unset"

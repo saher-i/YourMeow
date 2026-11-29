@@ -891,3 +891,114 @@ The current integration adds no new cache, speculative decoding, batching, train
   This cleanup does not change Arch's decision quality or fix semantic grounding.
 - **Interview explanation:** “I separated data compatibility from executable compatibility: old
   records remain readable, but redundant inference code and UI choices are retired.”
+
+
+## M4.8.3 — Speaking to a representative does not guarantee reliable offer tracking
+
+- **Milestone:** M4.8.3, Negotiator Mode / manual call simulation.
+- **Problem:** Advisor-style answers are unsuitable for a simulated service-provider call. We also
+  need private customer limits, representative statements and customer approval to stay separate.
+- **Observed behavior:** In the five-statement live fixture, Qwen spoke directly, but omitted the
+  tracking tool on the $75 and $68 offers. It invented “loyal customer” history on turn 2. Turns 3
+  and 5 repeatedly proposed invalid tracking arguments and reached execution limits. No customer
+  approval was reached. This is an observed failure, not a hypothetical risk.
+- **Expected behavior:** Record exact known offers, ask about unknown terms, reject hard-limit
+  violations and refer a complete eligible offer for customer review without accepting it.
+- **Evidence:** [Preserved transcript and requests](examples/negotiator/live-v1/),
+  [later-turn continuation](examples/negotiator/live-v1-continuation/),
+  [verification report](m483-verification.md), NegoCat `tests/test_negotiation.py` and
+  `tests/test_negotiation_studio.py`.
+- **Root cause:** Confirmed normalized requests used quoted `"null"` / `"None"` instead of JSON null
+  and confused a representative source-turn UUID with a superseded-offer UUID. Validation rejected
+  those requests. The precise causal contribution of prompt length, tool design and model capability
+  is not established. Source correlation does not establish semantic extraction correctness.
+- **Alternatives considered:** Parsing representative sentences with regex, silently fixing tool
+  arguments, adding an extraction LLM, or a second negotiation runtime. These could conceal model
+  failures or add inference and orchestration complexity; none was introduced.
+- **Decision:** A consumer-owned typed state and trusted offer-assessment tools run through the
+  existing graph. Private price limits stay out of the prompt by default. Only explicit customer
+  controls can change lifecycle/approval. A generic Studio interaction adapter transports setup and
+  views; it owns no negotiation rules. Model speech remains advisory text, not an account action.
+- **Trade-offs:** This keeps one runtime and deterministic approval checks, but tools still depend
+  on model selection and correctly grounded arguments. Categorical eligibility can reveal whether
+  a proposed price is acceptable; it does not mathematically hide all information about limits.
+- **Verification:** Deterministic five-turn graph and actual WebSocket tests exercise the approval
+  path and $28/$336 savings; privacy, cancellation, source IDs, constraints and restoration have
+  focused tests. Actual live runs remain failures where observed. See the report for exact results.
+- **Remaining limitations:** Prompting does not enforce truthfulness in speech. Snapshot persistence
+  occurs at turn finalization; a crash can retain partial traces and older private state. No real
+  agreements or account actions are available. Full recordings contain private brief data for the
+  trusted local user, not for a public representative portal.
+- **Interview explanation:** “I separated who supplies constraints from who supplies offers. The
+  model can propose terms, but a deterministic domain function checks recorded terms before customer
+  review. I preserved real failures instead of treating a completed model call as successful negotiation.”
+- **Potential follow-up questions:** Why not put the maximum in the system prompt? Withholding it
+  avoids accidental direct disclosure, while trusted closures can assess eligibility. Does that solve
+  prompt injection? No; role envelopes and unavailable action tools constrain authority, but model
+  prose can still be manipulated. Why generic metadata rather than new SQL tables? The current
+  consumer snapshot is bounded interaction state and reuses existing policy/lifecycle; normalized
+  domain storage may become useful if offer-level querying is later required.
+
+
+## M4.8.4 — Structural guarantees, repair loops and cache evidence
+
+**Milestone:** M4.8.4. **Problem:** Native tool arguments could pass through the provider as strings such as `"None"`, despite numeric/null schemas. **Observed behavior:** Two generic native probes failed nullable validation; no invalid tool ran. Structured OFF produced valid nullable, numeric, array and enum arguments. Structured ON also produced empty outputs; all five structured-OFF negotiation turns completed but never requested customer approval. **Expected behavior:** Valid arguments and a grounded, complete task outcome.
+
+**Evidence:** [Task 1](m484-task1.md), [Task 2](m484-task2.md), [live artifacts](examples/constrained-tools/), [cache evidence](m484-task3.md). **Root cause:** Native argument validation was post-generation; semantic tool selection remains a model limitation. The precise cause of the empty thinking-ON output is unresolved. **Alternatives:** Coercion or repeated repair calls would obscure errors and risk loops. **Decision:** Block invalid tools for the current request; optionally constrain the entire action grammar, preserving the existing executor. **Trade-off:** Structured streaming buffers actions until complete; grammar correctness does not establish user intent or arithmetic correctness. **Verification:** Deterministic tests and actual local Qwen requests; failures retained without retries. **Remaining limitations:** Thinking-ON compatibility, missing offer tracking/approval and unsupported advanced schema features.
+
+**Cache decision:** Reuse engine-owned prefix caching. Server logs reported 3,840 cached tokens on repeated structured prefixes, versus zero on changed-prefix controls. Client TTFT fell from 4.853s to 0.449s in one controlled pair. This is an observation, not a population speedup estimate. The installed integration creates a fresh schema compiler per request but caches tokenizer vocabulary; internal compiler caching and isolated compilation cost remain unknown. **Trade-off:** Provider cache lifetime is independent of application recording/deletion policy.
+
+**Interview explanation:** A schema can guarantee the shape of an action without guaranteeing that the action is appropriate. We separated generation constraints, strict execution validation and task success, then measured cache reuse through explicit engine counters. **Follow-up:** Does faster generation prove a cache hit? No; engine hit/miss counters provide stronger evidence. Can replay repeat a tool? Historical inspection remains read-only. Can grammar fix hallucinated prices? No, valid numbers can still be unsupported.
+
+
+### M4.8.4 follow-up — rejected completion debug visibility
+
+Observed: a user reproduced invalid_structured_action with thinking OFF. The live card showed completed because the provider returned a response, although the action validator rejected it. Missing recording content made empty versus malformed output impossible to distinguish. The cause of this particular rejection remains unknown. Decision: render the rejected action as failed without rewriting persisted provider lifecycle records; explain how to start a Full-recording reproduction and avoid equating absent retained data with an empty provider response. Verification:60 frontend tests passed, including live and historical rejection regressions; production build passed. Historical content not retained cannot be recovered.
+
+
+### Experimental engine-level thinking-aware constraints (pending live verification)
+
+A reversible local MLX engine patch delays the final JSON grammar until the actual prompt's open thinking section closes, using the dependency's existing ThinkingAwareLogitsProcessor. Eight offline tokenizer/processor tests passed, including the original recorded action schema. This does not yet establish LM Studio HTTP compatibility; the running engine must be reloaded before live verification. No reasoning-channel action extraction is used. Backup, patch, tests and rollback are under `~/.yourmeow/engine-patches/m484-thinking-aware-20261128/`. Runtime updates can overwrite this experimental patch; no official upstream release is claimed.
+
+
+#### Live patch attempt outcome — preserve unsuccessful evidence
+
+After an authorized LM Studio restart, OFF returned a valid final structured action in4.281s; ON timed out at60s. An explicitly announced180s streaming follow-up ended after164.192s with all4096 completion tokens reported as reasoning, no final content and finish_reason=length. No tools executed. Source/pyc hash checks found that the engine package reverted to original bytes during model loading, so the active patched implementation could not be established conclusively. This attempt does not verify the engine fix. The original engine was retained and a clean restart performed; patch/tests/rollback remain archived for reproducible developer-runtime work. The engine activation boundary and reasoning-budget exhaustion are separate issues. No automatic extraction or execution of reasoning-channel content was introduced.
+
+
+### MLX Serve smoke test — reasoning support is not full schema support
+
+Observed with26.11.4 and the existing Qwen9B weights: ON correctly deferred the grammar until the reasoning boundary and returned final-channel JSON in54.878s, but max_monthly_bill=null violated our schema. OFF returned structurally valid JSON in20.096s while assuming the current bill was the user's budget. Pinned grammar source relaxes root anyOf to any JSON, confirming that parsed union schemas are not fully enforced. No tools executed and no backend migration was made. Separate engine capability checks must cover phase boundaries, schema expressiveness and semantic task quality. [Actual requests, results and source evidence](mlxserve-verification.md). Two cold/warm samples are not a speed benchmark.
+
+
+### JSON envelope v2 — determinism at the execution boundary
+
+Decision: replace unsupported wire-level union enforcement with a simple constrained envelope and exact local per-tool validation of the complete batch. No valid sibling executes if another call is invalid. The old reference-relocation compiler was removed; historic recorded schemas remain immutable. This separates syntactic JSON, schema validity and semantic grounding. Actual MLX Serve savings runs returned25/month and300/year in8.114s OFF and19.443s with Adaptive ON fallback. The router's MLX Serve directory load failed; the default therefore preserves LM Studio for Arch-Router. The original offer prompt exhausted4096 reasoning tokens in162.601s with no final action, preserved as failure. Deterministic tests cover strict batch rejection and old context compatibility; this does not fix model intelligence. [Report](structured-envelope-verification.md).
+
+
+### Provisional response streaming without partial tool execution
+
+Observed: a cancelled Negotiator turn looked like a blank failure because structured JSON was withheld until completion. A later run succeeded; cancellation origin was not established. Decision: decode only recognized respond/content prefixes into a labelled draft, retaining strict full-action validation and ordinary runtime finalization. Never expose reasoning or execute partial tool proposals. Final output replaces drafts; failure/cancel/disconnect removes them. Live controlled OFF greeting:66 deltas,first text3.759s,completion6.433s,exact draft/final equality. ON still delays visible text until thinking ends; it was not disabled as a workaround. [Verification](streaming-verification.md).
+
+
+### Schema-backed JSON setup for manual simulation
+
+For testing convenience, generic Studio controls now accept a JSON object as an alternative to the
+schema-driven form. NegoCat supplies its own safe template and selects JSON by default; no negotiation
+field names were added to the framework. Local syntax checks do not replace backend validation.
+Null/zero distinctions and explicit permission defaults remain intact. Frontend64 tests, NegoCat45,
+framework350 with1 skipped, and3 setup browser checks passed. This is a setup UX change, not an
+inference or authorization change.
+
+
+### Structured tool actions may contain provisional assistant text
+
+Observed in exported run `f08eb745-4770-4d5b-a0d5-a89e609a6709`: the model returned a
+`tool_calls` action with both calls and nonempty content, finishing with `stop`. The wire schema
+allowed this combination, but the adapter rejected it as `invalid_tool_action` before execution.
+This was a schema/adapter contract mismatch, not evidence of failed grammar activation or truncation.
+The adapter now preserves text alongside validated calls using the existing normalized assistant
+contract. The existing graph executes the tools and continues; this text is not a final response.
+Whole-batch argument validation remains mandatory, including when accompanying text is present.
+Regression coverage exercises streaming/non-streaming, both thinking settings, and rejection of an
+invalid second call before any normalized calls are returned. No inference retry or coercion was added.

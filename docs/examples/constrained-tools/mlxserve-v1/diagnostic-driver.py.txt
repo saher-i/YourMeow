@@ -1,0 +1,52 @@
+import asyncio,json,time,datetime
+from pathlib import Path
+import httpx,jsonschema
+root=Path('/private/tmp/yourmeow-mlxserve-20261128')
+base=json.loads(Path('/private/tmp/m484-two-http/high-request.json').read_text());base.pop('reasoning_effort',None)
+base.update(model='lmstudio-community/Qwen3.5-9B-MLX-4bit',stream=True,stream_options={'include_usage':True})
+log=Path.home()/'.mlx-serve/logs/mlx-serve-11234.log';log_start=log.stat().st_size
+async def main():
+ async with httpx.AsyncClient(timeout=httpx.Timeout(60),trust_env=False) as client:
+  for mode in ['on','off']:
+   body={**base,'enable_thinking':mode=='on'}
+   (root/(mode+'-request.json')).write_text(json.dumps(body,indent=2))
+   result={'thinking':mode,'started_at':datetime.datetime.now(datetime.timezone.utc).isoformat(),'overall_timeout_seconds':180,'read_timeout_seconds':60,'retries':0,'tools_executed':0,'request_source_run':'5814736f-0cbe-4be4-85e0-5b97414c98c4'}
+   content='';reasoning_chars=0;first_event=None;first_reasoning=None;first_visible=None;usage=None;finish=None;details=None;start=time.monotonic();count=0
+   try:
+    async with asyncio.timeout(180):
+     async with client.stream('POST','http://127.0.0.1:11234/v1/chat/completions',json=body) as response:
+      result['http_status']=response.status_code
+      if response.is_error:
+       result['error_body']=(await response.aread()).decode(errors='replace')[:2000]
+      else:
+       async for line in response.aiter_lines():
+        if not line.startswith('data:'):continue
+        payload=line[5:].strip()
+        if payload=='[DONE]':break
+        data=json.loads(payload);count+=1
+        if first_event is None:first_event=time.monotonic()-start
+        if data.get('usage'):usage=data['usage']
+        for choice in data.get('choices',[]):
+         delta=choice.get('delta',{});reason=delta.get('reasoning_content') or delta.get('reasoning') or ''
+         if reason:
+          reasoning_chars+=len(reason)
+          if first_reasoning is None:first_reasoning=time.monotonic()-start;print(mode,'first reasoning delta',first_reasoning,flush=True)
+         if delta.get('content'):
+          content+=delta['content']
+          if first_visible is None:first_visible=time.monotonic()-start;print(mode,'first final-content delta',first_visible,flush=True)
+         if choice.get('finish_reason'):finish=choice['finish_reason']
+         if choice.get('finish_details'):details=choice['finish_details']
+   except Exception as e:result.update(error_type=type(e).__name__,error=str(e))
+   result.update(content=content,reasoning_content_character_count=reasoning_chars,finish_reason=finish,finish_details=details,usage=usage,first_event_seconds=first_event,first_reasoning_seconds=first_reasoning,first_visible_seconds=first_visible,event_count=count,latency_seconds=time.monotonic()-start)
+   try:
+    action=json.loads(content);jsonschema.Draft202012Validator(body['response_format']['json_schema']['schema']).validate(action)
+    result['valid_final_action']=True;result['action']=action
+   except (json.JSONDecodeError,jsonschema.ValidationError) as e:result.update(valid_final_action=False,validation_error_type=type(e).__name__)
+   (root/(mode+'-result.json')).write_text(json.dumps(result,indent=2));print(json.dumps(result),flush=True)
+   try:
+    snapshot=(await client.get('http://127.0.0.1:11234/props')).json();(root/(mode+'-props.json')).write_text(json.dumps(snapshot,indent=2))
+   except Exception:pass
+ with log.open('rb') as f:f.seek(log_start);lines=f.read().decode(errors='replace').splitlines()
+ relevant=[l for l in lines if any(x in l.lower() for x in ['grammar','schema','thinking','reasoning','cache','load','prefill'])]
+ (root/'server-log-excerpts.txt').write_text('\n'.join(relevant))
+asyncio.run(main())

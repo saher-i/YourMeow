@@ -1,0 +1,191 @@
+[
+  {
+    "case": "greeting-on",
+    "status": "failed",
+    "thinking": "on",
+    "max_tokens": 4096,
+    "elapsed_seconds": 25.904214333742857,
+    "executed": [],
+    "provider_stream_opened": false,
+    "provider_stream_closed": false,
+    "result": {
+      "planning": null,
+      "run_id": "f1c99411-d4aa-45e5-a56c-514fdac9f422",
+      "agent": "Notebook",
+      "status": "failed",
+      "response": {
+        "content": "",
+        "raw_content": "",
+        "structured_error": "invalid_structured_action",
+        "finish_reason": "stop",
+        "tool_calls": [],
+        "usage": {
+          "prompt_tokens": 477,
+          "completion_tokens": 21,
+          "total_tokens": 498
+        },
+        "model": "lm_studio/qwen/qwen3.5-9b",
+        "inference_metrics": {
+          "schema_version": "1.0",
+          "requested_thinking": "on",
+          "values": {
+            "input_tokens": {
+              "value": 477.0,
+              "unit": "tokens",
+              "source": "provider_reported"
+            },
+            "output_tokens": {
+              "value": 21.0,
+              "unit": "tokens",
+              "source": "provider_reported"
+            },
+            "reasoning_tokens": {
+              "value": 20.0,
+              "unit": "tokens",
+              "source": "provider_reported"
+            },
+            "end_to_end_seconds": {
+              "value": 25.889310042373836,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "first_stream_event_seconds": {
+              "value": 25.152839958202094,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "first_token_seconds": {
+              "value": 25.152839958202094,
+              "unit": "seconds",
+              "source": "client_measured"
+            }
+          },
+          "thinking_observation": "reasoning_tokens_observed"
+        }
+      },
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are a careful test assistant. Use only established values and real tool results. Ask if information is missing. Follow an explicit tool request; never invent results.",
+          "tool_calls": [],
+          "tool_call_id": null
+        },
+        {
+          "role": "user",
+          "content": "Hello!",
+          "tool_calls": [],
+          "tool_call_id": null
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [],
+          "tool_call_id": null
+        }
+      ],
+      "model_calls": 1,
+      "tool_calls": 0,
+      "error": "invalid_structured_action"
+    }
+  },
+  {
+    "case": "truncated-off",
+    "status": "failed",
+    "thinking": "off",
+    "max_tokens": 8,
+    "elapsed_seconds": 0.9217057088389993,
+    "executed": [],
+    "provider_stream_opened": false,
+    "provider_stream_closed": false,
+    "result": {
+      "planning": null,
+      "run_id": "5a05945f-316b-41a5-9c69-e51e75e8b93a",
+      "agent": "Notebook",
+      "status": "failed",
+      "response": {
+        "content": "",
+        "raw_content": "{\"action\": \"tool_calls\", \"",
+        "structured_error": null,
+        "finish_reason": "length",
+        "tool_calls": [],
+        "usage": {
+          "prompt_tokens": 494,
+          "completion_tokens": 8,
+          "total_tokens": 502
+        },
+        "model": "lm_studio/qwen/qwen3.5-9b",
+        "inference_metrics": {
+          "schema_version": "1.0",
+          "requested_thinking": "off",
+          "values": {
+            "input_tokens": {
+              "value": 494.0,
+              "unit": "tokens",
+              "source": "provider_reported"
+            },
+            "output_tokens": {
+              "value": 8.0,
+              "unit": "tokens",
+              "source": "provider_reported"
+            },
+            "reasoning_tokens": {
+              "value": 0.0,
+              "unit": "tokens",
+              "source": "provider_reported"
+            },
+            "end_to_end_seconds": {
+              "value": 0.9047805839218199,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "first_stream_event_seconds": {
+              "value": 0.7706984169781208,
+              "unit": "seconds",
+              "source": "client_measured"
+            },
+            "first_token_seconds": {
+              "value": 0.7706984169781208,
+              "unit": "seconds",
+              "source": "client_measured"
+            }
+          },
+          "thinking_observation": "reasoning_tokens_zero"
+        }
+      },
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are a careful test assistant. Use only established values and real tool results. Ask if information is missing. Follow an explicit tool request; never invent results.",
+          "tool_calls": [],
+          "tool_call_id": null
+        },
+        {
+          "role": "user",
+          "content": "Use add_numbers to add 2 and 3. Then explain the actual result.",
+          "tool_calls": [],
+          "tool_call_id": null
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [],
+          "tool_call_id": null
+        }
+      ],
+      "model_calls": 1,
+      "tool_calls": 0,
+      "error": "output_budget_exhausted"
+    }
+  },
+  {
+    "case": "cancel-off",
+    "status": "cancelled",
+    "thinking": "off",
+    "max_tokens": 4096,
+    "elapsed_seconds": 0.14580950001254678,
+    "executed": [],
+    "provider_stream_opened": true,
+    "provider_stream_closed": true,
+    "result": null
+  }
+]

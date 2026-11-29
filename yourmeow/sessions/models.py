@@ -110,6 +110,7 @@ class ModelInvocation(Record):
     finish_reason: str | None = None
     prompt_fingerprint: str | None = None
     tool_fingerprints: dict[str, str] = Field(default_factory=dict)
+    response_schema: dict | None = None
     request_provenance: RequestProvenance | None = None
     inference_metrics: InferenceMetrics | None = None
     messages: tuple[Message, ...] | None = None

@@ -17,7 +17,7 @@ class RemoteInferenceConsentRequired(ValueError):
 
 
 def requires_remote_acknowledgement(model: ModelConfig) -> bool:
-    if model.provider not in {"mock", "ollama", "ollama_chat", "lmstudio", "lm_studio"}:
+    if model.provider not in {"mock", "ollama", "ollama_chat", "lmstudio", "lm_studio", "mlxserve"}:
         return True
     if model.base_url is None:
         return False
@@ -30,13 +30,18 @@ def requires_remote_acknowledgement(model: ModelConfig) -> bool:
         return True
 
 
-def context_fingerprint(messages: tuple[Message, ...], tools: tuple[ToolDefinition, ...]) -> str:
-    return fingerprint(
-        {
-            "messages": [m.model_dump(mode="json") for m in messages],
-            "tools": [t.model_dump(mode="json") for t in tools],
-        }
-    )
+def context_fingerprint(
+    messages: tuple[Message, ...],
+    tools: tuple[ToolDefinition, ...],
+    response_schema: dict | None = None,
+) -> str:
+    payload = {
+        "messages": [m.model_dump(mode="json") for m in messages],
+        "tools": [t.model_dump(mode="json") for t in tools],
+    }
+    if response_schema is not None:
+        payload["response_schema"] = response_schema
+    return fingerprint(payload)
 
 
 def validate_context(messages: tuple[Message, ...], tools: tuple[ToolDefinition, ...]) -> None:
@@ -74,26 +79,49 @@ class CandidateGenerator:
         try:
             validate_context(messages, tools)
             if (
-                context_fingerprint(messages, tools) != example.context_fingerprint
+                context_fingerprint(messages, tools, example.response_schema)
+                != example.context_fingerprint
                 or candidate.context_fingerprint != example.context_fingerprint
             ):
                 raise ValueError("context_fingerprint_mismatch")
             async with asyncio.timeout(candidate.requested_model.request_timeout or 120):
-                response = await backend.run(
-                    config=AgentConfig(
-                        name=example.agent_name,
-                        version=example.agent_version,
-                        model=candidate.requested_model,
-                    ),
-                    messages=messages,
-                    tools=tools,
+                config = AgentConfig(
+                    name=example.agent_name,
+                    version=example.agent_version,
+                    model=candidate.requested_model,
                 )
+                if example.response_schema is not None:
+                    from ..llm.structured import ActionProtocol
+
+                    method = getattr(backend, "run_structured", None)
+                    if not callable(method):
+                        raise ValueError("Backend cannot reproduce the recorded structured request")
+                    response = await method(
+                        config=config, messages=messages, schema=example.response_schema
+                    )
+                    protocol = ActionProtocol(tools)
+                    protocol.schema = example.response_schema
+                    response = protocol.decode(response)
+                else:
+                    response = await backend.run(config=config, messages=messages, tools=tools)
             if not isinstance(response, AgentResponse):
                 raise TypeError("Backend must return a normalized AgentResponse")
-            if context_fingerprint(messages, tools) != example.context_fingerprint:
+            if (
+                context_fingerprint(messages, tools, example.response_schema)
+                != example.context_fingerprint
+            ):
                 raise ValueError("Backend mutated the shared input context")
             result.response = response
-            result.status = "completed"
+            issue = (
+                response.completion_issue
+                if (
+                    example.response_schema is not None
+                    or candidate.requested_model.tool_calling == "structured"
+                )
+                else None
+            )
+            result.status = "failed" if issue else "completed"
+            result.error = issue
         except asyncio.CancelledError:
             raise
         except Exception as exc:  # noqa: BLE001 - never retain raw SDK messages

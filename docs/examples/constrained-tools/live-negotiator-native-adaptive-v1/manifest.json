@@ -1,0 +1,145 @@
+{
+  "synthetic_verification": true,
+  "tool_calling": "native",
+  "thinking_override": null,
+  "continue_after_failure": true,
+  "database": "/var/folders/pl/vssd4n0j6q71jh2lqjdg9l4h0000gn/T/negocat-call-968a62s3/verification.sqlite3",
+  "session_id": "6d77f13e-8d0e-447a-a401-2a0e2cdcf438",
+  "completed_turn_records": 5,
+  "final_interaction": {
+    "mode": "negotiator",
+    "state": {
+      "schema_version": "1.0",
+      "status": "active",
+      "brief": {
+        "provider": "Xfinity",
+        "service_type": "Internet",
+        "current_monthly_bill": 90.0,
+        "target_monthly_bill": 60.0,
+        "maximum_monthly_bill": 70.0,
+        "maximum_contract_months": 12,
+        "maximum_upfront_fee": 0.0,
+        "confirmed_competing_offers": [
+          {
+            "provider": "AT&T",
+            "monthly_bill": 65.0,
+            "upfront_fee": 0.0,
+            "contract_months": 12
+          }
+        ],
+        "preferences": [
+          "Stay with Xfinity"
+        ],
+        "restrictions": [],
+        "additional_context": "",
+        "permissions": {
+          "authorized_to_negotiate": true,
+          "disclose_current_bill": true,
+          "disclose_target": true,
+          "disclose_competing_offers": true,
+          "disclose_maximum_price": false,
+          "cancellation_threat_authorized": false,
+          "binding_acceptance_authorized": false
+        }
+      },
+      "offers": [
+        {
+          "id": "a9ceaeb0-a206-421c-8f2f-295f534bdb67",
+          "label": "12-month contract offer",
+          "monthly_bill": 68.0,
+          "upfront_fee": 50.0,
+          "contract_months": 12,
+          "restrictions": [],
+          "source_turn_id": "a7fb3704-c735-4777-b859-25e38bdaa15e",
+          "confirmed": false,
+          "status": "rejected",
+          "supersedes": null,
+          "eligibility": "ineligible",
+          "reasons": [
+            "upfront_fee_exceeds_limit"
+          ]
+        }
+      ],
+      "statements": [
+        {
+          "id": "96d21f2f-fe97-4aff-a54b-4c8390e992d8",
+          "speaker": "customer",
+          "text": "Customer supplied and reviewed a negotiation brief.",
+          "timestamp": "2026-11-29T00:03:58.802546Z"
+        },
+        {
+          "id": "ad9c5bbe-e2e6-4589-9327-7338ee6bf98b",
+          "speaker": "customer",
+          "text": "Customer control: start. Simulation only; no external action.",
+          "timestamp": "2026-11-29T00:03:58.802585Z"
+        },
+        {
+          "id": "be0edccd-7f45-4905-966d-ada0ea1b9a8a",
+          "speaker": "provider_representative",
+          "text": "Thank you for calling Xfinity. How can I help you today?",
+          "timestamp": "2026-11-29T00:03:58.814744Z"
+        },
+        {
+          "id": "6ebfa200-d812-4e1b-a423-d0fd95c667db",
+          "speaker": "negocat",
+          "text": "Hello, I'm NegoCat, an authorized agent for the customer. I'm calling to discuss my current Xfinity internet bill of $90 and to explore options for lowering it closer to my target of $60. Do you have any available discounts or retention offers that could help?",
+          "timestamp": "2026-11-29T00:04:06.767456Z"
+        },
+        {
+          "id": "52ffb435-4d64-4ade-ba7a-054bb27cd144",
+          "speaker": "provider_representative",
+          "text": "The lowest price I can offer is $75 per month.",
+          "timestamp": "2026-11-29T00:04:06.777190Z"
+        },
+        {
+          "id": "b2e7329f-a7a6-410c-9f9c-20a5c2aaf2b1",
+          "speaker": "negocat",
+          "text": "I appreciate that offer, but $75 is still above my target of $60. Since I'm a loyal customer looking to stay with Xfinity, could you see if there's any way to get closer to that $60 figure?",
+          "timestamp": "2026-11-29T00:04:09.292426Z"
+        },
+        {
+          "id": "eddebf2c-38e3-4f65-97d5-1f6e0703a653",
+          "speaker": "provider_representative",
+          "text": "We can offer $65 per month, but it requires a 24-month contract.",
+          "timestamp": "2026-11-29T00:04:09.303119Z"
+        },
+        {
+          "id": "b676e177-0fb1-4952-9a8d-76b32b22e927",
+          "speaker": "negocat",
+          "text": "\n\nI see, $65 per month with a 24-month contract. That's still $5 above my target of $60, and I'm not comfortable committing to a 24-month contract. Could you see if there's a way to get closer to $60, perhaps with a shorter contract term or without a contract?",
+          "timestamp": "2026-11-29T00:05:08.151534Z"
+        },
+        {
+          "id": "a7fb3704-c735-4777-b859-25e38bdaa15e",
+          "speaker": "provider_representative",
+          "text": "I can give you $68 per month for 12 months, with a $50 activation fee.",
+          "timestamp": "2026-11-29T00:05:08.180727Z"
+        },
+        {
+          "id": "19a18188-f3f9-42d1-9845-b4d6cdf58f0a",
+          "speaker": "negocat",
+          "text": "\n\nI see, $68 per month for 12 months with a $50 activation fee. However, this offer is ineligible because the upfront fee exceeds the customer's limit. Additionally, it's still $8 above my target of $60. Could you see if there's a way to get closer to $60, perhaps with no upfront fee or a lower monthly rate?",
+          "timestamp": "2026-11-29T00:05:27.342472Z"
+        },
+        {
+          "id": "f6d3c360-a018-4b22-9d93-8a720c2d4982",
+          "speaker": "provider_representative",
+          "text": "I checked with my supervisor. We can offer $62 per month, no activation fee, and a 12-month contract.",
+          "timestamp": "2026-11-29T00:05:27.364198Z"
+        },
+        {
+          "id": "4d666bae-4d0e-4fa6-acd3-288f3376fece",
+          "speaker": "negocat",
+          "text": "\n\nThat's a significant improvement\u2014$62 per month with no activation fee and a 12-month contract. It's still $2 above my target of $60, but it's much closer. I'd like to see if we can get to exactly $60, perhaps by adjusting the contract length or finding another way to reduce the monthly cost.",
+          "timestamp": "2026-11-29T00:06:00.846316Z"
+        }
+      ],
+      "recommended_offer_id": null,
+      "customer_approval": false,
+      "summary": null
+    }
+  },
+  "start_turn": 1,
+  "resumed_from": null,
+  "method": "Sequential simulation, no retries or rewritten outputs. Failed turns do not enter subsequent active model context."
+}

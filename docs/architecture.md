@@ -114,3 +114,23 @@ Arch-Router loading/inference. One request-scoped decision precedes the executor
 PlanCat is independent. Original routing inputs are private full-recording data, not ordinary live
 transport. Scores from historical classifiers remain readable metadata only.
 See [configuration](arch-router.md) and [measured verification](arch-router-verification.md).
+
+## Consumer-owned interaction modes (M4.8.3)
+
+An optional StudioInteraction adapter owns mode initialization, explicit customer controls,
+agent binding and a JSON-serializable view/setup schema. SessionService serializes controls
+and runs through the existing per-session lock. Default agent state hooks are no-ops;
+recording remains optional. Domain state uses existing metadata, cleaned before persistence.
+No new graph or database table is required. See [Negotiator Mode](negotiator-mode.md).
+
+## Structured action transport (M4.8.4)
+
+An optional pure ActionProtocol converts registered definitions into deterministic per-tool schema
+branches and static instructions. LiteLLM sends response_format with no native tools, validates a
+completed action and returns the same AgentResponse/ToolCallRequest contracts. LangGraph and
+ToolExecutor retain orchestration and side-effect boundaries. Normalized history is independent of
+wire strategy; private invocation records preserve actual prepared messages/schema/raw completion.
+
+A request-local blocked-tool list makes invalid_arguments non-retryable; successful calls remain
+repeatable. Engine automatic prefix caching is reused without application cache state. See
+[configuration](constrained-tool-calling.md) and [verification](m484-verification.md).

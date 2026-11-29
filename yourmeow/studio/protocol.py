@@ -6,7 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
 
 from ..core.config import InferenceOptions, ModelConfig
 
-LOCAL_PROVIDERS = {"mock", "ollama", "ollama_chat", "lmstudio", "lm_studio"}
+LOCAL_PROVIDERS = {"mock", "ollama", "ollama_chat", "lmstudio", "lm_studio", "mlxserve"}
 
 
 class PublicModel(BaseModel):
@@ -17,6 +17,7 @@ class PublicModel(BaseModel):
     temperature: float | None = Field(default=None, ge=0, allow_inf_nan=False)
     max_tokens: int | None = Field(default=None, gt=0)
     inference: InferenceOptions | None = None
+    tool_calling: Literal["native", "structured"] = "native"
 
     def validated(self) -> ModelConfig:
         return ModelConfig(**self.model_dump())
@@ -65,6 +66,8 @@ class Command(BaseModel):
 
 
 class Start(Command):
+    mode: str | None = Field(default=None, max_length=100)
+    setup: dict | None = None
     type: Literal["start_conversation"]
     agent_id: str = Field(min_length=1, max_length=100)
     recording_mode: Literal["off", "metadata", "full"] = "off"
@@ -90,14 +93,31 @@ class Cancel(Command):
     run_id: str = Field(min_length=1, max_length=100)
 
 
-client_command = TypeAdapter(Annotated[Start | Attach | Send | Cancel, Field(discriminator="type")])
+class InteractionCommand(Command):
+    type: Literal["interaction_action"]
+    conversation_id: str = Field(min_length=1, max_length=100)
+    action: str = Field(min_length=1, max_length=100)
+    payload: dict = Field(default_factory=dict)
+
+
+client_command = TypeAdapter(
+    Annotated[Start | Attach | Send | Cancel | InteractionCommand, Field(discriminator="type")]
+)
 
 
 class ServerMessage(BaseModel):
     """Transport envelope; event contains a privacy-filtered RuntimeEvent projection."""
 
     model_config = ConfigDict(extra="forbid")
-    type: Literal["conversation_created", "runtime_event", "run_cancelled", "run_failed", "error"]
+    type: Literal[
+        "conversation_created",
+        "interaction_state",
+        "runtime_event",
+        "run_cancelled",
+        "run_failed",
+        "error",
+    ]
+    interaction: dict | None = None
     conversation_id: str | None = None
     agent_id: str | None = None
     request_id: str | None = None

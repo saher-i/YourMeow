@@ -1,4 +1,29 @@
+export interface InteractionView {
+  mode: string;
+  expanded?: boolean;
+  private_label?: string;
+  placeholder?: string;
+  setup_action?: string;
+  setup_submit_label?: string;
+  summary_title?: string;
+  title?: string;
+  status?: string;
+  can_send: boolean;
+  user_label?: string;
+  plain_text?: boolean;
+  notice?: string;
+  setup_schema?: Record<string, unknown> | null;
+  setup_value?: Record<string, unknown>;
+  setup_format?: "form" | "json";
+  setup_example?: Record<string, unknown>;
+  fields?: Record<string, unknown>;
+  records?: Record<string, unknown>[];
+  records_title?: string;
+  summary?: Record<string, unknown> | null;
+  actions?: { id: string; label: string; confirm?: string }[];
+}
 export interface ModelSettings {
+  tool_calling?: "native" | "structured";
   provider: string;
   name: string;
   base_url: string | null;
@@ -79,6 +104,7 @@ export interface PlanningTrace {
   usage?: Usage | null;
 }
 export interface Agent {
+  modes?: { id: string; label: string }[];
   planner_models?: ModelSettings[];
   router_models?: ModelSettings[];
   planning?: PlanningSettings | null;
@@ -95,6 +121,8 @@ export interface ToolCall {
   arguments: Record<string, unknown>;
 }
 export interface ToolResult {
+  retryable?: boolean | null;
+  error_details?: unknown;
   tool_call_id: string;
   tool_name: string;
   success: boolean;
@@ -128,11 +156,13 @@ export interface RuntimeEvent {
 }
 export interface WireEvent {
   type:
+    | "interaction_state"
     | "conversation_created"
     | "runtime_event"
     | "run_cancelled"
     | "run_failed"
     | "error";
+  interaction?: InteractionView | null;
   conversation_id?: string;
   agent_id?: string;
   request_id?: string;
@@ -145,6 +175,8 @@ export interface WireEvent {
   event?: RuntimeEvent;
 }
 export interface ToolCardState {
+  retryable?: boolean | null;
+  errorDetails?: unknown;
   id: string;
   name: string;
   status: "Requested" | "Running" | "Completed" | "Failed" | "Interrupted";
@@ -160,6 +192,7 @@ export interface Turn {
     "queued" | "running" | "completed" | "failed" | "cancelled" | "interrupted";
   runId?: string;
   answer?: string;
+  draft?: string;
   error?: string;
   tools: Record<string, ToolCardState>;
   events: RuntimeEvent[];
@@ -173,6 +206,7 @@ export interface Turn {
   recordingStatus?: string;
 }
 export interface Conversation {
+  interaction?: InteractionView | null;
   id: string;
   agentId: string;
   title: string;
@@ -200,6 +234,7 @@ export interface SavedSession {
   status: string;
 }
 export interface SavedConversation {
+  interaction?: InteractionView | null;
   session: SavedSession;
   active: boolean;
   runs: {

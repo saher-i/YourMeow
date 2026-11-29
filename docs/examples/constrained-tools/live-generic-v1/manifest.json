@@ -1,0 +1,6 @@
+{
+  "synthetic_verification": true,
+  "database": "/var/folders/pl/vssd4n0j6q71jh2lqjdg9l4h0000gn/T/yourmeow-structured-09ytw_pp/verification.sqlite3",
+  "model": "qwen/qwen3.5-9b",
+  "method": "one sequential attempt per case, no silent retries"
+}

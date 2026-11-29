@@ -1,0 +1,32 @@
+[
+  {
+    "name": "json_grammar.zig",
+    "sha256": "cfdf376d3b1c4dc92f42e5a397f7f876f8628c1d9c9daf08c2f110766004006b",
+    "original_url": "https://github.com/ddalcu/mlx-serve/tree/v26.11.4/src/sdk/grammar",
+    "archived_copy": "/Users/kitty333/.yourmeow/diagnostics/mlxserve-20261128-source-snapshots/json_grammar.zig"
+  },
+  {
+    "name": "json_schema.zig",
+    "sha256": "8366c810df8bbb60aaeed0c7d32e607092cb247263390622f35dbe9943e003df",
+    "original_url": "https://github.com/ddalcu/mlx-serve/tree/v26.11.4/src/sdk/grammar",
+    "archived_copy": "/Users/kitty333/.yourmeow/diagnostics/mlxserve-20261128-source-snapshots/json_schema.zig"
+  },
+  {
+    "name": "json_schema-installed-tag.zig",
+    "sha256": "8366c810df8bbb60aaeed0c7d32e607092cb247263390622f35dbe9943e003df",
+    "original_url": "https://github.com/ddalcu/mlx-serve/tree/v26.11.4/src/sdk/grammar",
+    "archived_copy": "/Users/kitty333/.yourmeow/diagnostics/mlxserve-20261128-source-snapshots/json_schema-installed-tag.zig"
+  },
+  {
+    "name": "json_grammar-installed-tag.zig",
+    "sha256": "cfdf376d3b1c4dc92f42e5a397f7f876f8628c1d9c9daf08c2f110766004006b",
+    "original_url": "https://github.com/ddalcu/mlx-serve/tree/v26.11.4/src/sdk/grammar",
+    "archived_copy": "/Users/kitty333/.yourmeow/diagnostics/mlxserve-20261128-source-snapshots/json_grammar-installed-tag.zig"
+  },
+  {
+    "name": "test_json_schema_enforcement.sh",
+    "sha256": "080c7a8ec9cf6d5d2c501b0f8323b9a301859bc58f1e2d8b88ef4cd862219bec",
+    "original_url": "https://github.com/ddalcu/mlx-serve/tree/v26.11.4/src/sdk/grammar",
+    "archived_copy": "/Users/kitty333/.yourmeow/diagnostics/mlxserve-20261128-source-snapshots/test_json_schema_enforcement.sh"
+  }
+]

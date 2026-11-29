@@ -27,7 +27,13 @@ class UpdateSession(BaseModel):
 
 def public_event(record) -> dict:
     payload = dict(record.payload)
-    for key in ("model_input", "response", "tool_definitions", "request_provenance"):
+    for key in (
+        "model_input",
+        "response_schema",
+        "response",
+        "tool_definitions",
+        "request_provenance",
+    ):
         payload.pop(key, None)
     return payload
 
@@ -113,7 +119,18 @@ def routes(app: FastAPI, service: SessionService, registry: AgentRegistry, origi
             run = await repository().get("runs", turn.run_id)
             events = await all_records(repository(), "runtime_events", run.id)
             runs.append({"run": run, "events": [public_event(e) for e in events], "turn": turn})
-        return {"session": record, "runs": runs, "active": record.id in service.active}
+        extension = registry.agents.get(record.agent_id)
+        interaction = (
+            extension.interaction.view(record.metadata.get("interaction", {}))
+            if extension and extension.interaction
+            else None
+        )
+        return {
+            "session": record,
+            "runs": runs,
+            "active": record.id in service.active,
+            "interaction": interaction,
+        }
 
     @app.patch("/api/sessions/{session_id}")
     async def update(session_id: UUID, command: UpdateSession):

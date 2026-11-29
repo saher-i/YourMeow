@@ -199,6 +199,7 @@ class PreferenceService:
                 "source_invocation_id": invocation.id,
             },
             source_policy=source_policy,
+            response_schema=invocation.response_schema,
         )
 
     async def create_custom(
@@ -231,6 +232,7 @@ class PreferenceService:
         agent_version: str = "0.1.0",
         source_data: dict | None = None,
         source_policy: RecordingPolicy | None = None,
+        response_schema: dict | None = None,
     ) -> PreferenceExample:
         await self.start()
         dataset = await self.required("preference_datasets", dataset_id)
@@ -256,7 +258,8 @@ class PreferenceService:
             agent_version=agent_version,
             messages=messages,
             tools=tools,
-            context_fingerprint=context_fingerprint(messages, tools),
+            response_schema=response_schema,
+            context_fingerprint=context_fingerprint(messages, tools, response_schema),
             policy=policy,
             **(source_data or {"source": "custom"}),
         )
@@ -278,6 +281,8 @@ class PreferenceService:
         original_a: bool = False,
     ) -> PreferenceComparison:
         example = await self.required("preference_examples", example_id)
+        if example.response_schema is None and config_a.tool_calling != config_b.tool_calling:
+            raise ValueError("Preference candidates must use the same input protocol")
         if example.source == "recorded":
             await self.source(example.source_invocation_id)
         candidates = [

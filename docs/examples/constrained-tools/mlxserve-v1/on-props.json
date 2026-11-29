@@ -1,0 +1,65 @@
+{
+  "default_generation_settings": {
+    "model": "qwen3_5_moe",
+    "n_ctx": 17408
+  },
+  "total_slots": 1,
+  "model_info": {
+    "vocab_size": 248320,
+    "hidden_size": 4096,
+    "num_hidden_layers": 32,
+    "num_attention_heads": 16,
+    "num_key_value_heads": 4,
+    "head_dim": 256,
+    "quantization_bits": 4,
+    "quantization_group_size": 64,
+    "max_position_embeddings": 262144
+  },
+  "memory": {
+    "active_bytes": 5095184454,
+    "peak_bytes": 5798181788,
+    "available_bytes": 2192769024,
+    "max_safe_context": 17663,
+    "cache_bytes": 2330,
+    "weights_bytes": 5950221142,
+    "kv_cache_bytes": 0
+  },
+  "batching": {
+    "supported": true,
+    "reason": "ok",
+    "max_group": 32
+  },
+  "settings": {
+    "version": "26.11.4",
+    "engine": "mlx",
+    "kv_quant": "off",
+    "kv_attn_mode": "auto",
+    "decode_attn_quant": false,
+    "prefill_chunk": 8192,
+    "mtp": {
+      "loaded": false,
+      "default_on": false,
+      "acceptance": "exact",
+      "acceptance_param": null,
+      "greedy_tail": false,
+      "depth": 4,
+      "adaptive": true,
+      "max_ctx": 0
+    },
+    "drafter": "none",
+    "pld": {
+      "default_on": true,
+      "draft_len": 5,
+      "key_len": 3
+    },
+    "max_concurrent": 1,
+    "prefill_decode_share": 0.25,
+    "prefix_cache": {
+      "ram_enabled": true,
+      "mem_bytes": 1,
+      "disk_bytes": 0
+    }
+  },
+  "plugins": [],
+  "registry_generation": 6
+}

@@ -153,3 +153,22 @@ it("does not show a prior model turn’s token count as a cancelled run total", 
     "Unavailable",
   );
 });
+
+it("shows structured validation details and request-scoped non-retryability", () => {
+  render(
+    <ToolCard
+      tool={{
+        id: "bad",
+        name: "example",
+        status: "Failed",
+        error: "invalid_arguments",
+        retryable: false,
+        errorDetails: { issues: [{ path: ["amount"], rule: "type" }] },
+      }}
+    />,
+  );
+  expect(
+    screen.getByText("Non-retryable for this user request."),
+  ).toBeInTheDocument();
+  expect(screen.getByText(/"amount"/)).toBeInTheDocument();
+});

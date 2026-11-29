@@ -12,6 +12,7 @@ ENV_KEYS = {
     "gemini": "GEMINI_API_KEY",
 }
 LOCAL = {
+    "mlxserve": ("openai", "http://127.0.0.1:11234/v1"),
     "ollama": ("ollama_chat", "http://localhost:11434"),
     "ollama_chat": ("ollama_chat", "http://localhost:11434"),
     "lmstudio": ("lm_studio", "http://localhost:1234/v1"),
@@ -24,7 +25,7 @@ def resolve(config: ModelConfig) -> dict[str, Any]:
     if (
         config.inference
         and config.inference.thinking is not None
-        and provider not in ("lmstudio", "lm_studio")
+        and provider not in ("lmstudio", "lm_studio", "mlxserve")
     ):
         raise ConfigurationError("Thinking options are not verified for this provider")
     if not provider.replace("_", "").isalnum():
@@ -68,7 +69,9 @@ def resolve(config: ModelConfig) -> dict[str, Any]:
         if value is not None:
             result[param] = value
     if config.inference and config.inference.thinking:
-        result["extra_body"] = {
-            "reasoning_effort": "none" if config.inference.thinking == "off" else "high"
-        }
+        result["extra_body"] = (
+            {"enable_thinking": config.inference.thinking == "on"}
+            if provider == "mlxserve"
+            else {"reasoning_effort": "none" if config.inference.thinking == "off" else "high"}
+        )
     return result

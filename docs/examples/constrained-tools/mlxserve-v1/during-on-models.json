@@ -1,0 +1,185 @@
+{
+  "object": "list",
+  "data": [
+    {
+      "id": "lmstudio-community/Qwen3.5-9B-MLX-4bit",
+      "object": "model",
+      "created": 1795924268,
+      "owned_by": "mlx-serve",
+      "loaded": true,
+      "state": "ready",
+      "bytes_resident": 5950221142,
+      "bytes_on_disk": 5950221142,
+      "context_length": 17408,
+      "max_model_len": 17408,
+      "batched_decode": true,
+      "capabilities": [
+        "chat",
+        "tool_use",
+        "streaming",
+        "vision",
+        "reasoning",
+        "json_schema"
+      ],
+      "input_modalities": [
+        "text",
+        "image",
+        "video"
+      ],
+      "agent_budget": {
+        "context": 17408,
+        "output": 8704,
+        "compaction_reserve": 4352,
+        "too_small_for": {
+          "claude": 65536,
+          "opencode": 32768,
+          "opencode2": 32768
+        }
+      },
+      "engines": [
+        "mlx",
+        "ane"
+      ],
+      "meta": {
+        "architecture": "qwen3_5",
+        "engine": "mlx",
+        "vocab_size": 248320,
+        "hidden_size": 4096,
+        "num_layers": 32,
+        "quantization": "4-bit",
+        "context_length": 17408,
+        "model_max_tokens": 262144,
+        "embedding_max_length": null,
+        "is_moe": false,
+        "drafter_loaded": false,
+        "drafter_path": null,
+        "mtp_loaded": false,
+        "mtp_available": false,
+        "spec_exact": false,
+        "kv_quant": "off",
+        "gen_temperature": null,
+        "gen_top_p": 0.95,
+        "gen_top_k": 20
+      }
+    },
+    {
+      "id": "lmstudio-community/Ministral-3-3B-Instruct-2512-GGUF",
+      "object": "model",
+      "created": 0,
+      "owned_by": "mlx-serve",
+      "loaded": false,
+      "state": "unloaded",
+      "bytes_resident": 0,
+      "bytes_on_disk": 2146498240,
+      "context_length": 262144,
+      "max_model_len": 262144,
+      "capabilities": [
+        "chat",
+        "tool_use",
+        "streaming",
+        "json_schema"
+      ],
+      "input_modalities": [
+        "text"
+      ],
+      "agent_budget": {
+        "context": 262144,
+        "output": 65536,
+        "compaction_reserve": 20000,
+        "too_small_for": {}
+      },
+      "engines": [
+        "llama"
+      ],
+      "meta": {
+        "architecture": "gguf",
+        "engine": "gguf",
+        "context_length": 262144,
+        "model_max_tokens": 262144,
+        "bytes_on_disk": 2146498240
+      }
+    },
+    {
+      "id": "katanemo/Arch-Router-1.5B.gguf",
+      "object": "model",
+      "created": 0,
+      "owned_by": "mlx-serve",
+      "loaded": false,
+      "state": "unloaded",
+      "bytes_resident": 0,
+      "bytes_on_disk": 986047936,
+      "capabilities": [
+        "chat",
+        "tool_use",
+        "streaming",
+        "json_schema"
+      ],
+      "input_modalities": [
+        "text"
+      ],
+      "agent_budget": {
+        "context": 32768,
+        "output": 8192,
+        "compaction_reserve": 8192,
+        "too_small_for": {
+          "claude": 65536
+        }
+      },
+      "engines": [],
+      "meta": {
+        "architecture": "gguf",
+        "engine": "gguf",
+        "bytes_on_disk": 986047936
+      }
+    },
+    {
+      "id": "lmstudio-community/LFM2.5-1.2B-Instruct-MLX-8bit",
+      "object": "model",
+      "created": 0,
+      "owned_by": "mlx-serve",
+      "loaded": false,
+      "state": "unloaded",
+      "bytes_resident": 0,
+      "bytes_on_disk": 1243645837,
+      "context_length": 128000,
+      "max_model_len": 128000,
+      "capabilities": [
+        "chat",
+        "tool_use",
+        "streaming",
+        "json_schema"
+      ],
+      "input_modalities": [
+        "text"
+      ],
+      "agent_budget": {
+        "context": 128000,
+        "output": 64000,
+        "compaction_reserve": 20000,
+        "too_small_for": {}
+      },
+      "engines": [
+        "mlx"
+      ],
+      "meta": {
+        "architecture": "lfm2",
+        "engine": "mlx",
+        "vocab_size": 65536,
+        "hidden_size": 2048,
+        "num_layers": 16,
+        "quantization": "8-bit",
+        "context_length": 128000,
+        "model_max_tokens": 128000,
+        "is_moe": false,
+        "mtp_available": false,
+        "bytes_on_disk": 1243645837
+      }
+    }
+  ],
+  "machine": {
+    "os": "macos",
+    "model": "Mac17,2",
+    "free_mib": 2051,
+    "total_mib": 16384
+  }
+}

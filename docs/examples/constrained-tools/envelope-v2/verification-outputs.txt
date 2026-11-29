@@ -1,0 +1,71 @@
+envelope-tests313-final.log
+.....................................................s.................. [ 21%]
+........................................................................ [ 42%]
+........................................................................ [ 63%]
+........................................................................ [ 85%]
+..................................................                       [100%]
+337 passed, 1 skipped in 4.60s
+
+envelope-tests311-final.log
+.....................................................s.................. [ 21%]
+........................................................................ [ 42%]
+........................................................................ [ 63%]
+........................................................................ [ 85%]
+..................................................                       [100%]
+337 passed, 1 skipped in 6.73s
+
+envelope-base-final.log
+......ss...s.s.s.sss.ss.s.s.sss.s.s.sss..ss.................ss           [100%]
+38 passed, 41 skipped in 0.41s
+
+envelope-negocat-final2.log
+............................................                             [100%]
+44 passed in 3.03s
+
+envelope-frontend-final2.log
+
+ Test Files  9 passed (9)
+      Tests  61 passed (61)
+   Start at  20:06:25
+   Duration  3.44s (transform 705ms, setup 1.05s, import 1.21s, tests 3.71s, environment 5.44s)
+
+
+envelope-browser-final.log
+  ✓  12 e2e/router.spec.ts:2:1 › reasoning router decisions, optional plans, fallback, cancellation and history (1.3s)
+  ✓  13 e2e/sessions.spec.ts:2:1 › full recording survives reload, restores tool cards and traces, exports, renames and deletes (934ms)
+  ✓  14 e2e/sessions.spec.ts:73:1 › metadata recording is view-only on reload; temporary conversations are absent from storage (482ms)
+  ✓  15 e2e/structured.spec.ts:2:1 › structured strategy, tool correlation, historical schema and native switch preserve context (802ms)
+
+  15 passed (17.9s)
+
+envelope-build-frontend-final.log
+computing gzip size...
+dist/index.html                   0.45 kB │ gzip:   0.28 kB
+dist/assets/index-Cwd6uSJ0.css   45.31 kB │ gzip:   9.68 kB
+dist/assets/index-t1Jr5E56.js   499.07 kB │ gzip: 148.51 kB
+
+✓ built in 165ms
+
+envelope-build-framework-final.log
+adding 'yourmeow-0.1.0.dist-info/METADATA'
+adding 'yourmeow-0.1.0.dist-info/WHEEL'
+adding 'yourmeow-0.1.0.dist-info/top_level.txt'
+adding 'yourmeow-0.1.0.dist-info/RECORD'
+removing build/bdist.macosx-26.0-arm64/wheel
+Successfully built yourmeow-0.1.0.tar.gz and yourmeow-0.1.0-py3-none-any.whl
+
+envelope-build-consumer-final.log
+adding 'negocat-0.1.0.dist-info/METADATA'
+adding 'negocat-0.1.0.dist-info/WHEEL'
+adding 'negocat-0.1.0.dist-info/top_level.txt'
+adding 'negocat-0.1.0.dist-info/RECORD'
+removing build/bdist.macosx-26.0-arm64/wheel
+Successfully built negocat-0.1.0.tar.gz and negocat-0.1.0-py3-none-any.whl
+
+envelope-prettier-final.log
+
+> yourmeow-studio@0.1.0 format:check
+> prettier --check src e2e vite.config.ts playwright.config.ts tsconfig.json package.json index.html
+
+Checking formatting...
+All matched files use Prettier code style!

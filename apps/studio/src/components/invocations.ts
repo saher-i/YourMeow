@@ -23,6 +23,9 @@ export interface Invocation {
   messages?: InputMessage[] | null;
   tool_definitions?: unknown[] | null;
   response?: {
+    raw_content?: string | null;
+    structured_error?: string | null;
+    structured_error_details?: Record<string, unknown> | null;
     content: string;
     tool_calls: ToolCall[];
     finish_reason: string;
@@ -32,6 +35,7 @@ export interface Invocation {
   duration_seconds?: number | null;
   time_to_first_token_seconds?: number | null;
   prompt_fingerprint?: string | null;
+  response_schema?: Record<string, unknown> | null;
   request_provenance?: Record<string, unknown> | null;
   inference_metrics?: InferenceMetrics | null;
   error?: string | null;
@@ -112,13 +116,16 @@ export function invocationGroups(
             sequence: e.model_calls,
             provider: turn.model.provider,
             requested_model: turn.model.name,
-            status: done
-              ? "completed"
-              : failed?.type === "run_cancelled"
-                ? "cancelled"
-                : terminal
-                  ? turn.status
-                  : "running",
+            status:
+              failed?.error === "invalid_structured_action"
+                ? "failed"
+                : done
+                  ? "completed"
+                  : failed?.type === "run_cancelled"
+                    ? "cancelled"
+                    : terminal
+                      ? turn.status
+                      : "running",
             duration_seconds: done?.duration_seconds,
             usage: done?.usage,
             inference_metrics: done?.inference_metrics,
@@ -241,16 +248,22 @@ export function invocationGroups(
       if (final)
         transitions.push("run → END (successful finalization observed)");
       const count = invocation.response?.tool_calls.length ?? tools.length;
+      const completionError =
+        invocation.response?.structured_error ?? invocation.error;
+      if (completionError === "invalid_structured_action")
+        invocation = { ...invocation, status: "failed" };
       const outcome =
-        invocation.status !== "completed"
-          ? invocation.status
-          : count
-            ? count === 1
-              ? `Requested ${tools[0]?.tool_name ?? "one tool"}`
-              : `Requested ${count} tools`
-            : final
-              ? "Generated final response"
-              : "Completed model turn";
+        completionError === "invalid_structured_action"
+          ? "Structured action rejected · no tool executed by this invocation"
+          : invocation.status !== "completed"
+            ? invocation.status
+            : count
+              ? count === 1
+                ? `Requested ${tools[0]?.tool_name ?? "one tool"}`
+                : `Requested ${count} tools`
+              : final
+                ? "Generated final response"
+                : "Completed model turn";
       return { invocation, tools, transitions, outcome };
     });
 }

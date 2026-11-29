@@ -83,7 +83,10 @@ function InvocationCard({
             <summary>Input</summary>
             {i.messages == null ? (
               <p className="inspection-note">
-                Input content unavailable under this recording policy.
+                Input content unavailable under this recording policy. To debug
+                a new attempt, select New chat recording → Full · saved locally,
+                start a new chat, then reproduce once. This cannot recover data
+                from this run.
               </p>
             ) : (
               i.messages.map((message, n) => (
@@ -117,6 +120,12 @@ function InvocationCard({
               Prompt fingerprint: {i.prompt_fingerprint ?? "Unavailable"}
             </p>
           </details>
+          {i.response_schema && (
+            <details>
+              <summary>Structured action schema</summary>
+              <Json value={i.response_schema} />
+            </details>
+          )}
           <details>
             <summary>Tool definitions</summary>
             {i.tool_definitions == null ? (
@@ -129,6 +138,12 @@ function InvocationCard({
             <summary>Output</summary>
             {i.response ? (
               <>
+                {i.response.raw_content != null && (
+                  <details>
+                    <summary>Raw structured action</summary>
+                    <Json value={i.response.raw_content} />
+                  </details>
+                )}
                 <p className="invocation-text">
                   {i.response.content || "No assistant text."}
                 </p>
@@ -145,8 +160,9 @@ function InvocationCard({
               </>
             ) : (
               <p className="inspection-note">
-                No retained completed output. Provisional text is not a final
-                response.
+                No output retained for inspection. This does not establish that
+                the provider returned an empty response. Full recording is
+                required to inspect the raw structured action.
               </p>
             )}
             <p>
@@ -154,6 +170,22 @@ function InvocationCard({
               {i.finish_reason ?? i.response?.finish_reason ?? "Unavailable"}
             </p>
             {i.error && <p className="form-error">{i.error}</p>}
+            {i.response?.structured_error_details && (
+              <details>
+                <summary>Action validation details</summary>
+                <Json value={i.response.structured_error_details} />
+              </details>
+            )}
+            {(i.error === "invalid_structured_action" ||
+              i.response?.structured_error === "invalid_structured_action") && (
+              <p className="inspection-note">
+                The provider response was rejected by the action validator. With
+                Full recording, inspect Raw structured action, Structured action
+                schema, finish reason and token usage. Empty output, malformed
+                JSON, schema mismatch or an incomplete completion can cause
+                rejection; this error alone does not identify which.
+              </p>
+            )}
           </details>
           <details>
             <summary>Decision</summary>
