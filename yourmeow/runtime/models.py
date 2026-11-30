@@ -88,6 +88,7 @@ class RuntimeEvent(BaseModel):
         "tool_started",
         "tool_completed",
         "tool_failed",
+        "tool_response",
         "final_response",
         "run_completed",
         "run_failed",

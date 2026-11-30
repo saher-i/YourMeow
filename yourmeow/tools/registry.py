@@ -8,7 +8,7 @@ from typing import Any, get_type_hints
 from jsonschema import Draft202012Validator
 from pydantic import ConfigDict, create_model
 
-from ..core.models import ToolDefinition
+from ..core.models import ToolDefinition, ToolResult
 
 
 @dataclass(frozen=True)
@@ -16,6 +16,8 @@ class ExecutableTool:
     definition: ToolDefinition
     function: Callable[..., Any]
     timeout: float | None = None
+    # Trusted application callback; never a model-provided return-direct flag.
+    final_response: Callable[[ToolResult], str | None] | None = None
 
     def __post_init__(self) -> None:
         Draft202012Validator.check_schema(self.definition.input_schema)

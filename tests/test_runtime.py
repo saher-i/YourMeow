@@ -406,3 +406,63 @@ async def test_direct_executable_schema_and_argument_copy():
     request = ToolCallRequest(id="m", name="mutate", arguments={"data": {"value": 1}})
     result = await ToolExecutor(ToolRegistry([mutate])).execute(request)
     assert result.success and request.arguments == {"data": {"value": 1}}
+
+
+@pytest.mark.parametrize("streaming", [False, True])
+async def test_trusted_tool_final_response_skips_model(streaming):
+    from dataclasses import replace
+
+    direct = replace(add, final_response=lambda result: "Done.")
+    backend = Script([AgentResponse(content="", tool_calls=(call(),))])
+    runtime = LangGraphRuntime()
+    kwargs = {
+        "config": config(),
+        "backend": backend,
+        "messages": [Message(role="user", content="go")],
+        "tools": [direct],
+    }
+    if streaming:
+        events = [e async for e in runtime.stream(**kwargs)]
+        result = events[-1].result
+        assert sum(e.type == "tool_response" for e in events) == 1
+    else:
+        result = await runtime.run(**kwargs)
+    assert result.status == "completed"
+    assert result.response.content == "Done."
+    assert result.model_calls == result.tool_calls == 1
+    assert [m.role for m in result.messages] == ["user", "assistant", "tool", "assistant"]
+    assert len(backend.inputs) == 1
+
+
+@pytest.mark.parametrize("invalid", [True, False])
+async def test_tool_final_response_failure_or_decline_continues(invalid):
+    from dataclasses import replace
+
+    seen = []
+    direct = replace(add, final_response=lambda result: seen.append(result))
+    request = call(a="bad") if invalid else call()
+    backend = Script(
+        [AgentResponse(content="", tool_calls=(request,)), AgentResponse(content="Clarify.")]
+    )
+    result = await execute(backend, tools=[direct])
+    assert result.response.content == "Clarify."
+    assert result.model_calls == 2
+    assert len(seen) == (0 if invalid else 1)
+
+
+@pytest.mark.parametrize("failed_sibling", [False, True])
+async def test_batch_does_not_hide_failures_or_conflicting_replies(failed_sibling):
+    from dataclasses import replace
+
+    direct = replace(add, final_response=lambda result: "Done.")
+    second = call(ident="two", a="bad") if failed_sibling else call(ident="two", a=4)
+    backend = Script(
+        [
+            AgentResponse(content="", tool_calls=(call(), second)),
+            AgentResponse(content="Review results."),
+        ]
+    )
+    result = await execute(backend, tools=[direct])
+    assert result.response.content == "Review results."
+    assert result.model_calls == 2 and result.tool_calls == 2
+    assert len([m for m in result.messages if m.role == "tool"]) == 2

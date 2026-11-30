@@ -380,6 +380,7 @@ export function Trace({
     tool_requested: "Tool requested",
     tool_started: "Tool started",
     tool_completed: "Tool completed",
+    tool_response: "Final reply supplied by tool; skipped model synthesis",
     tool_failed: "Tool failed",
     final_response: "Final response",
     run_completed: "Run completed",

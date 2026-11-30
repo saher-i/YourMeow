@@ -1260,3 +1260,18 @@ completed in10.7–12.7ms with zero executor calls. A deliberately non-executing
 bypass rather than generating responses. Ten mixed-message fixtures, unreviewed text, revocation,
 conversation preservation and case/whitespace handling were checked deterministically. See
 [reviewed hold report](reviewed-hold-fast-path.md) and its retained raw observations.
+
+### Approval handoff without model synthesis
+
+Observed: a successful `recommend_for_customer_approval` was followed by a third model call
+(12.46s in the reported Studio trace) merely to paraphrase a hold message. The tool already knows
+that private approval is pending. NegoCat now supplies its reviewed representative message via an
+optional trusted `ExecutableTool.final_response` callback. YourMeow ends the existing graph after
+all batch results are recorded when exactly one callback supplies text and all tools succeeded.
+Failed tools, declined callbacks and conflicting terminal replies retain normal model handling.
+The callback is application configuration, excluded from model schemas; it does not interpret model
+reasoning, accept an offer or bypass validation. Original assistant/tool correlations and a final
+assistant history message remain intact; `tool_response` records why synthesis was skipped.
+Explicit approval is still required and no real account action is performed. Tests cover streaming,
+non-streaming, validation failure and normal continuation. This removes an avoidable invocation,
+not the separate model limitation where the agent fails to request approval at all.

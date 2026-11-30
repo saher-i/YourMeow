@@ -93,7 +93,11 @@ class LangGraphRuntime:
         graph.add_conditional_edges(
             "model", route, {"tools": "tools", "retry": "model", "end": END}
         )
-        graph.add_edge("tools", "model")
+        graph.add_conditional_edges(
+            "tools",
+            lambda state: "model" if state["status"] == "running" else "end",
+            {"model": "model", "end": END},
+        )
         return graph
 
     async def run(
@@ -483,6 +487,8 @@ class LangGraphRuntime:
             count = current["tool_calls"]
             blocked = set(current.get("blocked_tools", []))
             rejected_retry = False
+            direct_replies = []
+            all_successful = True
             for call in calls:
                 await publish(
                     event(
@@ -547,6 +553,38 @@ class LangGraphRuntime:
                     ),
                 ]
                 progress.update(messages=updated)
+                all_successful = all_successful and result.success
+                entry = registry.lookup(call.name)
+                if result.success and entry is not None and entry.final_response is not None:
+                    reply = entry.final_response(result)
+                    if reply is not None:
+                        if not isinstance(reply, str) or not reply.strip():
+                            raise ValueError("Tool final response must be nonempty text")
+                        direct_replies.append((call, reply))
+            # Finish only after the entire batch has results. Conflicting terminal
+            # replies or failed siblings require normal model/error handling.
+            if all_successful and len(direct_replies) == 1:
+                call, reply = direct_replies[0]
+                response = AgentResponse(content=reply)
+                updated.append(Message(role="assistant", content=reply))
+                await publish(
+                    event(
+                        "tool_response",
+                        {**current, "tool_calls": count},
+                        node="tools",
+                        tool_call_id=call.id,
+                        tool_name=call.name,
+                        response=response,
+                    ),
+                    writer,
+                )
+                return {
+                    "messages": updated,
+                    "tool_calls": count,
+                    "blocked_tools": sorted(blocked),
+                    "status": "completed",
+                    "response": response,
+                }
             return {
                 "messages": updated,
                 "tool_calls": count,
