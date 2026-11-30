@@ -1,0 +1,87 @@
+[
+  {
+    "input": "Please wait a moment while I check. The price is now $72.",
+    "lookup": {
+      "response": null,
+      "trace": {
+        "status": "miss",
+        "source": null,
+        "entry_id": null,
+        "reviewed_by": null,
+        "similarity": null,
+        "duration_seconds": 0.011634832713752985,
+        "embedding_seconds": 0.00907587492838502,
+        "index_seconds": 0.0016891248524188995,
+        "error": null
+      }
+    }
+  },
+  {
+    "input": "Please wait a moment while I check. Actually it is 24 months.",
+    "lookup": {
+      "response": null,
+      "trace": {
+        "status": "miss",
+        "source": null,
+        "entry_id": null,
+        "reviewed_by": null,
+        "similarity": null,
+        "duration_seconds": 0.008661458268761635,
+        "embedding_seconds": 0.0076374998316168785,
+        "index_seconds": 0.00023337500169873238,
+        "error": null
+      }
+    }
+  },
+  {
+    "input": "Please wait a moment while I check. Would you accept $65?",
+    "lookup": {
+      "response": null,
+      "trace": {
+        "status": "miss",
+        "source": null,
+        "entry_id": null,
+        "reviewed_by": null,
+        "similarity": null,
+        "duration_seconds": 0.00894270883873105,
+        "embedding_seconds": 0.007572792004793882,
+        "index_seconds": 0.0005874577909708023,
+        "error": null
+      }
+    }
+  },
+  {
+    "input": "Please wait a moment while I check?",
+    "lookup": {
+      "response": null,
+      "trace": {
+        "status": "shadow",
+        "source": null,
+        "entry_id": "negocat-reviewed-hold-v1-0",
+        "reviewed_by": null,
+        "similarity": 0.9597392362717327,
+        "duration_seconds": 0.006644667126238346,
+        "embedding_seconds": 0.006089208647608757,
+        "index_seconds": 0.00021183444187045097,
+        "error": null
+      }
+    }
+  },
+  {
+    "input": "Please stay on the line a little longer.",
+    "lookup": {
+      "response": null,
+      "trace": {
+        "status": "miss",
+        "source": null,
+        "entry_id": null,
+        "reviewed_by": null,
+        "similarity": null,
+        "duration_seconds": 0.0070359171368181705,
+        "embedding_seconds": 0.006014749873429537,
+        "index_seconds": 0.00020583439618349075,
+        "error": null
+      }
+    }
+  }
+]

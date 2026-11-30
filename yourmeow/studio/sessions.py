@@ -142,7 +142,7 @@ def routes(app: FastAPI, service: SessionService, registry: AgentRegistry, origi
         await session_exists(session_id)
         if str(session_id) in service.active:
             raise SessionBusy("Cancel the active run before deleting")
-        await repository().delete(str(session_id))
+        await service.delete(str(session_id))
         return Response(status_code=204)
 
     @app.get("/api/sessions/{session_id}/turns")

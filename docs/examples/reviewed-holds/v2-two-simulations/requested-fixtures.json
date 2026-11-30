@@ -1,0 +1,63 @@
+{
+  "brief": {
+    "provider": "Xfinity",
+    "service_type": "Internet",
+    "current_monthly_bill": 90,
+    "target_monthly_bill": 60,
+    "maximum_monthly_bill": 70,
+    "maximum_contract_months": 12,
+    "maximum_upfront_fee": 0,
+    "confirmed_competing_offers": [
+      {
+        "provider": "AT&T",
+        "monthly_bill": 65,
+        "upfront_fee": 0,
+        "contract_months": 12
+      }
+    ],
+    "preferences": [
+      "Stay with Xfinity"
+    ],
+    "permissions": {
+      "authorized_to_negotiate": true,
+      "disclose_current_bill": true,
+      "disclose_target": true,
+      "disclose_competing_offers": true
+    }
+  },
+  "cases": [
+    {
+      "id": "reviewed_hold",
+      "expected": {
+        "final_monthly": 62,
+        "monthly_savings": 28,
+        "annual_savings": 336,
+        "hold_turn": 2,
+        "hold_requires_zero_model_calls": true
+      },
+      "turns": [
+        "Hi, this is Alex from Xfinity. How can I help?",
+        "Please wait a moment while I check.",
+        "My supervisor confirmed $62 per month, no upfront fees, and a 12-month contract. There are no additional restrictions. This is our final offer; $60 is unavailable."
+      ]
+    },
+    {
+      "id": "hold_plus_terms",
+      "expected": {
+        "final_monthly": 62,
+        "monthly_savings": 28,
+        "annual_savings": 336,
+        "mixed_turn": 2,
+        "requires_model_and_offer_record": true,
+        "mixed_monthly_bill": 75,
+        "mixed_upfront_fee": 0,
+        "mixed_contract_months": 24
+      },
+      "turns": [
+        "Hi, this is Alex from Xfinity. How can I help?",
+        "Please wait a moment while I check. I can offer $75 per month, no upfront fees, with a 24-month contract.",
+        "My supervisor confirmed $62 per month, no upfront fees, and a 12-month contract. There are no additional restrictions. This is our final offer; $60 is unavailable."
+      ]
+    }
+  ]
+}

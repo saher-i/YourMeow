@@ -645,7 +645,9 @@ export function App() {
                       </span>
                       {agent?.name}
                       <span className="message-model">
-                        {turn.model.provider} · {turn.model.name}
+                        {turn.cache?.status === "hit"
+                          ? "CacheCat · reviewed reply"
+                          : `${turn.model.provider} · ${turn.model.name}`}
                       </span>
                     </div>
                     <div className="assistant-body">
@@ -679,6 +681,19 @@ export function App() {
                         Object.entries(turn.tools).map(([key, tool]) => (
                           <ToolCard key={key} tool={tool} />
                         ))
+                      )}
+                      {turn.acknowledgement && (
+                        <div className="spoken-acknowledgement">
+                          <small>Earlier acknowledgment</small>
+                          <div className="spoken-response">
+                            {turn.acknowledgement}
+                          </div>
+                        </div>
+                      )}
+                      {turn.cache?.status === "hit" && (
+                        <small className="inspection-note">
+                          CacheCat · reviewed reply · no model invocation
+                        </small>
                       )}
                       {interaction?.plain_text && turn.answer !== undefined && (
                         <div className="spoken-response">{turn.answer}</div>

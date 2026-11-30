@@ -1,0 +1,132 @@
+[
+  {
+    "text": "Hi, this is Alex from Xfinity. How can I help?",
+    "provisional_expected": "greeting",
+    "choice": {
+      "text": "Thanks for your time. One moment, please.",
+      "source": "semantic_catalog",
+      "category": "greeting",
+      "similarity": 0.8466091224491462,
+      "margin": 0.2416291072362804,
+      "selection_seconds": 0.00623275013640523,
+      "fallback_reason": null
+    }
+  },
+  {
+    "text": "I can offer $75 per month with no upfront fees, but it requires a 24-month contract.",
+    "provisional_expected": "offer",
+    "choice": {
+      "text": "Let me consider those terms for a moment.",
+      "source": "semantic_catalog",
+      "category": "offer",
+      "similarity": 0.7932555009647725,
+      "margin": 0.09845521700873472,
+      "selection_seconds": 0.007113459054380655,
+      "fallback_reason": null
+    }
+  },
+  {
+    "text": "Hmm, I can check. Just a minute.",
+    "provisional_expected": "hold",
+    "choice": {
+      "text": null,
+      "source": "semantic_catalog",
+      "category": "hold",
+      "similarity": 1.0,
+      "margin": 0.3275621962507571,
+      "selection_seconds": 0.0059041669592261314,
+      "fallback_reason": null
+    }
+  },
+  {
+    "text": "Please wait a moment while I check.",
+    "provisional_expected": "hold",
+    "choice": {
+      "text": null,
+      "source": "semantic_catalog",
+      "category": "hold",
+      "similarity": 0.8597943221929917,
+      "margin": 0.16799995960435998,
+      "selection_seconds": 0.005997458938509226,
+      "fallback_reason": null
+    }
+  },
+  {
+    "text": "I can do $70 per month for 12 months with a $20 activation fee.",
+    "provisional_expected": "offer",
+    "choice": {
+      "text": "Thanks\u2014let me look over those terms.",
+      "source": "semantic_catalog",
+      "category": "offer",
+      "similarity": 0.8334583572102071,
+      "margin": 0.07628508685546698,
+      "selection_seconds": 0.006120916921645403,
+      "fallback_reason": null
+    }
+  },
+  {
+    "text": "Okay, I can do $72 per month for 12 months with $0 fees.",
+    "provisional_expected": "offer",
+    "choice": {
+      "text": "Let me consider those terms for a moment.",
+      "source": "semantic_catalog",
+      "category": "offer",
+      "similarity": 0.7643169696707462,
+      "margin": 0.10422736981866021,
+      "selection_seconds": 0.005484583787620068,
+      "fallback_reason": null
+    }
+  },
+  {
+    "text": "Correction: I misread the contract. It is twelve months, not twenty-four.",
+    "provisional_expected": "correction",
+    "choice": {
+      "text": "Thanks for clarifying\u2014let me review that.",
+      "source": "semantic_catalog",
+      "category": "correction",
+      "similarity": 0.9098017524263019,
+      "margin": 0.19008790520044816,
+      "selection_seconds": 0.006813458167016506,
+      "fallback_reason": null
+    }
+  },
+  {
+    "text": "There are no promotions available and I cannot waive the fee.",
+    "provisional_expected": "objection",
+    "choice": {
+      "text": "Understood\u2014let me think that over.",
+      "source": "semantic_catalog",
+      "category": "objection",
+      "similarity": 1.0,
+      "margin": 0.29074502682788017,
+      "selection_seconds": 0.006050124764442444,
+      "fallback_reason": null
+    }
+  },
+  {
+    "text": "Thank you.",
+    "provisional_expected": "neutral",
+    "choice": {
+      "text": "Thanks for your time. One moment, please.",
+      "source": "semantic_catalog",
+      "category": "greeting",
+      "similarity": 0.7555986877459246,
+      "margin": 0.10363455914951203,
+      "selection_seconds": 0.007238541729748249,
+      "fallback_reason": null
+    }
+  },
+  {
+    "text": "My boss confirmed $62 per month for 12 months, no fees and no additional restrictions. This is the final offer.",
+    "provisional_expected": "offer",
+    "choice": {
+      "text": "Let me consider those terms for a moment.",
+      "source": "semantic_catalog",
+      "category": "offer",
+      "similarity": 0.8010714932151799,
+      "margin": 0.0730834802410173,
+      "selection_seconds": 0.007960665971040726,
+      "fallback_reason": null
+    }
+  }
+]

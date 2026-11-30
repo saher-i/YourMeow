@@ -1,0 +1,19 @@
+{
+  "simulations": 2,
+  "planned_turns": 6,
+  "actual_turns": 6,
+  "model": {
+    "provider": "mlxserve",
+    "name": "lmstudio-community/Qwen3.5-9B-MLX-4bit",
+    "base_url": "http://127.0.0.1:11234/v1",
+    "temperature": 0.0,
+    "max_tokens": 4096,
+    "request_timeout": 180.0,
+    "inference": {
+      "thinking": "off"
+    },
+    "tool_calling": "structured"
+  },
+  "synthetic_customer_approval": true,
+  "manual_retries": false
+}

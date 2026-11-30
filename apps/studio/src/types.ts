@@ -149,7 +149,28 @@ export interface Usage {
   completion_tokens: number | null;
   total_tokens: number | null;
 }
+export interface CacheTrace {
+  status: "hit" | "miss" | "shadow" | "error" | "ineligible";
+  source?: "exact" | "verified_alias" | null;
+  entry_id?: string | null;
+  reviewed_by?: string | null;
+  similarity?: number | null;
+  duration_seconds: number;
+  embedding_seconds?: number | null;
+  index_seconds?: number | null;
+  error?: string | null;
+}
 export interface RuntimeEvent {
+  cache?: CacheTrace | null;
+  acknowledgement?: string | null;
+  acknowledgement_details?: {
+    source: string;
+    category?: string | null;
+    similarity?: number | null;
+    margin?: number | null;
+    selection_seconds?: number;
+    fallback_reason?: string | null;
+  } | null;
   planning?: PlanningTrace | null;
   type: string;
   run_id: string;
@@ -206,6 +227,8 @@ export interface Turn {
     "queued" | "running" | "completed" | "failed" | "cancelled" | "interrupted";
   runId?: string;
   answer?: string;
+  acknowledgement?: string;
+  cache?: CacheTrace;
   draft?: string;
   error?: string;
   tools: Record<string, ToolCardState>;

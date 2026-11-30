@@ -2,13 +2,17 @@ import { useEffect, useState } from "react";
 import type { Turn } from "../types";
 
 export function executionStep(turn: Turn): string {
-  const e = turn.events.at(-1);
+  const e = turn.events
+    .filter((event) => !event.type.startsWith("acknowledgement"))
+    .at(-1);
   if (!e) return "Waiting to start…";
   if (e.type === "model_retry")
     return e.error === "model_timeout"
       ? "Retrying timed-out model call · same settings…"
       : "Retrying empty budget-exhausted response · same settings…";
   const call = Math.max(1, e.model_calls);
+  if (e.type === "cache_lookup")
+    return "Cache lookup finished · continuing execution…";
   if (e.type === "router_started") return "Routing reasoning mode…";
   if (e.type === "planner_started") return "Planning…";
   if (e.type === "tool_started")

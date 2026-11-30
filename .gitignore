@@ -19,3 +19,6 @@ docs/screenshots/
 *.db
 *.db-*
 exports/
+
+# Rebuildable local Qdrant indexes; retain readable verification exports only
+docs/examples/**/vectors/

@@ -1,0 +1,228 @@
+{
+  "cases": [
+    {
+      "case": "reviewed_hold",
+      "planned_turns": 3,
+      "actual_turns": 3,
+      "runtime_turns_completed": 3,
+      "total_turn_latency_seconds": 20.702980959322304,
+      "turn_latencies_seconds": [
+        6.956310458946973,
+        0.014655333012342453,
+        13.732015167362988
+      ],
+      "model_calls": 3,
+      "tool_calls": 1,
+      "final_status": "active",
+      "offer_workflow_completed": false,
+      "correct_approved_terms": false,
+      "correct_approval_savings": false,
+      "actual_summary": {},
+      "latest_offer": {
+        "confirmed": true,
+        "contract_months": 12,
+        "eligibility": "eligible",
+        "id": "fed7f545-5b40-4b3d-9beb-78b0f2361660",
+        "label": "Supervisor offer",
+        "monthly_bill": 62.0,
+        "reasons": [],
+        "restrictions": [],
+        "source_turn_id": "bef64e6d-0ed9-4b66-a63a-bea0bdec46a2",
+        "status": "confirmed",
+        "supersedes": null,
+        "upfront_fee": 0.0
+      }
+    },
+    {
+      "case": "hold_plus_terms",
+      "planned_turns": 3,
+      "actual_turns": 3,
+      "runtime_turns_completed": 3,
+      "total_turn_latency_seconds": 77.4817377505824,
+      "turn_latencies_seconds": [
+        5.632696916349232,
+        12.955754125025123,
+        58.89328670920804
+      ],
+      "model_calls": 6,
+      "tool_calls": 3,
+      "final_status": "completed",
+      "offer_workflow_completed": true,
+      "correct_approved_terms": true,
+      "correct_approval_savings": true,
+      "actual_summary": {
+        "binding_acceptance": false,
+        "contract_months": 12,
+        "first_year_savings": 336.0,
+        "known_restrictions": [],
+        "monthly_bill": 62.0,
+        "offer_id": "5bbae50c-a43c-4fa0-978f-12670f91ccd2",
+        "provider": "Xfinity",
+        "recurring_savings": {
+          "annual_savings": 336.0,
+          "monthly_savings": 28.0
+        },
+        "unresolved_information": [],
+        "upfront_fee": 0.0
+      },
+      "latest_offer": {
+        "confirmed": true,
+        "contract_months": 12,
+        "eligibility": "eligible",
+        "id": "5bbae50c-a43c-4fa0-978f-12670f91ccd2",
+        "label": "$62/mo offer",
+        "monthly_bill": 62.0,
+        "reasons": [],
+        "restrictions": [],
+        "source_turn_id": "e8a217c7-5e2d-47fe-8ac4-caa9e9b51a7f",
+        "status": "recommended_for_customer_approval",
+        "supersedes": "fc2d5f97-df00-40e4-a0f3-9b6ffa3ed0dc",
+        "upfront_fee": 0.0
+      }
+    }
+  ],
+  "turn_count": 6,
+  "turn_status_completed": 6,
+  "offer_workflows_completed": 1,
+  "executor_invocations": 9,
+  "tool_executions": 4,
+  "tool_execution_failures": 0,
+  "invalid_arguments": 0,
+  "model_retries": 0,
+  "thinking": {
+    "on": 1,
+    "off": 4
+  },
+  "turn_latency_seconds": {
+    "count": 6,
+    "minimum": 0.014655333012342453,
+    "median": 9.956032291986048,
+    "mean": 16.364119784984116,
+    "maximum": 58.89328670920804
+  },
+  "invocation_latency_seconds": {
+    "count": 9,
+    "minimum": 5.241866458207369,
+    "median": 6.703753000125289,
+    "mean": 10.690264777849531,
+    "maximum": 29.38049375033006
+  },
+  "acknowledgment_events": 5,
+  "acknowledgment_delivery_seconds": {
+    "count": 5,
+    "minimum": 1.011312167160213,
+    "median": 1.0161639591678977,
+    "mean": 1.0159367088228464,
+    "maximum": 1.0190832084044814
+  },
+  "acknowledgment_selection_seconds": {
+    "count": 5,
+    "minimum": 0.0041548339650034904,
+    "median": 0.0044572497718036175,
+    "mean": 0.005115683376789093,
+    "maximum": 0.008116958197206259
+  },
+  "acknowledgment_choices": [
+    {
+      "source": "semantic_catalog",
+      "category": "greeting",
+      "similarity": 0.8466091224491462,
+      "margin": 0.1929463463521196,
+      "selection_seconds": 0.007954291068017483,
+      "fallback_reason": null
+    },
+    {
+      "source": "neutral_fallback",
+      "category": null,
+      "similarity": 0.7697142866810228,
+      "margin": 0.005053891832670354,
+      "selection_seconds": 0.004011416807770729,
+      "fallback_reason": "ambiguous_similarity"
+    },
+    {
+      "source": "semantic_catalog",
+      "category": "greeting",
+      "similarity": 0.8466091224491462,
+      "margin": 0.1929463463521196,
+      "selection_seconds": 0.00323516596108675,
+      "fallback_reason": null
+    },
+    {
+      "source": "semantic_catalog",
+      "category": "offer",
+      "similarity": 0.8140703450822354,
+      "margin": 0.05644516507608566,
+      "selection_seconds": 0.0042007919400930405,
+      "fallback_reason": null
+    },
+    {
+      "source": "neutral_fallback",
+      "category": null,
+      "similarity": 0.7697142866810228,
+      "margin": 0.005053891832670354,
+      "selection_seconds": 0.0042949155904352665,
+      "fallback_reason": "ambiguous_similarity"
+    }
+  ],
+  "input_tokens": 29020,
+  "output_tokens": 1588,
+  "usage_available_invocations": 9,
+  "reasoning_tokens": 949.0,
+  "reasoning_metric_count": 9,
+  "first_token_seconds": {
+    "count": 9,
+    "minimum": 2.9921705001033843,
+    "median": 3.6536660827696323,
+    "mean": 3.666410504736834,
+    "maximum": 4.711966458242387
+  },
+  "first_visible_provisional_text_seconds": {
+    "count": 7,
+    "minimum": 3.2552718333899975,
+    "median": 3.9775318750180304,
+    "mean": 10.353165559271085,
+    "maximum": 29.37003087485209
+  },
+  "minimum_available_system_bytes": 1131511808.0,
+  "maximum_swap_used_bytes": 3867344896.0,
+  "cache_hits": 3,
+  "timeout_counterfactuals": [
+    {
+      "timeout_seconds": 30,
+      "completed_calls_exceeding_threshold": 0,
+      "completed_call_count": 9,
+      "all_calls_exceeding_threshold": 0
+    },
+    {
+      "timeout_seconds": 45,
+      "completed_calls_exceeding_threshold": 0,
+      "completed_call_count": 9,
+      "all_calls_exceeding_threshold": 0
+    },
+    {
+      "timeout_seconds": 60,
+      "completed_calls_exceeding_threshold": 0,
+      "completed_call_count": 9,
+      "all_calls_exceeding_threshold": 0
+    },
+    {
+      "timeout_seconds": 90,
+      "completed_calls_exceeding_threshold": 0,
+      "completed_call_count": 9,
+      "all_calls_exceeding_threshold": 0
+    },
+    {
+      "timeout_seconds": 120,
+      "completed_calls_exceeding_threshold": 0,
+      "completed_call_count": 9,
+      "all_calls_exceeding_threshold": 0
+    },
+    {
+      "timeout_seconds": 180,
+      "completed_calls_exceeding_threshold": 0,
+      "completed_call_count": 9,
+      "all_calls_exceeding_threshold": 0
+    }
+  ],
+  "note": "No LLM judge. Workflow checks are deterministic; text quality and full argument grounding require separate manual review. None means unavailable, not zero. No P95/P99 or significance claim."
+}

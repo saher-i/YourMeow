@@ -1,0 +1,36 @@
+Selected lines from the local server log during verification.
+[preflight] weights ~5.54 GB, available 2.45 GB
+Insufficient memory to load model: needs ~7.2 GB free (5.5 GB of weights plus headroom for warmup buffers and a baseline KV cache) but only 2.4 GB is available. Close other models/apps (or wait for a prior mlx-serve to fully exit) and retry; pass --skip-mem-preflight to override.
+[preflight] weights ~5.54 GB, available 4.76 GB
+Insufficient memory to load model: needs ~7.2 GB free (5.5 GB of weights plus headroom for warmup buffers and a baseline KV cache) but only 4.8 GB is available. Close other models/apps (or wait for a prior mlx-serve to fully exit) and retry; pass --skip-mem-preflight to override.
+[preflight] weights ~5.54 GB, available 4.92 GB
+Insufficient memory to load model: needs ~7.2 GB free (5.5 GB of weights plus headroom for warmup buffers and a baseline KV cache) but only 4.9 GB is available. Close other models/apps (or wait for a prior mlx-serve to fully exit) and retry; pass --skip-mem-preflight to override.
+[preflight] weights ~5.54 GB, available 3.06 GB
+Insufficient memory to load model: needs ~7.2 GB free (5.5 GB of weights plus headroom for warmup buffers and a baseline KV cache) but only 3.1 GB is available. Close other models/apps (or wait for a prior mlx-serve to fully exit) and retry; pass --skip-mem-preflight to override.
+[preflight] weights ~5.54 GB, available 3.08 GB
+Insufficient memory to load model: needs ~7.2 GB free (5.5 GB of weights plus headroom for warmup buffers and a baseline KV cache) but only 3.1 GB is available. Close other models/apps (or wait for a prior mlx-serve to fully exit) and retry; pass --skip-mem-preflight to override.
+[preflight] weights ~5.54 GB, available 5.27 GB
+Insufficient memory to load model: needs ~7.2 GB free (5.5 GB of weights plus headroom for warmup buffers and a baseline KV cache) but only 5.3 GB is available. Close other models/apps (or wait for a prior mlx-serve to fully exit) and retry; pass --skip-mem-preflight to override.
+[preflight] weights ~5.54 GB, available 8.41 GB
+gguf_init_from_reader: failed to read magic
+[registry] load failed for model id=katanemo/Arch-Router-1.5B.gguf: EngineOpenFailed
+gguf_init_from_reader: failed to read magic
+[registry] load failed for model id=katanemo/Arch-Router-1.5B.gguf: EngineOpenFailed
+[embed] pooling inferred from checkpoint name: cls
+[embed] pooling inferred from checkpoint name: cls
+[preflight] weights ~0.02 GB, available 8.03 GB
+[mlx] expected a non-empty mlx_array at /Users/runner/work/mlx-serve/mlx-serve/lib/mlxc-src/mlx/c/ops.cpp:2714
+[mlx] expected a non-empty mlx_array at /Users/runner/work/mlx-serve/mlx-serve/lib/mlxc-src/mlx/c/ops.cpp:2714
+[mlx] expected a non-empty mlx_array at /Users/runner/work/mlx-serve/mlx-serve/lib/mlxc-src/mlx/c/ops.cpp:2714
+[mlx] expected a non-empty mlx_array at /Users/runner/work/mlx-serve/mlx-serve/lib/mlxc-src/mlx/c/ops.cpp:2714
+[mlx] expected a non-empty mlx_array at /Users/runner/work/mlx-serve/mlx-serve/lib/mlxc-src/mlx/c/ops.cpp:2714
+[mlx] expected a non-empty mlx_array at /Users/runner/work/mlx-serve/mlx-serve/lib/mlxc-src/mlx/c/ops.cpp:2714
+[mlx] expected a non-empty mlx_array at /Users/runner/work/mlx-serve/mlx-serve/lib/mlxc-src/mlx/c/ops.cpp:2714
+[mlx] expected a non-empty mlx_array at /Users/runner/work/mlx-serve/mlx-serve/lib/mlxc-src/mlx/c/ops.cpp:2714
+[mlx] expected a non-empty mlx_array at /Users/runner/work/mlx-serve/mlx-serve/lib/mlxc-src/mlx/c/ops.cpp:2714
+[preflight] weights ~5.54 GB, available 6.66 GB
+Insufficient memory to load model: needs ~7.2 GB free (5.5 GB of weights plus headroom for warmup buffers and a baseline KV cache) but only 6.7 GB is available. Close other models/apps (or wait for a prior mlx-serve to fully exit) and retry; pass --skip-mem-preflight to override.
+[preflight] weights ~5.54 GB, available 6.69 GB
+Insufficient memory to load model: needs ~7.2 GB free (5.5 GB of weights plus headroom for warmup buffers and a baseline KV cache) but only 6.7 GB is available. Close other models/apps (or wait for a prior mlx-serve to fully exit) and retry; pass --skip-mem-preflight to override.
+
+Pinned source: https://github.com/ddalcu/mlx-serve/blob/v26.11.4/src/host/api/embeddings.zig

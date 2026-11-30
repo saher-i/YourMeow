@@ -128,6 +128,7 @@ test("mobile workspace drawer exposes registered agents and temporary conversati
     "Notebook",
     "Plan notebook",
     "Interactive notebook",
+    "Cache notebook",
   ]);
   await page.getByRole("button", { name: "New chat", exact: true }).click();
   await expect(page.locator(".sidebar-backdrop")).not.toBeVisible();

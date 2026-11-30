@@ -225,6 +225,9 @@ export function reducer(state: State, action: Action): State {
     turn.modelCalls = event.model_calls;
     turn.toolCalls = event.tool_calls;
     if (event.type !== "model_event") turn.events.push(event);
+    if (event.type === "acknowledgement" && event.acknowledgement)
+      turn.acknowledgement = event.acknowledgement;
+    if (event.cache) turn.cache = event.cache;
     if (
       [
         "model_started",

@@ -3,7 +3,7 @@
 import asyncio
 import json
 from collections.abc import Callable
-from contextlib import aclosing, asynccontextmanager
+from contextlib import AbstractAsyncContextManager, AsyncExitStack, aclosing, asynccontextmanager
 from dataclasses import dataclass
 from pathlib import Path
 from time import monotonic
@@ -57,6 +57,7 @@ class Studio:
         frontend_dir: str | Path | None = None,
         sessions: SessionService | None = None,
         preferences: PreferenceService | None = None,
+        resources: Callable[[], AbstractAsyncContextManager[None]] | None = None,
         allowed_origins: tuple[str, ...] = (
             "http://127.0.0.1:8000",
             "http://localhost:8000",
@@ -73,20 +74,23 @@ class Studio:
 
         @asynccontextmanager
         async def lifespan(app: FastAPI):
-            await self.sessions.start()
-            if self.preferences:
-                await self.preferences.start()
-            try:
-                yield
-            finally:
-                for task in [*self._tasks, *self._connections]:
-                    task.cancel()
-                await asyncio.gather(*self._tasks, *self._connections, return_exceptions=True)
+            async with AsyncExitStack() as stack:
+                if resources is not None:
+                    await stack.enter_async_context(resources())
+                await self.sessions.start()
+                if self.preferences:
+                    await self.preferences.start()
                 try:
-                    if self.preferences:
-                        await self.preferences.aclose()
+                    yield
                 finally:
-                    await self.sessions.aclose()
+                    for task in [*self._tasks, *self._connections]:
+                        task.cancel()
+                    await asyncio.gather(*self._tasks, *self._connections, return_exceptions=True)
+                    try:
+                        if self.preferences:
+                            await self.preferences.aclose()
+                    finally:
+                        await self.sessions.aclose()
 
         self.app = FastAPI(title="YourMeow Studio", lifespan=lifespan)
         self.app.add_middleware(

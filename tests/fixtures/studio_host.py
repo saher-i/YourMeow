@@ -3,6 +3,7 @@
 import asyncio
 import json
 import tempfile
+from contextlib import asynccontextmanager
 from pathlib import Path
 from uuid import uuid4
 
@@ -139,7 +140,31 @@ from yourmeow.sessions import SessionService
 from yourmeow.sessions.sqlite import SQLiteRepository
 
 _verification = tempfile.TemporaryDirectory(prefix="yourmeow-browser-")
+from yourmeow.cache import CacheCat, CacheEntry, CacheRequest, CacheStore
+from yourmeow.runtime.models import AcknowledgementConfig
+
+_cache = CacheCat(CacheStore(Path(_verification.name) / "cache.sqlite3"))
+
+
+@asynccontextmanager
+async def cache_resources():
+    await _cache.seed(
+        [
+            CacheEntry(
+                scope="browser-fixture-v1",
+                request="cached greeting fixture",
+                response="Reviewed cached hello.",
+                review_status="approved",
+                reviewed_by="synthetic_browser_fixture",
+                provenance="Deterministic UI fixture, not live model evidence.",
+            )
+        ]
+    )
+    yield
+
+
 studio = Studio(
+    resources=cache_resources,
     allowed_origins=("http://127.0.0.1:8001",),
     sessions=SessionService(SQLiteRepository(Path(_verification.name) / "sessions.sqlite3")),
 )
@@ -280,6 +305,39 @@ studio.register_agent(
         runtime=LangGraphRuntime(),
     ),
     interaction=WorkspaceExtension(),
+)
+
+
+class AcknowledgingBackend(BrowserBackend):
+    async def stream(self, **kwargs):
+        await asyncio.sleep(1.5)
+        yield StreamEvent(type="completed", response=AgentResponse(content="Final fixture answer."))
+
+
+async def fixture_acknowledgement(messages):
+    from yourmeow.acknowledgements import AcknowledgementChoice
+
+    return AcknowledgementChoice(
+        text="Let me review those terms.", source="fixture_catalog", category="offer"
+    )
+
+
+studio.register_agent(
+    agent_id="cache-notebook",
+    name="Cache notebook",
+    model=ModelConfig(provider="mock", name="browser-test"),
+    factory=lambda model: Notebook(
+        config=AgentConfig(name="Cache notebook", model=model),
+        backend=AcknowledgingBackend(),
+        runtime=LangGraphRuntime(
+            cache=_cache,
+            cache_request=lambda msgs: CacheRequest(
+                scope="browser-fixture-v1", text=msgs[-1].content
+            ),
+            acknowledgement=AcknowledgementConfig(text="Hmm, let me think.", delay_seconds=0.1),
+            acknowledgement_selector=fixture_acknowledgement,
+        ),
+    ),
 )
 
 

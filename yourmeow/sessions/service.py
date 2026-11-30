@@ -2,7 +2,7 @@
 
 import asyncio
 import os
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Awaitable, Callable, Sequence
 from contextlib import aclosing
 from dataclasses import dataclass, field
 from datetime import timedelta
@@ -27,7 +27,13 @@ class SessionHandle:
 
 
 class SessionService:
-    def __init__(self, repository: SessionRepository | None = None) -> None:
+    def __init__(
+        self,
+        repository: SessionRepository | None = None,
+        *,
+        deletion_hooks: Sequence[Callable[[str], Awaitable[None]]] = (),
+    ) -> None:
+        self.deletion_hooks = tuple(deletion_hooks)
         self.repository = repository
         self.active: set[str] = set()
         self.started = False
@@ -166,6 +172,19 @@ class SessionService:
         await self.repository.save(task)
         return task
 
+    async def delete(self, session_id: str) -> None:
+        """Remove consumer-derived data before deleting the authoritative source.
+
+        Failure aborts deletion so callers can retry cleanup; no raw content is
+        handed to hooks. All application deletion paths use this boundary.
+        """
+        if session_id in self.active:
+            raise SessionBusy("Cancel the active run before deleting")
+        for hook in self.deletion_hooks:
+            await hook(session_id)
+        if self.repository:
+            await self.repository.delete(session_id)
+
     async def cleanup(self, *, retention_days: int) -> int:
         if retention_days < 1:
             raise ValueError("Retention must be at least one day")
@@ -178,7 +197,7 @@ class SessionService:
             offset += len(batch)
         for session in sessions:
             if session.updated_at < cutoff and session.id not in self.active:
-                await self.repository.delete(session.id)
+                await self.delete(session.id)
                 removed += 1
         return removed
 

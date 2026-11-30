@@ -166,6 +166,7 @@ class SessionRecorder:
                         "duration_seconds",
                         "usage",
                         "inference_metrics",
+                        "cache",
                         "error",
                         "tool_call_id",
                         "tool_name",

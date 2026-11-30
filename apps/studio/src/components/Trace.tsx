@@ -657,6 +657,46 @@ export function Trace({
               </div>
             </details>
           )}
+          {turn.cache && (
+            <details className="inspection-section">
+              <summary>CacheCat · {turn.cache.status}</summary>
+              <p>
+                Lookup: {ms(turn.cache.duration_seconds)}. Source:{" "}
+                {turn.cache.source ?? "none"}.
+              </p>
+              <p>
+                Review provenance: {turn.cache.reviewed_by ?? "unavailable"}.
+              </p>
+              <p>
+                Embedding: {ms(turn.cache.embedding_seconds)}. Index:{" "}
+                {ms(turn.cache.index_seconds)}.
+              </p>
+              {turn.cache.similarity != null && (
+                <p>Similarity: {turn.cache.similarity} (not correctness).</p>
+              )}
+              {turn.cache.error && <p>{turn.cache.error}</p>}
+              <p>
+                Semantic shadow matches do not replace this response. Cache hits
+                create no model invocation or token usage.
+              </p>
+            </details>
+          )}
+          {turn.acknowledgement && (
+            <details className="inspection-section">
+              <summary>Delivered acknowledgment</summary>
+              <p>{turn.acknowledgement}</p>
+              {turn.events.find((e) => e.type === "acknowledgement")
+                ?.acknowledgement_details && (
+                <Json
+                  value={
+                    turn.events.find((e) => e.type === "acknowledgement")
+                      ?.acknowledgement_details
+                  }
+                />
+              )}
+              <p>Separate from final response and model token latency.</p>
+            </details>
+          )}
           <div className="trace-views">
             <button
               aria-pressed={view === "invocations"}
@@ -698,7 +738,9 @@ export function Trace({
                 ))
               ) : (
                 <p className="inspection-note">
-                  Waiting for a model invocation.
+                  {turn.cache?.status === "hit"
+                    ? "Reviewed cache reply; no model was invoked."
+                    : "Waiting for a model invocation."}
                 </p>
               )}
             </div>

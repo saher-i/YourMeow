@@ -1,7 +1,7 @@
 """Native StateGraph orchestration with isolated per-invocation closures."""
 
 import asyncio
-from collections.abc import AsyncIterator, Sequence
+from collections.abc import AsyncIterator, Awaitable, Callable, Sequence
 from contextlib import aclosing
 from copy import copy
 from time import monotonic
@@ -13,13 +13,22 @@ try:
     from langgraph.graph import END, START, StateGraph
 except ImportError:
     raise ImportError('Install orchestration: pip install "yourmeow[runtime]"') from None
+from ..acknowledgements import AcknowledgementChoice
+from ..cache import CacheCat, CacheRequest
 from ..core.config import AgentConfig, InferenceOptions
 from ..core.interfaces import ExecutionBackend
-from ..core.models import Message, ToolDefinition, ToolResult
+from ..core.models import AgentResponse, Message, ToolDefinition, ToolResult
 from ..llm.errors import RequestTimeoutError
 from ..planning import PlanCat, PlanningConfig, PlanningTrace, Router, RoutingTrace
 from ..tools import ExecutableTool, ToolExecutor, ToolRegistry
-from .models import AgentState, ExecutionContext, RunResult, RuntimeConfig, RuntimeEvent
+from .models import (
+    AcknowledgementConfig,
+    AgentState,
+    ExecutionContext,
+    RunResult,
+    RuntimeConfig,
+    RuntimeEvent,
+)
 
 
 class LangGraphRuntime:
@@ -30,8 +39,16 @@ class LangGraphRuntime:
         planner: PlanCat | None = None,
         planning: PlanningConfig | None = None,
         router: Router | None = None,
+        cache: CacheCat | None = None,
+        cache_request: Callable[[Sequence[Message]], CacheRequest | None] | None = None,
+        acknowledgement: AcknowledgementConfig | None = None,
+        acknowledgement_selector: Callable[[Sequence[Message]], Awaitable[AcknowledgementChoice]]
+        | None = None,
     ) -> None:
         self.config = config or RuntimeConfig()
+        self.cache, self.cache_request = cache, cache_request
+        self.acknowledgement = acknowledgement
+        self.acknowledgement_selector = acknowledgement_selector
         if planning and planning.enabled and planner is None:
             raise ValueError("Enabled planning requires a PlanCat backend")
         if (
@@ -124,7 +141,91 @@ class LangGraphRuntime:
             async for event in events:
                 yield event
 
-    async def _execute(
+    async def _execute(self, **kwargs) -> AsyncIterator[RuntimeEvent]:
+        """One delayed acknowledgement; core execution stays in one task/context."""
+        ack = self.acknowledgement if kwargs["streaming"] else None
+        if ack is None:
+            async with aclosing(self._execute_core(**kwargs)) as events:
+                async for item in events:
+                    yield item
+            return
+        queue = asyncio.Queue(maxsize=1)
+        ack_state = {"choice": AcknowledgementChoice(text=ack.text)}
+
+        async def produce():
+            try:
+                async with aclosing(self._execute_core(**kwargs, ack_state=ack_state)) as events:
+                    async for item in events:
+                        await queue.put(item)
+            except asyncio.CancelledError:
+                raise
+            except Exception as exc:  # noqa: BLE001 - propagate provider failures to consumer
+                await queue.put(exc)
+            finally:
+                # Wake a consumer even if the producer is cancelled while applying
+                # transport backpressure, outside the core generator's await.
+                if queue.empty():
+                    queue.put_nowait(None)
+
+        producer = asyncio.create_task(produce())
+        due = None
+        ack_started = monotonic()
+        last = None
+        try:
+            while True:
+                if producer.done() and queue.empty():
+                    producer.result()
+                    break
+                remaining = max(0, due - monotonic()) if ack and due is not None else None
+                try:
+                    item = (
+                        await asyncio.wait_for(queue.get(), timeout=remaining)
+                        if remaining is not None and queue.empty()
+                        else await queue.get()
+                    )
+                except TimeoutError:
+                    choice = ack_state["choice"]
+                    ack = None
+                    if choice.text is None:
+                        continue
+                    item = RuntimeEvent(
+                        type="acknowledgement",
+                        run_id=last.run_id,
+                        agent=last.agent,
+                        model_calls=last.model_calls,
+                        tool_calls=last.tool_calls,
+                        acknowledgement=choice.text,
+                        acknowledgement_details=choice.metadata(),
+                        duration_seconds=monotonic() - ack_started,
+                    )
+                    context = kwargs.get("context")
+                    if context is not None:
+                        await context.observer(item)
+                    ack = None
+                    yield item
+                    continue
+                if item is None:
+                    if producer.done():
+                        producer.result()
+                    break
+                if isinstance(item, Exception):
+                    raise item
+                last = item
+                if item.type == "run_started" and ack is not None:
+                    due = monotonic() + ack.delay_seconds
+                if item.type in ("final_response", "run_completed", "run_failed") or (
+                    item.model_event is not None
+                    and item.model_event.type == "text_delta"
+                    and item.model_event.delta.strip()
+                ):
+                    ack = None
+                yield item
+        finally:
+            if not producer.done():
+                producer.cancel()
+            await asyncio.gather(producer, return_exceptions=True)
+
+    async def _execute_core(
         self,
         *,
         config: AgentConfig,
@@ -133,6 +234,7 @@ class LangGraphRuntime:
         tools: Sequence[ExecutableTool | ToolDefinition],
         context: ExecutionContext | None = None,
         streaming: bool,
+        ack_state: dict | None = None,
     ) -> AsyncIterator[RuntimeEvent]:
         deadline = asyncio.get_running_loop().time() + self.config.max_execution_seconds
         run_id = context.run_id if context else str(uuid4())
@@ -456,6 +558,63 @@ class LangGraphRuntime:
         error = None
         try:
             async with asyncio.timeout_at(deadline):
+                if self.cache is not None and self.cache_request is not None:
+                    request = self.cache_request(messages)
+                    if request is not None:
+                        cached = await self.cache.lookup(request)
+                        yield await publish(
+                            event(
+                                "cache_lookup",
+                                state,
+                                cache=cached.trace,
+                                duration_seconds=cached.trace.duration_seconds,
+                            )
+                        )
+                        if cached.response is not None:
+                            response = AgentResponse(content=cached.response)
+                            result = RunResult(
+                                run_id=run_id,
+                                agent=config.name,
+                                status="completed",
+                                response=response,
+                                cache=cached.trace,
+                                messages=(
+                                    *messages,
+                                    Message(role="assistant", content=response.content),
+                                ),
+                            )
+                            yield await publish(
+                                event("final_response", state, result=result, cache=cached.trace)
+                            )
+                            yield await publish(
+                                event("run_completed", state, result=result, cache=cached.trace)
+                            )
+                            return
+                if ack_state is not None and self.acknowledgement_selector is not None:
+                    started_selection = monotonic()
+                    try:
+                        async with asyncio.timeout(0.15):
+                            ack_state["choice"] = AcknowledgementChoice.model_validate(
+                                await self.acknowledgement_selector(messages)
+                            )
+                    except asyncio.CancelledError:
+                        raise
+                    except Exception as exc:  # noqa: BLE001 - filler failure must not break a request
+                        ack_state["choice"] = ack_state["choice"].model_copy(
+                            update={
+                                "source": "neutral_fallback",
+                                "fallback_reason": type(exc).__name__,
+                                "selection_seconds": monotonic() - started_selection,
+                            }
+                        )
+                    yield await publish(
+                        event(
+                            "acknowledgement_prepared",
+                            state,
+                            acknowledgement_details=ack_state["choice"].metadata(),
+                            duration_seconds=monotonic() - started_selection,
+                        )
+                    )
                 if self.planning is not None:
                     options = self.planning
                     planning_trace = PlanningTrace(

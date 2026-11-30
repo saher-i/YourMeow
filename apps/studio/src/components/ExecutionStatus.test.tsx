@@ -27,3 +27,14 @@ describe("execution step", () => {
     );
   });
 });
+
+it("does not replace the execution stage with acknowledgment preparation", () => {
+  expect(
+    executionStep({
+      events: [
+        { type: "model_started", model_calls: 1 },
+        { type: "acknowledgement_prepared", model_calls: 1 },
+      ],
+    } as Turn),
+  ).toContain("Model call #1");
+});

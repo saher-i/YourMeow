@@ -8,6 +8,7 @@ from uuid import uuid4
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from ..cache.models import CacheTrace
 from ..core.config import AgentConfig
 from ..core.interfaces import ExecutionBackend
 from ..core.models import (
@@ -22,6 +23,12 @@ from ..core.models import (
 )
 from ..inference.models import InferenceMetrics
 from ..planning.models import PlanningTrace
+
+
+class AcknowledgementConfig(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+    text: str = Field(min_length=1, max_length=200)
+    delay_seconds: float = Field(default=1, gt=0, allow_inf_nan=False)
 
 
 class RuntimeConfig(BaseModel):
@@ -49,6 +56,7 @@ class AgentState(TypedDict, total=False):
 
 
 class RunResult(BaseModel):
+    cache: CacheTrace | None = None
     planning: PlanningTrace | None = None
     run_id: str
     agent: str
@@ -63,6 +71,9 @@ class RunResult(BaseModel):
 class RuntimeEvent(BaseModel):
     type: Literal[
         "run_started",
+        "cache_lookup",
+        "acknowledgement",
+        "acknowledgement_prepared",
         "router_started",
         "router_completed",
         "planning_disabled",
@@ -81,6 +92,9 @@ class RuntimeEvent(BaseModel):
         "run_completed",
         "run_failed",
     ]
+    cache: CacheTrace | None = None
+    acknowledgement: str | None = None
+    acknowledgement_details: dict | None = None
     planning: PlanningTrace | None = None
     model_config_snapshot: dict | None = None
     event_id: str = Field(default_factory=lambda: str(uuid4()))

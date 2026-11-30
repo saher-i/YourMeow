@@ -1,0 +1,125 @@
+{
+  "kind": "small_live_embedding_shadow_verification",
+  "model": "mlx-community/bge-small-en-v1.5-4bit",
+  "dimensions": 384,
+  "minimum_similarity": 0.9,
+  "semantic_serving": false,
+  "seed_count": 5,
+  "indexing_seconds": 0.37281029066070914,
+  "cases": [
+    {
+      "request": {
+        "text": "hmm i can check, just a min",
+        "scope": "negocat:neutral-v1:negotiator:5dd15439bb7f520aa37a4e9d3b898f948db2e1600360132da96f1afc6fd3ac15",
+        "history_messages": 0,
+        "allow_verification": false,
+        "source_session_id": null
+      },
+      "lookup": {
+        "response": "Sure, take your time.",
+        "trace": {
+          "status": "hit",
+          "source": "exact",
+          "entry_id": "negocat-neutral-v1-negotiator-1",
+          "reviewed_by": "bundled_developer_seed_v1",
+          "similarity": null,
+          "duration_seconds": 0.000296624843031168,
+          "embedding_seconds": null,
+          "index_seconds": null,
+          "error": null
+        }
+      },
+      "total_client_seconds": 0.000299875158816576,
+      "candidate_scores": [
+        [
+          "negocat-neutral-v1-negotiator-1",
+          1.0000000786078858
+        ],
+        [
+          "negocat-neutral-v1-negotiator-2",
+          0.7977992812873858
+        ],
+        [
+          "negocat-neutral-v1-negotiator-0",
+          0.7349602309466186
+        ]
+      ]
+    },
+    {
+      "request": {
+        "text": "Please wait a moment while I check.",
+        "scope": "negocat:neutral-v1:negotiator:5dd15439bb7f520aa37a4e9d3b898f948db2e1600360132da96f1afc6fd3ac15",
+        "history_messages": 0,
+        "allow_verification": false,
+        "source_session_id": null
+      },
+      "lookup": {
+        "response": null,
+        "trace": {
+          "status": "shadow",
+          "source": null,
+          "entry_id": "negocat-neutral-v1-negotiator-2",
+          "reviewed_by": null,
+          "similarity": 0.9175091838890164,
+          "duration_seconds": 0.003310041967779398,
+          "embedding_seconds": 0.002595625352114439,
+          "index_seconds": 0.0002243327908217907,
+          "error": null
+        }
+      },
+      "total_client_seconds": 0.0033141248859465122,
+      "candidate_scores": [
+        [
+          "negocat-neutral-v1-negotiator-2",
+          0.9175091838890164
+        ],
+        [
+          "negocat-neutral-v1-negotiator-1",
+          0.8107024859490649
+        ],
+        [
+          "negocat-neutral-v1-negotiator-0",
+          0.8096560805881949
+        ]
+      ]
+    },
+    {
+      "request": {
+        "text": "The offer is $72 for 24 months.",
+        "scope": "negocat:neutral-v1:negotiator:5dd15439bb7f520aa37a4e9d3b898f948db2e1600360132da96f1afc6fd3ac15",
+        "history_messages": 0,
+        "allow_verification": false,
+        "source_session_id": null
+      },
+      "lookup": {
+        "response": null,
+        "trace": {
+          "status": "miss",
+          "source": null,
+          "entry_id": null,
+          "reviewed_by": null,
+          "similarity": null,
+          "duration_seconds": 0.003372667357325554,
+          "embedding_seconds": 0.002530207857489586,
+          "index_seconds": 0.0001588338054716587,
+          "error": null
+        }
+      },
+      "total_client_seconds": 0.0033803749829530716,
+      "candidate_scores": [
+        [
+          "negocat-neutral-v1-negotiator-2",
+          0.5113773698266602
+        ],
+        [
+          "negocat-neutral-v1-negotiator-0",
+          0.5054962873856025
+        ],
+        [
+          "negocat-neutral-v1-negotiator-1",
+          0.500203642862058
+        ]
+      ]
+    }
+  ]
+}

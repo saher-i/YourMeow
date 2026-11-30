@@ -1,0 +1,38 @@
+[
+  {
+    "input": "Thank you.",
+    "choice": {
+      "text": null,
+      "source": "semantic_catalog",
+      "category": "courtesy",
+      "similarity": 1.0,
+      "margin": 0.24440131225407535,
+      "selection_seconds": 0.0065733748488128185,
+      "fallback_reason": null
+    }
+  },
+  {
+    "input": "Please wait a moment while I check.",
+    "choice": {
+      "text": null,
+      "source": "semantic_catalog",
+      "category": "hold",
+      "similarity": 0.8597943221929917,
+      "margin": 0.16799995960435998,
+      "selection_seconds": 0.006573833990842104,
+      "fallback_reason": null
+    }
+  },
+  {
+    "input": "Correction: it is twelve months, not twenty-four.",
+    "choice": {
+      "text": "Thanks for clarifying\u2014let me review that.",
+      "source": "semantic_catalog",
+      "category": "correction",
+      "similarity": 0.8001751839899741,
+      "margin": 0.10676976465102817,
+      "selection_seconds": 0.0064078751020133495,
+      "fallback_reason": null
+    }
+  }
+]

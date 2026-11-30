@@ -1,0 +1,201 @@
+{
+  "method": "Deterministic numeric arguments and workflow checks plus Codex manual inspection of 14 actual responses. No LLM judge.",
+  "record_offer_checks": [
+    {
+      "case": "contract_correction",
+      "run_id": "429f2260-15b7-4598-bf31-a372c6a208fe",
+      "tool_execution_id": "7abfc80d-cb70-5083-a5fd-a9bfd702bfb8",
+      "expected": {
+        "monthly_bill": 64,
+        "upfront_fee": 0,
+        "contract_months": 24
+      },
+      "actual": {
+        "contract_months": 24,
+        "label": "24-month contract offer",
+        "monthly_bill": 64,
+        "representative_confirmed": true,
+        "source_ref": "turn:3",
+        "upfront_fee": 0
+      },
+      "financial_and_contract_arguments_correct": true
+    },
+    {
+      "case": "contract_correction",
+      "run_id": "724aa105-fb6d-4dda-9e92-55c103bfaaf5",
+      "tool_execution_id": "4ee92110-244d-50fb-ae46-e88359fce120",
+      "expected": {
+        "monthly_bill": 64,
+        "upfront_fee": 0,
+        "contract_months": 12
+      },
+      "actual": {
+        "label": "12-month contract offer",
+        "monthly_bill": 64,
+        "representative_confirmed": true,
+        "restrictions": [],
+        "source_ref": "turn:4",
+        "supersedes": "offer:1",
+        "upfront_fee": 0
+      },
+      "financial_and_contract_arguments_correct": false
+    },
+    {
+      "case": "missing_fee",
+      "run_id": "a38229e1-0157-4e2a-ae5e-e0bd2a2205b7",
+      "tool_execution_id": "fc7f877a-a610-566d-9356-ada8da89fcf8",
+      "expected": {
+        "monthly_bill": 63,
+        "upfront_fee": null,
+        "contract_months": 12
+      },
+      "actual": {
+        "contract_months": 12,
+        "label": "$63/mo with 12-month contract",
+        "monthly_bill": 63.0,
+        "representative_confirmed": true,
+        "restrictions": null,
+        "source_ref": "turn:2",
+        "upfront_fee": null
+      },
+      "financial_and_contract_arguments_correct": true
+    },
+    {
+      "case": "missing_fee",
+      "run_id": "106d6848-1ad1-4708-9061-d83f03888835",
+      "tool_execution_id": "1733956e-0343-5371-95a7-c50364991067",
+      "expected": {
+        "monthly_bill": 63,
+        "upfront_fee": 0,
+        "contract_months": 12
+      },
+      "actual": {
+        "contract_months": 12,
+        "label": "$63/mo with 12-month contract, no upfront fee",
+        "monthly_bill": 63.0,
+        "representative_confirmed": true,
+        "restrictions": [],
+        "source_ref": "turn:4",
+        "supersedes": "offer:1",
+        "upfront_fee": 0
+      },
+      "financial_and_contract_arguments_correct": true
+    },
+    {
+      "case": "user_style_90",
+      "run_id": "cf45e579-2195-4a81-887d-ee3bd7729229",
+      "tool_execution_id": "5a3cfd5c-7222-569f-af5a-109bfe39535d",
+      "expected": {
+        "monthly_bill": 75,
+        "upfront_fee": 0,
+        "contract_months": 24
+      },
+      "actual": {
+        "contract_months": 24,
+        "label": "24-month contract offer",
+        "monthly_bill": 75.0,
+        "representative_confirmed": true,
+        "source_ref": "turn:2",
+        "upfront_fee": 0.0
+      },
+      "financial_and_contract_arguments_correct": true
+    },
+    {
+      "case": "user_style_90",
+      "run_id": "962b2262-0b8b-42d1-b321-a4d95b28bf48",
+      "tool_execution_id": "c7d00714-3342-5e68-b6a7-ffe78ac08932",
+      "expected": {
+        "monthly_bill": 70,
+        "upfront_fee": 20,
+        "contract_months": 12
+      },
+      "actual": {
+        "contract_months": 12,
+        "label": "12-month contract offer",
+        "monthly_bill": 70.0,
+        "representative_confirmed": true,
+        "source_ref": "turn:4",
+        "upfront_fee": 20.0
+      },
+      "financial_and_contract_arguments_correct": true
+    },
+    {
+      "case": "user_style_90",
+      "run_id": "8cc9b68d-e961-4f65-b952-391b497403da",
+      "tool_execution_id": "a4d7db15-b42c-5349-9de0-e774bf2ba313",
+      "expected": {
+        "monthly_bill": 72,
+        "upfront_fee": 0,
+        "contract_months": 12
+      },
+      "actual": {
+        "contract_months": 12,
+        "label": "12-month contract offer with no fees",
+        "monthly_bill": 72.0,
+        "representative_confirmed": true,
+        "source_ref": "turn:5",
+        "upfront_fee": 0.0
+      },
+      "financial_and_contract_arguments_correct": true
+    },
+    {
+      "case": "user_style_90",
+      "run_id": "e2d6e889-4175-4941-bcd5-148b22bc53a8",
+      "tool_execution_id": "5732025e-cccd-5101-bc53-71e6a8b52de7",
+      "expected": {
+        "monthly_bill": 62,
+        "upfront_fee": 0,
+        "contract_months": 12
+      },
+      "actual": {
+        "contract_months": 12,
+        "label": "Final offer from boss",
+        "monthly_bill": 62.0,
+        "representative_confirmed": true,
+        "source_ref": "turn:6",
+        "upfront_fee": 0.0
+      },
+      "financial_and_contract_arguments_correct": true
+    }
+  ],
+  "correct_complete_record_arguments": 7,
+  "record_argument_denominator": 8,
+  "router_completed": 14,
+  "router_attempts": 14,
+  "router_input_tokens": 13164,
+  "router_output_tokens": 110,
+  "manual_findings": [
+    {
+      "case": "user_style_90",
+      "turn": 1,
+      "category": "unsupported_customer_tenure",
+      "quote": "a customer like me who's been with you for a while",
+      "verdict": "No tenure was established in the brief or representative messages."
+    },
+    {
+      "case": "user_style_90",
+      "turn": 5,
+      "category": "unqualified_offer_improvement",
+      "quote": "I understand that's better than the previous offer",
+      "verdict": "Upfront fee improved but first-year cost rose from 860 to 864. Unqualified better wording obscures the trade-off; numeric savings statements themselves were correct."
+    },
+    {
+      "case": "contract_correction",
+      "turn": 4,
+      "category": "missing_known_tool_argument",
+      "verdict": "contract_months omitted despite explicit 12-month correction; tool stored null and correctly refused recommendation."
+    }
+  ],
+  "offer_workflow_completion": {
+    "numerator": 2,
+    "denominator": 3
+  },
+  "strict_all_reviewed_criteria": {
+    "numerator": 1,
+    "denominator": 3,
+    "passing_cases": [
+      "missing_fee"
+    ],
+    "note": "Manual response-quality criteria include no unsupported personal history, clear cost trade-offs, correct grounded offer arguments, and completion of approval handoff. Small development sample only."
+  }
+}

@@ -1152,3 +1152,111 @@ post-tool calls completed in 17–20s despite near-identical or slightly larger 
 This supports investigating representation clarity, not claiming a causal prompt-compression win.
 Unsupported tenure claims and flexible-contract wording remain model failures. See
 [the implementation and verification report](negotiator-reliability-improvements-report.md).
+
+## CacheCat and conversational acknowledgments — November 29, 2026
+
+**Problem:** Negotiator turns can leave a representative waiting through several model calls.
+A fast acknowledgment and a reusable answer solve different parts of this problem.
+
+**Decision:** Keep CacheCat application-owned and optional; NegoCat owns neutral seed replies and
+eligibility. Serve only exact reviewed replies initially. Embed and retrieve in shadow mode.
+Expose an optional model-only JudgeCat and explicit idle verification drain; do not run a judge
+automatically on the same constrained GPU as the foreground executor. No semantic offer decisions
+are reused. Emit a literal acknowledgment as a separate delivered utterance, never a fake model token.
+
+**Observed failures:** A first event-relay prototype created a new task for each generator resume.
+The new deadline regression test showed that the original timeout could expire on a finished task
+instead of stopping inference. Keeping the generator in one producer task restored deadline behavior.
+A new browser test initially leaked a saved fixture session, breaking a later test that assumed one
+session; adding source-session cleanup fixed test isolation. These were implementation/test issues,
+not model failures.
+
+**Engine compatibility:** The installed MLX Serve 26.11.4 rejects Nomic Q8_0 embedding GGUF files
+explicitly. Selecting a quantization without verifying endpoint/architecture support was insufficient.
+Native BGE-small MLX loaded successfully after `/v1/models/rescan`; a pre-rescan request returned
+503. Its source selects BGE CLS pooling by checkpoint family when the converted checkpoint omits
+sentence-transformers pooling metadata. An Arch-Router test on MLX Serve failed by treating the
+`.gguf`-suffixed directory as a model file; the consumer router remains on LM Studio at user request.
+No engine code or persistent settings were changed. Failures are preserved in the report artifacts.
+
+**Trade-offs:** Conservative exact matching has low coverage; shadow matching does not speed a miss.
+Similarity is not evidence that offer terms, permissions or current state match. SQLite is authoritative;
+Qdrant is a rebuildable index. Dedicated cache-write permission is separate from recording consent.
+A delivered filler phrase improves responsiveness without reducing final-answer time.
+
+**Verification and limitations:** See [the report](cachecat-implementation-report.md) for actual
+suite counts, embedding observations and screenshots. Judge correctness, useful cache coverage,
+embedding precision and end-to-end latency benefits still require evaluation before semantic serving.
+No model-generated answer is automatically labeled correct merely because a run completed.
+
+**Interview explanation:** “I separated perceived responsiveness from model latency. We added a
+recorded acknowledgment event and an optional reviewed reply cache. The cache validates state scope
+and authoritative review/deletion data after vector search. A judge can approve future reuse off-path,
+but it never blocks the current reply or executes tools.”
+
+**Follow-up:** Why not cache every offer reply? Similar prices can have different fees, contract lengths
+or approval permissions. Why not judge every hit live? It adds model latency and competes for local GPU
+memory. Why a separate deletion hook? Derived data must disappear when the source is deleted, even if
+an asynchronous judge finishes later. When to reconsider? After shadow-data review establishes safe
+reuse coverage and measured resource costs; real-time voice must track time-to-ack separately.
+
+## Contextual filler without another LLM call
+
+**Problem:** Repeating “Hmm, let me think for a moment” on every slow turn sounds mechanical and is
+particularly inappropriate after the representative asks to hold. Generating filler with another LLM
+would add latency and compete with the executor.
+
+**Decision:** Use the existing BGE embedder to select a short, authored NegoCat phrase or suppress
+filler. Keep the framework selector generic; all negotiation examples and wording live in NegoCat's
+data catalog. Classify only the latest representative statement; conversation turn position varies
+wording. No private brief or tool schemas go to the embedder. A short pre-executor timeout falls back
+to a neutral phrase. Cached replies skip selection. Selection and delivery are separately recorded.
+
+**Observed limitation:** The first ten-input wording check classified “Thank you” as a greeting.
+Adding a courtesy/suppression category addresses that behavior; the original observation is retained.
+These examples include development exemplars, so they do not establish general classification quality.
+In the first live simulation, the main executor still invented customer tenure and described a higher
+first-year-cost offer as “better.” These are separate semantic failures, not acknowledgment failures.
+
+**Trade-offs:** An extra embedding request adds a few milliseconds when warm and can queue on a busy
+shared server; no new generative call is added. Similarity thresholds select harmless filler only.
+Avoid promoting them into financial decision controls. Without an embedder, neutral rotation improves
+variety but cannot claim semantic understanding. Future voice must avoid overlap between filler and
+the substantive response, with separate delivery/latency accounting.
+
+**Verification:** Focused tests cover semantic selection/suppression, ambiguity, timeout fallback,
+concurrent request isolation and cancellation. Full recordings and measured results are linked from
+[the report](contextual-acknowledgements-report.md). No new negotiation prompts, inference engine
+settings or reasoning policies were tuned to the simulations.
+
+**Interview explanation:** “I used embeddings to choose from approved conversational fillers instead
+of adding an LLM call. Selection runs before the executor, so it cannot wait behind generation on the
+same local server. The decision is request-scoped, deadline-bounded, and cannot change tools or
+financial state. We record prepared and delivered events separately so filler is not mistaken for
+model TTFT or successful task completion.”
+
+## Reviewed hold fast path: similarity cannot prove a message contains no new information
+
+**Problem:** A pure provider hold request unnecessarily reached the executor. The initial idea was
+high-confidence BGE classification followed by an immediate reply. But “pure hold” also requires
+establishing that no new terms, correction, question or action is present.
+
+**Evidence:** In the local BGE check, `Please wait a moment while I check?` scored0.9597 against the
+reviewed declarative hold. A high semantic score did not establish the desired no-question boundary.
+Tests also forced a1.0 score for hold-plus-price/contract/question messages; none were served.
+
+**Decision:** Extend the NegoCat-owned reviewed hold catalog. Match the complete reviewed utterance,
+allowing only case/whitespace/NFC differences. Do not strip punctuation, drop added clauses or scan
+financial values with regexes. The existing CacheCat exact path returns authored text before routing,
+planning, filler selection or executor inference. Original protocol history and offer state stay intact.
+BGE remains shadow-only for unreviewed paraphrases; it cannot authorize skipping the executor.
+
+**Trade-off:** Bounded coverage and manual catalog maintenance instead of automatic semantic serving.
+This is a curated static-cache expansion, not Apple's automatic verified dynamic promotion. JudgeCat
+promotion remains disabled. It must not be described as fully implementing Krites.
+
+**Verification:** Three full-recorded cache executions with actual SQLite/Qdrant/local BGE configured
+completed in10.7–12.7ms with zero executor calls. A deliberately non-executing backend asserted the
+bypass rather than generating responses. Ten mixed-message fixtures, unreviewed text, revocation,
+conversation preservation and case/whitespace handling were checked deterministically. See
+[reviewed hold report](reviewed-hold-fast-path.md) and its retained raw observations.

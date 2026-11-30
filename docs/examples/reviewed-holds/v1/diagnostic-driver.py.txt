@@ -1,0 +1,50 @@
+import asyncio,json,time
+from contextlib import AsyncExitStack
+from pathlib import Path
+import httpx
+from qdrant_client import AsyncQdrantClient
+from yourmeow import AgentConfig,ModelConfig,MockBackend
+from yourmeow.cache import CacheCat,CacheStore,CacheRequest,LocalEmbedder
+from yourmeow.cache.qdrant import QdrantIndex
+from yourmeow.runtime.graph import LangGraphRuntime
+from yourmeow.sessions import SessionService,RecordingPolicy
+from yourmeow.sessions.sqlite import SQLiteRepository
+from yourmeow.sessions.export import export_session
+from negocat import NegoCat
+from negocat.cache import seed_entries,cache_scope,reviewed_hold_text
+from negocat.negotiation import NegotiationState
+class Never(MockBackend):
+    async def run(self,**kwargs): raise AssertionError('Unexpected executor inference')
+    async def stream(self,**kwargs):
+        raise AssertionError('Unexpected executor inference')
+        yield
+async def main():
+    output=Path('/Users/kitty333/Desktop/YourMeow/docs/examples/reviewed-holds/v1');output.mkdir(parents=True,exist_ok=False)
+    async with AsyncExitStack() as stack:
+        client=await stack.enter_async_context(httpx.AsyncClient(timeout=10))
+        embedder=LocalEmbedder(client,endpoint='http://127.0.0.1:11234/v1/embeddings',model='mlx-community/bge-small-en-v1.5-4bit')
+        await embedder.verify_model()
+        vectors=AsyncQdrantClient(path=str(output/'vectors'));stack.push_async_callback(vectors.close)
+        index=QdrantIndex(vectors,collection='reviewed-hold-bge-v1',dimensions=384);await index.initialize()
+        cache=CacheCat(CacheStore(output/'cache.sqlite3'),embedder=embedder,index=index)
+        await cache.seed(seed_entries());await cache.reindex()
+        state=NegotiationState();state.set_brief({'provider':'Xfinity','service_type':'Internet','current_monthly_bill':90,'target_monthly_bill':60,'maximum_monthly_bill':70,'maximum_contract_months':12,'maximum_upfront_fee':0,'permissions':{'authorized_to_negotiate':True}});state.control('start',{})
+        service=SessionService(SQLiteRepository(output/'sessions.sqlite3'));await service.start();stack.push_async_callback(service.aclose)
+        handle=await service.create('negocat','NegoCat',policy=RecordingPolicy(mode='full'))
+        agent=NegoCat(mode='negotiator',negotiation=state,backend=Never(),runtime=LangGraphRuntime(),cache=cache)
+        await service.update_metadata(handle,lambda metadata:{**metadata,'interaction':agent.get_session_state()})
+        rows=[]
+        for text in ['Please wait a moment while I check.','Hmm, I can check. Just a minute.','  PLEASE   wait a moment\nwhile I check.  ']:
+            before=time.monotonic();events=[event async for event in service.execution(handle,agent,text).stream()];result=events[-1].result
+            rows.append({'input':text,'elapsed_seconds':time.monotonic()-before,'result':result.model_dump(mode='json'),'event_types':[e.type for e in events]})
+            assert result.status=='completed' and result.model_calls==result.tool_calls==0
+            print(json.dumps({'input':text,'elapsed_seconds':rows[-1]['elapsed_seconds'],'response':result.response.content,'model_calls':result.model_calls}),flush=True)
+        (output/'hold-executions.json').write_text(json.dumps(rows,indent=2))
+        (output/'session.json').write_text(json.dumps(await export_session(service.repository,handle.session.id),indent=2))
+        mixed=[]
+        for text in ['Please wait a moment while I check. The price is now $72.','Please wait a moment while I check. Actually it is 24 months.','Please wait a moment while I check. Would you accept $65?','Please wait a moment while I check?','Please stay on the line a little longer.']:
+            result=await cache.lookup(CacheRequest(text=reviewed_hold_text(text),scope=cache_scope('negotiator')))
+            mixed.append({'input':text,'lookup':result.model_dump(mode='json')});assert result.response is None
+            print(json.dumps(mixed[-1]),flush=True)
+        (output/'non-serving-lookups.json').write_text(json.dumps(mixed,indent=2))
+asyncio.run(main())

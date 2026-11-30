@@ -1,0 +1,8 @@
+{
+  "status": "blocked",
+  "reason": "configured_executor_model_missing",
+  "expected_model": "lmstudio-community/Qwen3.5-9B-MLX-4bit",
+  "previous_folder_exists": false,
+  "executor_requests_sent": 0,
+  "domain_tools_executed": 0
+}

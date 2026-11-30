@@ -1,0 +1,20 @@
+{
+  "request": {
+    "model": "mlx-community/bge-small-en-v1.5-4bit",
+    "input": [
+      "Please hold while I check.",
+      "Just a moment, please.",
+      "The offer is $72 for 24 months."
+    ]
+  },
+  "status": 503,
+  "response": {
+    "error": {
+      "message": "No default model configured",
+      "type": "no_model",
+      "param": null,
+      "code": 503
+    }
+  },
+  "latency_seconds": 0.007292957976460457
+}

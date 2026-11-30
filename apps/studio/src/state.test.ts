@@ -302,3 +302,41 @@ it("keeps streaming drafts provisional, replaces on final and discards on failur
   state = event(state, { type: "model_started", model_calls: 2 });
   expect(state.conversations.c.turns[0].draft).toBeUndefined();
 });
+
+it("keeps delivered acknowledgment separate after cancellation and restores cache provenance", () => {
+  let state = event(setup(), {
+    type: "acknowledgement",
+    acknowledgement: "Hmm, let me think.",
+  });
+  expect(state.conversations.c.turns[0].answer).toBeUndefined();
+  state = reducer(state, {
+    type: "wire",
+    data: {
+      type: "run_cancelled",
+      conversation_id: "c",
+      request_id: "req",
+      run_id: "r",
+    },
+  });
+  expect(state.conversations.c.turns[0].acknowledgement).toBe(
+    "Hmm, let me think.",
+  );
+  let cached = event(setup(), {
+    type: "cache_lookup",
+    model_calls: 0,
+    cache: {
+      status: "hit",
+      source: "exact",
+      reviewed_by: "seed",
+      duration_seconds: 0.002,
+    },
+  });
+  cached = event(cached, {
+    type: "final_response",
+    model_calls: 0,
+    result: { status: "completed", response: { content: "Reviewed reply" } },
+  });
+  expect(cached.conversations.c.turns[0].cache?.source).toBe("exact");
+  expect(cached.conversations.c.turns[0].modelCalls).toBe(0);
+  expect(cached.conversations.c.turns[0].usage).toBeUndefined();
+});

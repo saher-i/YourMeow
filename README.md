@@ -343,3 +343,13 @@ The optional `mlxserve` provider reuses existing MLX files; native and LM Studio
 See [v2 verification and limitations](docs/structured-envelope-verification.md).
 
 Structured conversational text now [streams as a labelled provisional draft](docs/streaming-verification.md), while tool actions still wait for complete validation.
+
+### Reviewed response caching
+
+[CacheCat](docs/cachecat.md) provides opt-in exact reviewed replies, local Qdrant semantic
+shadow lookup, an optional off-path JudgeCat verifier, and separate delayed acknowledgment
+events. It reuses the existing runtime, recording and Studio trace. See the
+[implementation and verification report](docs/cachecat-implementation-report.md).
+
+[Contextual acknowledgments and three live simulations](docs/contextual-acknowledgements-report.md)
+document authored BGE-based filler selection, measured latency and remaining executor grounding failures.

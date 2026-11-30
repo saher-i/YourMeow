@@ -1,0 +1,406 @@
+{
+  "schema_version": "1.0",
+  "kind": "session",
+  "session": {
+    "schema_version": "1.0",
+    "id": "89bac9cc-f93c-4a78-81e6-1a3ddec6b669",
+    "agent_id": "negocat",
+    "agent_name": "NegoCat",
+    "title": "Untitled conversation",
+    "created_at": "2026-11-30T00:48:27.366119Z",
+    "updated_at": "2026-11-30T00:48:27.376470Z",
+    "status": "active",
+    "recording_mode": "full",
+    "policy": {
+      "mode": "full",
+      "patterns": [],
+      "sensitive_fields": [
+        "api_key",
+        "authorization",
+        "password",
+        "secret",
+        "access_token",
+        "refresh_token"
+      ]
+    },
+    "restorable": true,
+    "content_redacted": false,
+    "metadata": {
+      "interaction": {
+        "mode": "negotiator",
+        "state": {
+          "approval_confirmation": null,
+          "approved_offer": null,
+          "brief": {
+            "additional_context": "",
+            "confirmed_competing_offers": [],
+            "current_monthly_bill": 90.0,
+            "maximum_contract_months": 12,
+            "maximum_monthly_bill": 70.0,
+            "maximum_upfront_fee": 0.0,
+            "permissions": {
+              "authorized_to_negotiate": true,
+              "binding_acceptance_authorized": false,
+              "cancellation_threat_authorized": false,
+              "disclose_competing_offers": false,
+              "disclose_current_bill": true,
+              "disclose_maximum_price": false,
+              "disclose_target": true
+            },
+            "preferences": [
+              "Prefer to stay with Xfinity"
+            ],
+            "provider": "Xfinity",
+            "restrictions": [],
+            "service_type": "Internet",
+            "target_monthly_bill": 60.0
+          },
+          "customer_approval": false,
+          "offers": [],
+          "recommended_offer_id": null,
+          "rejected_recommendations": {},
+          "schema_version": "1.0",
+          "statements": [
+            {
+              "id": "0dd9c8e7-76c5-44fc-aaaa-a3d8f38ed3a1",
+              "speaker": "customer",
+              "text": "Customer supplied and reviewed a negotiation brief.",
+              "timestamp": "2026-11-30T00:48:26.319790Z"
+            },
+            {
+              "id": "f4ab8f9e-1919-4317-b95f-2708eba28172",
+              "speaker": "customer",
+              "text": "Customer control: start. Simulation only; no external action.",
+              "timestamp": "2026-11-30T00:48:26.319922Z"
+            },
+            {
+              "id": "887a32e9-91b9-4289-8eb0-7e5d29b69008",
+              "speaker": "provider_representative",
+              "text": "hmm i can check, just a min",
+              "timestamp": "2026-11-30T00:48:27.371292Z"
+            },
+            {
+              "id": "bc4c8b37-7623-4e74-95dc-92c2d838c2c8",
+              "speaker": "negocat",
+              "text": "Sure, take your time.",
+              "timestamp": "2026-11-30T00:48:27.376335Z"
+            }
+          ],
+          "status": "active",
+          "summary": null
+        }
+      }
+    }
+  },
+  "completeness": {
+    "restorable": true,
+    "redacted": false
+  },
+  "tasks": [],
+  "turns": [
+    {
+      "schema_version": "1.0",
+      "id": "f7c09b99-60d4-4766-9906-2b2c168485c1",
+      "session_id": "89bac9cc-f93c-4a78-81e6-1a3ddec6b669",
+      "task_id": null,
+      "run_id": "f82a8717-ed0e-466b-8779-1c98ff673b85",
+      "sequence": 1,
+      "user_message": "hmm i can check, just a min",
+      "final_response": {
+        "content": "Sure, take your time.",
+        "raw_content": null,
+        "structured_error": null,
+        "structured_error_details": null,
+        "finish_reason": "stop",
+        "tool_calls": [],
+        "usage": null,
+        "model": null,
+        "inference_metrics": null
+      },
+      "status": "completed",
+      "created_at": "2026-11-30T00:48:27.370392Z"
+    }
+  ],
+  "messages": [
+    {
+      "role": "user",
+      "content": "{\"speaker\": \"provider_representative\", \"source_turn_id\": \"887a32e9-91b9-4289-8eb0-7e5d29b69008\", \"source_ref\": \"turn:1\", \"text\": \"hmm i can check, just a min\"}",
+      "tool_calls": [],
+      "tool_call_id": null
+    },
+    {
+      "role": "assistant",
+      "content": "Sure, take your time.",
+      "tool_calls": [],
+      "tool_call_id": null
+    }
+  ],
+  "runs": [
+    {
+      "schema_version": "1.0",
+      "kind": "run",
+      "recording_mode": "full",
+      "completeness": {
+        "restorable": true,
+        "redacted": false,
+        "recording_status": "complete"
+      },
+      "run": {
+        "schema_version": "1.0",
+        "id": "f82a8717-ed0e-466b-8779-1c98ff673b85",
+        "planning": null,
+        "session_id": "89bac9cc-f93c-4a78-81e6-1a3ddec6b669",
+        "turn_id": "f7c09b99-60d4-4766-9906-2b2c168485c1",
+        "agent_id": "negocat",
+        "agent_version": "0.1.0",
+        "model_config_snapshot": {
+          "base_url": "http://127.0.0.1:11234/v1",
+          "inference": {
+            "thinking": "off"
+          },
+          "max_tokens": 4096,
+          "name": "lmstudio-community/Qwen3.5-9B-MLX-4bit",
+          "provider": "mlxserve",
+          "request_timeout": 180.0,
+          "temperature": 0.0,
+          "tool_calling": "structured"
+        },
+        "runtime_config": {
+          "max_empty_response_retries": 1,
+          "max_execution_seconds": 300.0,
+          "max_model_calls": 10,
+          "max_model_timeout_retries": 1,
+          "max_tool_calls": 20,
+          "max_tools_per_turn": 5,
+          "model_timeout_seconds": 90.0,
+          "tool_timeout_seconds": 10.0
+        },
+        "prompt_fingerprint": "418b78ccec0b6ce723333dcab48a908c022d8a4ab622b74e6fe71e5feb42ac15",
+        "tool_fingerprints": {
+          "calculate_savings": "fc1ea6bd9dc97f166f0597d64f4a8779f1f318167ac9b9b864f950fff8d2e68e",
+          "compare_offers": "df4cabb5983114aa781798344745673ad4967c1c312442d6d42fa2f248c64780",
+          "recommend_for_customer_approval": "0e7e3687e201c4d613225f00f9b75e3667ed8f6daf72631c92c92e85ccac9513",
+          "record_negotiation_offer": "b4d728202521095d9ad0bf6645a2374780128b1f504aec970566508ce96dca69"
+        },
+        "started_at": "2026-11-30T00:48:27.370377Z",
+        "finished_at": "2026-11-30T00:48:27.376455Z",
+        "status": "completed",
+        "model_calls": 0,
+        "tool_calls": 0,
+        "duration_seconds": 0.005189917050302029,
+        "usage": null,
+        "usage_complete": false,
+        "error": null,
+        "recording_status": "complete"
+      },
+      "model_invocations": [],
+      "tool_executions": [],
+      "runtime_events": [
+        {
+          "schema_version": "1.0",
+          "id": "47117e49-a411-4534-ab77-068b3d9b5950",
+          "run_id": "f82a8717-ed0e-466b-8779-1c98ff673b85",
+          "sequence": 1,
+          "type": "run_started",
+          "timestamp": "2026-11-30T00:48:27.373774Z",
+          "node": null,
+          "invocation_id": null,
+          "tool_execution_id": null,
+          "payload": {
+            "acknowledgement": null,
+            "agent": "NegoCat",
+            "cache": null,
+            "duration_seconds": null,
+            "error": null,
+            "event_id": "47117e49-a411-4534-ab77-068b3d9b5950",
+            "inference_metrics": null,
+            "model_calls": 0,
+            "model_config_snapshot": null,
+            "model_event": null,
+            "node": null,
+            "planning": null,
+            "provisional": false,
+            "run_id": "f82a8717-ed0e-466b-8779-1c98ff673b85",
+            "time_to_first_token_seconds": null,
+            "timestamp": "2026-11-30T00:48:27.373774Z",
+            "tool_call": null,
+            "tool_call_id": null,
+            "tool_calls": 0,
+            "tool_name": null,
+            "tool_result": null,
+            "type": "run_started",
+            "usage": null
+          }
+        },
+        {
+          "schema_version": "1.0",
+          "id": "5a2e23da-712c-4b25-b0b7-0a4cf07e5964",
+          "run_id": "f82a8717-ed0e-466b-8779-1c98ff673b85",
+          "sequence": 2,
+          "type": "cache_lookup",
+          "timestamp": "2026-11-30T00:48:27.374686Z",
+          "node": null,
+          "invocation_id": null,
+          "tool_execution_id": null,
+          "payload": {
+            "acknowledgement": null,
+            "agent": "NegoCat",
+            "cache": {
+              "duration_seconds": 0.0002926252782344818,
+              "embedding_seconds": null,
+              "entry_id": "negocat-neutral-v1-negotiator-1",
+              "error": null,
+              "index_seconds": null,
+              "reviewed_by": "bundled_developer_seed_v1",
+              "similarity": null,
+              "source": "exact",
+              "status": "hit"
+            },
+            "duration_seconds": 0.0002926252782344818,
+            "error": null,
+            "event_id": "5a2e23da-712c-4b25-b0b7-0a4cf07e5964",
+            "inference_metrics": null,
+            "model_calls": 0,
+            "model_config_snapshot": null,
+            "model_event": null,
+            "node": null,
+            "planning": null,
+            "provisional": false,
+            "run_id": "f82a8717-ed0e-466b-8779-1c98ff673b85",
+            "time_to_first_token_seconds": null,
+            "timestamp": "2026-11-30T00:48:27.374686Z",
+            "tool_call": null,
+            "tool_call_id": null,
+            "tool_calls": 0,
+            "tool_name": null,
+            "tool_result": null,
+            "type": "cache_lookup",
+            "usage": null
+          }
+        },
+        {
+          "schema_version": "1.0",
+          "id": "1cc7035c-f4a0-42d7-a18d-f04223e93172",
+          "run_id": "f82a8717-ed0e-466b-8779-1c98ff673b85",
+          "sequence": 3,
+          "type": "final_response",
+          "timestamp": "2026-11-30T00:48:27.375266Z",
+          "node": null,
+          "invocation_id": null,
+          "tool_execution_id": null,
+          "payload": {
+            "acknowledgement": null,
+            "agent": "NegoCat",
+            "cache": {
+              "duration_seconds": 0.0002926252782344818,
+              "embedding_seconds": null,
+              "entry_id": "negocat-neutral-v1-negotiator-1",
+              "error": null,
+              "index_seconds": null,
+              "reviewed_by": "bundled_developer_seed_v1",
+              "similarity": null,
+              "source": "exact",
+              "status": "hit"
+            },
+            "duration_seconds": null,
+            "error": null,
+            "event_id": "1cc7035c-f4a0-42d7-a18d-f04223e93172",
+            "inference_metrics": null,
+            "model_calls": 0,
+            "model_config_snapshot": null,
+            "model_event": null,
+            "node": null,
+            "planning": null,
+            "provisional": false,
+            "result": {
+              "error": null,
+              "response": {
+                "content": "Sure, take your time.",
+                "finish_reason": "stop",
+                "inference_metrics": null,
+                "model": null,
+                "raw_content": null,
+                "structured_error": null,
+                "structured_error_details": null,
+                "tool_calls": [],
+                "usage": null
+              },
+              "status": "completed"
+            },
+            "run_id": "f82a8717-ed0e-466b-8779-1c98ff673b85",
+            "time_to_first_token_seconds": null,
+            "timestamp": "2026-11-30T00:48:27.375266Z",
+            "tool_call": null,
+            "tool_call_id": null,
+            "tool_calls": 0,
+            "tool_name": null,
+            "tool_result": null,
+            "type": "final_response",
+            "usage": null
+          }
+        },
+        {
+          "schema_version": "1.0",
+          "id": "f53221d3-7d4c-4112-9d0a-7af3268ad73f",
+          "run_id": "f82a8717-ed0e-466b-8779-1c98ff673b85",
+          "sequence": 4,
+          "type": "run_completed",
+          "timestamp": "2026-11-30T00:48:27.375815Z",
+          "node": null,
+          "invocation_id": null,
+          "tool_execution_id": null,
+          "payload": {
+            "acknowledgement": null,
+            "agent": "NegoCat",
+            "cache": {
+              "duration_seconds": 0.0002926252782344818,
+              "embedding_seconds": null,
+              "entry_id": "negocat-neutral-v1-negotiator-1",
+              "error": null,
+              "index_seconds": null,
+              "reviewed_by": "bundled_developer_seed_v1",
+              "similarity": null,
+              "source": "exact",
+              "status": "hit"
+            },
+            "duration_seconds": null,
+            "error": null,
+            "event_id": "f53221d3-7d4c-4112-9d0a-7af3268ad73f",
+            "inference_metrics": null,
+            "model_calls": 0,
+            "model_config_snapshot": null,
+            "model_event": null,
+            "node": null,
+            "planning": null,
+            "provisional": false,
+            "result": {
+              "error": null,
+              "response": {
+                "content": "Sure, take your time.",
+                "finish_reason": "stop",
+                "inference_metrics": null,
+                "model": null,
+                "raw_content": null,
+                "structured_error": null,
+                "structured_error_details": null,
+                "tool_calls": [],
+                "usage": null
+              },
+              "status": "completed"
+            },
+            "run_id": "f82a8717-ed0e-466b-8779-1c98ff673b85",
+            "time_to_first_token_seconds": null,
+            "timestamp": "2026-11-30T00:48:27.375815Z",
+            "tool_call": null,
+            "tool_call_id": null,
+            "tool_calls": 0,
+            "tool_name": null,
+            "tool_result": null,
+            "type": "run_completed",
+            "usage": null
+          }
+        }
+      ]
+    }
+  ]
+}

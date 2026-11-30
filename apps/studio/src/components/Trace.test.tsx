@@ -404,3 +404,62 @@ it("identifies historical classifier records without offering a classifier backe
   fireEvent.click(await screen.findByText("Reasoning Router · completed"));
   expect(screen.getByText("Historical classifier")).toBeVisible();
 });
+
+it("shows cache provenance and acknowledgment without inventing invocations", () => {
+  render(
+    <Trace
+      turn={{
+        ...turn,
+        historical: false,
+        runId: undefined,
+        modelCalls: 0,
+        toolCalls: 0,
+        cache: {
+          status: "hit",
+          source: "exact",
+          reviewed_by: "bundled_seed",
+          duration_seconds: 0.002,
+        },
+        acknowledgement: "Hmm, let me think.",
+      }}
+      recordingMode="full"
+      onClose={() => {}}
+    />,
+  );
+  expect(screen.getByText("CacheCat · hit")).toBeInTheDocument();
+  expect(screen.getByText("Delivered acknowledgment")).toBeInTheDocument();
+  expect(
+    screen.getByText("Reviewed cache reply; no model was invoked."),
+  ).toBeInTheDocument();
+});
+
+it("keeps authored acknowledgment selection metadata distinct from model reasoning", () => {
+  render(
+    <Trace
+      recordingMode="full"
+      onClose={() => {}}
+      turn={{
+        ...turn,
+        historical: false,
+        runId: undefined,
+        acknowledgement: "Let me review those terms.",
+        events: [
+          {
+            type: "acknowledgement",
+            run_id: "run",
+            agent: "Example",
+            node: null,
+            model_calls: 1,
+            tool_calls: 0,
+            acknowledgement_details: {
+              source: "semantic_catalog",
+              category: "offer",
+              selection_seconds: 0.005,
+            },
+          },
+        ],
+      }}
+    />,
+  );
+  expect(screen.getByText(/semantic_catalog/)).toBeInTheDocument();
+});
