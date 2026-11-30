@@ -1,355 +1,244 @@
 # YourMeow
 
-> Current routing: [Arch-Router through LM Studio](docs/arch-router.md). Earlier classifier defaults below are historical.
 The Meow for your own Cat.
 
-A model-agnostic framework for specialized voice agents. M1 provides configuration,
-a base agent and replaceable asynchronous execution with an explicit offline mock.
-Python 3.11+ is required. Pydantic v2 is the only runtime dependency.
+A model-agnostic Python framework for specialized agents: model connectors, validated tool
+execution, local Studio, sessions, invocation inspection, preference collection and optional
+reasoning/planning components. **Voice is the next proposed capability; it is not implemented yet.**
 
-```sh
-python -m venv .venv
+Python 3.11+; the base install depends only on Pydantic. Inference, LangGraph, Studio, SQLite,
+profiling and Qdrant integrations are optional. NegoCat is the first independent consumer.
+
+## Current state
+
+| Capability | Implemented behavior |
+|---|---|
+| Agent foundation | Typed configuration, injected backends, explicit mock execution, caller-supplied history |
+| Model connector | LiteLLM, streaming and non-streaming calls, local/cloud provider abstraction, normalized tool calls and usage |
+| Agent runtime | Existing LangGraph model/tool loop, strict argument validation, sequential tools, deadlines, cancellation and execution limits |
+| Tool calling | Native strategy or optional structured JSON action adapter; exact argument schemas are enforced locally without coercion |
+| Studio | Monochrome chat UI, configurable model availability, request settings, live events and historical invocation inspection |
+| Sessions | Opt-in memory/SQLite persistence, full/metadata/off policies, context restoration, exports and read-only replay |
+| Preference Lab | Identical-context model-only candidates, blind human labels, provenance and revision controls, native and eligible DPO-oriented exports |
+| Inference profiling | Client timing, available provider metrics, token usage, optional memory sampling and reproducible benchmark artifacts |
+| Adaptive reasoning | Optional once-per-request router; explicit ON/OFF overrides; request-scoped decisions and conservative failure fallback |
+| PlanCat | Optional independent upfront advisory planner; no domain tools and no replacement execution loop |
+| CacheCat | Reviewed exact replies, optional local embeddings/Qdrant shadow lookup, optional explicitly drained JudgeCat verifier |
+| Acknowledgments | Separate delayed authored utterances with optional semantic catalog selection and recorded provenance |
+| Tool-supplied final replies | Trusted application callback can end a successful tool batch without another model invocation |
+
+**Runtime completion is not proof of task success.** Models can select unsupported arguments,
+misread tool results, make arithmetic claims incorrectly or omit a workflow step. Tests and recorded
+live failures are documented separately; prompting and JSON validation do not establish semantic grounding.
+
+## Architecture
+
+```mermaid
+flowchart TD
+    C[Consumer agent: prompts, tools, policies] --> A[YourMeow agent facade]
+    S[Studio / Python application] --> A
+    A --> R[Optional LangGraph runtime]
+    R --> P[Optional cache / reasoning router / planner]
+    P --> M[Existing model and tool loop]
+    M --> B[ExecutionBackend / LiteLLM]
+    M --> T[Tool registry / validation / execution]
+    R --> E[Runtime events / optional SessionRecorder]
+    E --> D[Studio inspection / SQLite / exports]
+    D --> L[Preference Lab: model-only candidates and labels]
+```
+
+The backend performs model invocations; the runtime orchestrates tools. Studio presents and transports
+execution events rather than running a second agent loop. Credentials and executable functions do not
+belong in serialized execution state. Consumers depend on YourMeow; YourMeow never depends on NegoCat.
+
+## Install and quick start
+
+Base/mock development:
+
+```bash
+python3.13 -m venv .venv
 source .venv/bin/activate
-pip install -e ".[dev]"
+python -m pip install -e '.[dev]'
 python examples/minimal_agent.py
-pytest
-ruff check .
-ruff format --check .
-python -m build
 ```
 
-```python
-from yourmeow import YourMeow, AgentConfig, ModelConfig, MockBackend
+Full local development stack, including optional embedded Qdrant support:
 
-
-class MyCat(YourMeow):
-    def get_system_prompt(self) -> str:
-        return "You help developers understand projects."
-
-
-agent = MyCat(
-    config=AgentConfig(name="MyCat", model=ModelConfig(provider="mock", name="echo")),
-    backend=MockBackend(),
-)
-# Inside an async function:
-# async with agent:
-#     response = await agent.run("Hello")
-#     async for event in agent.stream("Hello"):
-#         print(event.delta, end="")
-```
-
-Override get_tools() to return ToolDefinition objects with JSON input schemas.
-Public exports: YourMeow, AgentConfig, ModelConfig, Message, AgentResponse,
-StreamEvent, ToolDefinition, ExecutionBackend, MockBackend.
-Configuration validates at construction and rejects unknown fields. Subclass the
-configuration models to add explicit settings. M2 adds an excluded SecretStr credential field and opt-in metadata logging; never put credentials in base URLs.
-
-Each call is stateless. Streams emit text_delta events followed by one completed
-event containing AgentResponse. Exceptions propagate. Backends are borrowed unless
-owns_backend=True transfers cleanup responsibility. Close after active calls finish;
-use contextlib.aclosing when abandoning a stream early.
-
-Future milestones add LiteLLM, LangGraph, voice, tools, retrieval, sessions,
-observability, a dashboard, MeowEval and downstream training workflows. None are
-implemented in M1. Local builds only; no publishing automation.
-See [architecture](docs/architecture.md).
-
-## M2: LiteLLM connector
-
-Use Python 3.13 for development (verified: 3.13.12, LiteLLM 1.106.12).
-The tested optional constraint is `litellm>=1.106.3,<1.107`.
-
-```sh
-python3.13 -m venv .venv
-source .venv/bin/activate
-pip install -e '.[llm,dev]'
-```
-
-```python
-from yourmeow import YourMeow, AgentConfig, ModelConfig, Message
-from yourmeow.backends.litellm import LiteLLMBackend
-
-agent = YourMeow(
-    config=AgentConfig(
-        name="Helper", model=ModelConfig(provider="ollama", name="qwen3:8b", request_timeout=120)
-    ),
-    backend=LiteLLMBackend(),
-    owns_backend=True,
-)
-# In an async function:
-# async with agent:
-#     response = await agent.run("Hello", history=[Message(role="user", content="Earlier")])
-#     async for event in agent.stream("Continue"):
-#         if event.type == "text_delta":
-#             print(event.delta, end="")
-```
-
-| Configuration provider | LiteLLM route | Default endpoint / credential |
-| --- | --- | --- |
-| ollama, ollama_chat | ollama_chat/model | http://localhost:11434 |
-| lmstudio, lm_studio | lm_studio/model | http://localhost:1234/v1 |
-| openai | openai/model | OPENAI_API_KEY |
-| anthropic | anthropic/model | ANTHROPIC_API_KEY |
-| gemini | gemini/model | GEMINI_API_KEY |
-| Other LiteLLM provider ID | provider/model | LiteLLM provider-specific credentials |
-
-Set `base_url` for custom endpoints. Model names may include the matching provider
-prefix; do not use a conflicting provider prefix. Repository/model IDs containing
-slashes are preserved. Other provider IDs are passed to LiteLLM for validation.
-There is no automatic model or provider fallback.
-
-Credentials can be passed as `ModelConfig(api_key=...)`; this field is SecretStr,
-excluded from repr and serialization. Default cloud providers resolve the listed
-environment variable without changing the environment. Local credentials are isolated;
-a placeholder is used only for local routes. Base URLs reject userinfo and queries.
-Do not put secrets in model identifiers, agent names, or endpoint paths.
-LiteLLM's own application-wide callbacks/debug settings remain application-owned;
-never enable payload logging for sensitive workloads.
-
-`AgentResponse` adds `tool_calls`, `usage`, and `model`. ToolCallRequest carries ID,
-name and validated JSON-object arguments. Invalid arguments raise
-MalformedToolArgumentsError; no tools execute. TokenUsage fields remain None if absent.
-Unknown finish reasons are preserved. Message supports tool_calls and tool_call_id for
-explicit future orchestration. `run` and `stream` accept keyword-only `history`.
-The caller owns history; YourMeow prepends the child system prompt and appends new input.
-
-Streams emit text_delta, tool_call_delta (index/id_delta/name_delta/argument delta),
-tool_call_completed, usage, and completed. Tool JSON is validated after accumulation.
-Backends raise errors rather than emitting error events. No replay occurs after any
-observable event. One retry is allowed by default for transient failures before output;
-`max_retries=0` disables it (maximum 3). LiteLLM request retries are disabled.
-Cancellation propagates and provider streams close in finally. Use aclosing on early exit.
-
-Errors live in `yourmeow.llm.errors`: ConfigurationError, AuthenticationError,
-ProviderUnavailableError, RequestTimeoutError, RateLimitError, CapabilityError,
-InvalidResponseError, and MalformedToolArgumentsError under LLMError. Messages contain
-no raw provider payload. Raw exception chaining is deliberately omitted because SDK
-exceptions may contain credentials. Unsupported parameters are never silently dropped;
-providers may reject model-specific tool/temperature support with configuration errors.
-
-Pass `logger=logging.getLogger(...)` to opt into structured `llm_metadata` records
-containing agent/provider/model, duration, TTFT, usage, finish reason and transport error
-category. No prompts or arguments are logged by YourMeow. Logging is disabled by default.
-LiteLLM owns shared HTTP pools; closing a backend prevents new requests but does not close
-global pools used by other backends. Finish active requests before closing.
-
-Default tests are offline. Opt into local tests explicitly:
-
-```sh
-YOURMEOW_LIVE=1 YOURMEOW_PROVIDER=lmstudio YOURMEOW_MODEL=liquid/lfm2.5-1.2b .venv/bin/pytest tests/test_llm.py -k live_local -q
-YOURMEOW_LIVE=1 YOURMEOW_PROVIDER=ollama YOURMEOW_MODEL=qwen3:8b .venv/bin/pytest tests/test_llm.py -k live_local -q
-```
-
-Start your existing LM Studio server through its Developer screen, or run `ollama serve`
-if Ollama and the desired model are already installed. YourMeow never starts servers or
-downloads models. Tool compatibility depends on model and server version.
-
-Provider conventions: [LiteLLM LM Studio](https://docs.litellm.ai/docs/providers/lm_studio),
-[Ollama tools](https://docs.ollama.com/capabilities/tool-calling),
-[LM Studio compatibility](https://lmstudio.ai/docs/developer/openai-compat).
-
-The llm extra also includes mcp>=2.3,<3: LiteLLM 1.106 tool conversion imports MCP types even for ordinary function tools. No MCP server or tool execution is started. Verified mcp 2.3.0.
-
-## M3: optional LangGraph runtime
-
-```sh
-python3.13 -m venv .venv
-source .venv/bin/activate
-pip install -e '.[llm,runtime,dev]'
-```
-
-`ExecutionBackend` still performs one model completion. An injected `AgentRuntime`
-performs a complete tool-assisted run. Without a runtime, existing `run`/`stream`
-behavior is unchanged. With a runtime, `run` returns `RunResult` and `stream` yields
-`RuntimeEvent`. The explicit return-type distinction prevents confusing model output
-with successful agent completion.
-
-```python
-from yourmeow import YourMeow, AgentConfig, ModelConfig, MockBackend
-from yourmeow.runtime.graph import LangGraphRuntime
-from yourmeow.runtime import RuntimeConfig
-from yourmeow.tools import tool
-
-
-@tool
-def add(a: float, b: float) -> dict:
-    """Add two numbers."""
-    return {"sum": a + b}
-
-
-class Calculator(YourMeow):
-    def get_tools(self):
-        return [add]
-
-
-agent = Calculator(
-    config=AgentConfig(name="Calculator", model=ModelConfig(provider="mock", name="echo")),
-    backend=MockBackend(),
-    runtime=LangGraphRuntime(RuntimeConfig(max_model_calls=5)),
-)
-# Within async code: result = await agent.run("Hello")
-# MockBackend echoes; use LiteLLMBackend for real model-selected tools.
-```
-
-Use `@tool` on annotated named-parameter sync/async functions, or explicitly construct
-`ExecutableTool(definition, function, timeout=...)`. Schemas use JSON Schema Draft
-2020-12 validation with no argument coercion; decorator schemas reject extra keys.
-Callables receive JSON-native values, including dicts for nested model annotations;
-reconstruct nested Pydantic objects explicitly if your function needs them. A plain
-ToolDefinition remains usable as a description but has no executable implementation.
-Only explicitly registered callable tools execute. Duplicate names are rejected.
-
-Tools execute sequentially and are never retried. Results must be JSON-native scalars,
-objects, arrays, or text; arbitrary objects, tuples, NaN and infinity are rejected.
-Errors become sanitized ToolResults correlated by call ID so the model can correct
-its request. Unknown tools and invalid inputs never execute. Tool failures reveal
-only categories, not implementation exception text.
-
-RuntimeConfig bounds model calls (10), total tool attempts (20), calls per turn (5),
-total duration (60 seconds), and default tool timeout (10 seconds). A turn whose whole
-tool batch exceeds available capacity is rejected before side effects. Tools are also
-not started if no model invocation remains to interpret their results. Failed attempts
-count toward limits. `RunResult.status` distinguishes completed, limit_exceeded, and
-failed; never treat a limit result's last model response as a completed task.
-
-Runtime events include run_started, model_started, model_completed (usage when present),
-model_event, tool_requested, tool_started, tool_completed/tool_failed, final_response,
-and run_completed/run_failed. Every event has a run/agent ID and execution counters;
-tool events add IDs and durations. No automatic recording or payload logging is enabled.
-`model_event` carries genuine incremental backend events, marked provisional: a streamed
-turn may later request tools. Only final_response certifies final user-facing output.
-A voice consumer must decide how to handle provisional output; no voice is implemented.
-Explicit event/result payloads may contain conversation data and must be handled privately.
-
-Cancellation raises CancelledError rather than returning a success result or emitting
-a terminal event while the iterator is being closed. Underlying model streams are closed,
-async tools are cancelled, and no further transition starts. Use contextlib.aclosing on
-abandoned streams. Sync tools run with asyncio.to_thread: timeout/cancellation cannot
-forcibly stop their underlying work. There is no rollback or automatic side-effect retry.
-Runtime itself owns no backend resources; existing backend ownership rules apply.
-
-See [runtime architecture](docs/runtime.md) and [custom graph example](examples/custom_graph.py).
-Runtime dependencies remain optional; LangGraph brings its required langchain-core
-infrastructure, but no LangChain model clients or agents are used.
-
-## YourMeow Studio · M3.5
-
-A minimal black-and-white browser workspace for any registered YourMeow agent, with
-light/dark themes, temporary chats, model settings, actual tool cards and live run details.
-
-```sh
-pip install -e '.[llm,runtime,studio,dev]'
+```bash
+python -m pip install -e '.[llm,runtime,studio,sessions,inference,cache,dev]'
 cd apps/studio
 npm ci
 npm run build
+cd ../..
 ```
 
-Register an external agent using `from yourmeow.studio import Studio`; the consumer owns
-its factory, configuration, description and example prompts. Studio owns only UI/transport
-and forwards execution to the existing runtime. The built UI can be served by the Python
-host at http://127.0.0.1:8000; no Node backend, account or hosted service is required.
+No command here downloads models or starts inference servers. Register a consumer with
+`yourmeow.studio.Studio`; see [Studio setup](docs/studio.md). For a working consumer host,
+use the [NegoCat README](../NegoCat/README.md).
 
-See [startup, registration, protocol and privacy](docs/studio.md). Temporary conversations
-exist only for the current WebSocket connection; M4 adds opt-in saved sessions below.
-Credentials remain server-owned. Do not expose
-this trusted local development interface publicly. Base/mock installs still need no
-Studio or frontend dependencies.
+```python
+from yourmeow import AgentConfig, MockBackend, ModelConfig, YourMeow
 
-## M4 · optional sessions and execution recording
+agent = YourMeow(
+    config=AgentConfig(name="MyCat", model=ModelConfig(provider="mock", name="echo")),
+    backend=MockBackend(),
+)
+# In an async function:
+# response = await agent.run("Hello")
+```
 
-Install `pip install -e '.[llm,runtime,studio,sessions,dev]'` for the complete local stack.
-Persistent recording is opt-in; the base package and existing direct/mock paths stay lightweight.
-SessionService and SessionRecorder work independently of Studio. Memory/SQLite repositories,
-full/metadata policies, structured model/tool traces, context restoration, JSON/JSONL exports,
-read-only replay and explicit deletion/retention are available. Studio keeps its monochrome
-layout and adds saved conversations, historical traces and recording controls.
+Inject `LiteLLMBackend` for actual inference and `LangGraphRuntime` for executable tools.
+Without a runtime, `run` returns `AgentResponse` and streaming yields backend `StreamEvent`s;
+with a runtime, they return `RunResult` and `RuntimeEvent`s. See [runtime API](docs/runtime.md).
 
-See [sessions architecture and API](docs/sessions.md), [actual SQL schema](docs/sessions-schema.sql),
-and the [M4 implementation and verification report](docs/m4-verification.md). Voice, persistent
-LangGraph checkpointing, automatic workflow resumption, evaluation and training remain future work.
+### Providers and configuration
 
-## M4.5 · Preference Lab
+The connector supports local LM Studio, MLX Serve and Ollama routes, plus supported LiteLLM cloud
+providers. Configure provider/model/endpoint explicitly; availability and supported inference options
+depend on the actual server and model. There is no implicit executor-model substitution.
 
-Studio's **Preferences** workspace compares two model-only responses from identical recorded
-invocation inputs or custom prompts. Configure each candidate, inspect proposed tools without
-executing them, save/edit blind human preferences, and export native or eligible text-only
-DPO JSONL. Datasets share M4's SQLite connection, writer lease and safe schema migration.
-Persistent collection is explicit; metadata-only/redacted sources are ineligible. No new
-dependency extra, automated judge or training dependency is introduced.
+`ModelConfig(tool_calling="structured")` is optional; native remains the default. The current
+structured strategy uses a simple JSON envelope and exact local per-tool validation. It does **not**
+claim every argument constraint is enforced by the server's decoding grammar. Thinking/structured
+compatibility is engine-version dependent; historical LM Studio/MLX failures remain in the reports.
 
-Use the existing `.[llm,runtime,studio,sessions,dev]` installation and launch Studio with
-`--session-db`. See [Preference Lab and Python API](docs/preferences.md), the independent
-[programmatic example](examples/preferences.py), and the [M4.5 verification report](docs/m45-verification.md)
-for actual tests, live model outputs, screenshots and startup instructions.
+Reasoning router, planner, model allowlists and failure policies are configurable consumer choices.
+Arch-Router and Qwen are NegoCat's configuration, not framework-wide requirements. The earlier
+standalone Transformers classifier and Liquid router implementation are retired.
 
-Run details now groups model invocations and tool executions. Expand a model call to inspect
-retained ordered inputs, schemas, normalized outputs, correlations, observed control flow
-and metrics. Full/metadata/off privacy still applies; Raw events remains available.
-See [reliability and invocation inspection](docs/reliability-observability.md).
+## Reliability, privacy and recording
 
-For the reasoning behind these boundaries, observed model failures, benchmarks and interview
-questions, read the living [engineering lessons](docs/engineering-lessons.md). Future meaningful
-failures and architectural decisions should add evidence there, preserving earlier context.
+- Only registered executable tools run; validation does not coerce invalid arguments. Native
+  `invalid_arguments` blocks that tool for the rest of the request. The next request resets the block.
+- Tools have no automatic side-effect retries. Optional bounded model timeout/empty-response retries
+  are explicit runtime settings and appear in traces; cancellation is not a retry trigger.
+- A tool's optional trusted `final_response` callback can supply a final reply when the batch succeeds
+  and exactly one callback supplies text. Failed or ambiguous batches retain normal handling.
+- Streamed model text can be provisional. Consumers must not treat tool-associated drafts, hidden
+  reasoning or incomplete structured output as final answers or executable actions.
+- Recording is opt-in. Full retains redacted content; metadata-only omits content; off does not persist
+  the run. Redaction is best effort, not a guarantee that arbitrary user data contains no secrets.
+- Replay is inspection, not re-execution. Session restoration does not automatically repeat side effects.
+- SQLite uses a single-writer-process policy. Cancellation cannot forcibly stop synchronous worker
+  threads or guarantee remote inference stops immediately.
 
-### Inference profiling (M4.6)
+See [sessions](docs/sessions.md), [schema](docs/sessions-schema.sql),
+[invocation observability](docs/reliability-observability.md) and [engineering lessons](docs/engineering-lessons.md).
 
-See [profiling API and controls](docs/inference-optimization.md) and the [measured benchmark report](docs/inference-benchmark-report.md). Memory sampling is optional: `pip install ".[llm,inference]"`. Studio exposes supported thinking controls without changing provider defaults.
+## CacheCat and JudgeCat: what is active
 
-### Controlled invocation replay (M4.7.1)
+CacheCat serves approved exact replies. Embeddings and Qdrant can retrieve semantic candidates in
+**shadow mode** without replacing the response. A similar message can still contain a new price,
+constraint or question; similarity is not authorization to discard it.
 
-The phase-control implementation is archived, not part of active development. Historical evidence remains in [the M4.6.1 report](docs/adaptive-reasoning-benchmark-report.md). Stable model allowlists, inference metrics and unusable-completion handling remain active. See [the controlled invocation replay evaluation](docs/offline-reasoning-evaluation-report.md); no adaptive policy is enabled.
+YourMeow includes an optional JudgeCat verifier adapter and explicit off-path queue draining for
+reviewing future exact aliases. NegoCat does not enable automatic verification, semantic promotion
+or session mining. This is not a complete production JudgeCat evaluator or a fully implemented dynamic-caching system. Contextual acknowledgment selection is separate from answer-cache serving.
 
-### Optional PlanCat
+Research reference: Singh et al., [*Asynchronous Verified Semantic Caching for Tiered LLM
+Architectures* (2026)](https://arxiv.org/abs/2602.13165). CacheCat's design is informed by this work;
+the active NegoCat integration serves reviewed exact replies, with semantic matches shadow-only
+and automatic promotion disabled. This is not a full reproduction of the paper.
 
-[PlanCat](docs/plancat.md) adds one upfront, model-only planning call and request-scoped
-Adaptive / Always ON / Always OFF executor reasoning. It reuses the existing backend,
-LangGraph loop, recording and Studio. Generic agents remain opt-in; NegoCat originally enabled PlanCat by default in M4.8.
-M4.8.1 makes PlanCat opt-in and enables the independent Reasoning Router instead. [Verification and limitations](docs/plancat-verification.md).
+See [CacheCat design](docs/cachecat.md), [implementation report](docs/cachecat-implementation-report.md),
+[contextual acknowledgments](docs/contextual-acknowledgements-report.md) and
+[reviewed-hold verification](docs/reviewed-hold-fast-path.md).
 
-NegoCat now defaults to a Qwen planner with independent thinking OFF; Liquid remains selectable. [Actual two-case verification](docs/qwen-planner-verification.md).
+## Roadmap: proposed, not implemented
 
-### M4.8.1: optional Reasoning Router
+| Goal | Next work and boundary |
+|---|---|
+| Voice / M5 | Generic voice adapter around the existing runtime, browser simulations, speech delivery tracking, interruptions and private approval integration |
+| Telephone negotiation | After voice validation: SIP/carrier connection, IVR/DTMF, holds, transfers and supervised calls; real acceptance needs separate authorization |
+| Semantic cache promotion | Evaluate off-path JudgeCat verification, context validity, audit records and false matches before enabling new reply reuse |
+| MeowEval | Reusable task/trajectory evaluation beyond today's development scripts; distinguish infrastructure correctness from agent quality |
+| JudgeCat evaluation | Auditable automated quality checks, calibrated against human judgments; existing cache verifier is only a narrow foundation |
+| SFT / DPO | Curate supported training examples, run training separately and compare held-out quality/latency against the base model |
+| Tool-aware preference training | Extend compatibility deliberately; current text-only DPO export excludes tool contexts rather than flattening them |
+| M6 dashboard / scaling | Aggregate metrics, recording backpressure, storage/concurrency design and operational controls after measured need |
 
-The [Reasoning Router](docs/reasoning-router.md) selects request-scoped executor thinking once
-in Adaptive mode. Explicit ON/OFF skips router inference; failure requests ON. PlanCat remains
-independent and opt-in. NegoCat's current defaults are Liquid router ON, Qwen PlanCat OFF,
-Qwen executor Adaptive. [Actual smoke evidence and limitations](docs/reasoning-router-verification.md).
+**Preference Lab collects and exports data; it does not train a model.** Strict preference exports
+exclude ties, skipped/neither-acceptable labels, failures, identical outputs and other ineligible data.
+Different trajectories are not automatically valid identical-context preference pairs. Future training
+must preserve provenance, separate training/evaluation sets and retain baseline failures.
 
+The [voice and telephony proposal](docs/negocat-voice-and-telephony-proposal.md) recommends LiveKit,
+ElevenLabs streaming TTS and a replaceable STT provider, starting in the browser. Paid services, model
+acquisition, deployment and real calls require separate decisions; no voice feature is enabled by this roadmap.
 
-### LM Studio reasoning routing
+## Verification
 
-NegoCat now uses Arch-Router 1.5B Q4_K_M through the existing LiteLLM/LM Studio path,
-Qwen Adaptive execution and PlanCat OFF. The Python/Transformers classifier implementation,
-optional extra and Studio controls have been removed. Historical measurements remain available.
-See [current guide](docs/arch-router.md) and [actual verification](docs/arch-router-verification.md).
+Most tests are deterministic and offline; live scripts require explicit local model configuration.
+Latest recorded approval-handoff verification: **412 Python tests passed, 1 skipped; 70 frontend tests
+passed; frontend build passed**. These are a dated development snapshot, not live test results for
+this README update. NegoCat has its own tests and live negotiation reports.
 
-## NegoCat call simulation (M4.8.3)
+```bash
+python -m pytest -q
+python -m ruff check .
+python -m build
+cd apps/studio
+npm test
+npm run build
+npm run test:e2e
+```
 
-Studio now supports consumer-owned modes, private setup schemas and session-state panels.
-NegoCat registers Advisor and Negotiator without adding negotiation rules to the framework.
-See [setup, lifecycle and privacy](docs/negotiator-mode.md) and [actual verification](docs/m483-verification.md).
+Browser test configuration and server prerequisites are documented in [Studio](docs/studio.md).
+Live experiments preserve unsuccessful outputs; small development datasets do not prove general reliability.
 
-## Optional constrained tool actions (M4.8.4)
+## Documentation and historical evidence
 
-`ModelConfig(tool_calling="structured", ...)` uses a JSON Schema action adapter with the existing
-LangGraph runtime. Native remains the default. Invalid arguments are non-retryable per user request.
-See [configuration and safety semantics](docs/constrained-tool-calling.md),
-[actual verification and known thinking-ON limitation](docs/m484-verification.md), and
-[automatic prefix-cache evidence](docs/m484-task3.md). No custom KV cache was introduced.
+- [Architecture](docs/architecture.md) and [runtime](docs/runtime.md)
+- [Studio](docs/studio.md), [model switching](docs/model-switching.md), [sessions](docs/sessions.md)
+- [Preference Lab and DPO export eligibility](docs/preferences.md)
+- [Inference profiling](docs/inference-optimization.md) and [benchmark report](docs/inference-benchmark-report.md)
+- [Current Arch-Router integration](docs/arch-router.md) and [optional PlanCat](docs/plancat.md)
+- [Structured tool calling](docs/constrained-tool-calling.md) and [streaming semantics](docs/streaming-verification.md)
+- [Engineering lessons and interview questions](docs/engineering-lessons.md)
+- Milestone reports: [M3](docs/m3-verification.md), [M4](docs/m4-verification.md),
+  [M4.5](docs/m45-verification.md), [Negotiator Mode](docs/m483-verification.md)
+- Historical experiments: [phased adaptive reasoning](docs/adaptive-reasoning-benchmark-report.md),
+  [controlled invocation replay](docs/offline-reasoning-evaluation-report.md),
+  [retired Liquid router](docs/liquid-router-retirement.md)
 
+Historical reports describe the code and model observations at that time, not necessarily current
+defaults. Preserve their raw evidence when updating implementation or documentation.
 
-Structured calling now uses a [simple JSON envelope plus exact local tool validation](docs/constrained-tool-calling.md).
-The optional `mlxserve` provider reuses existing MLX files; native and LM Studio defaults remain unchanged.
-See [v2 verification and limitations](docs/structured-envelope-verification.md).
+## References and acknowledgments
 
-Structured conversational text now [streams as a labelled provisional draft](docs/streaming-verification.md), while tool actions still wait for complete validation.
+### Software and models used
 
-### Reviewed response caching
+| Project | Role in this repository |
+|---|---|
+| [LiteLLM](https://docs.litellm.ai/) | Unified model connector used by `LiteLLMBackend` |
+| [LangGraph](https://docs.langchain.com/oss/python/langgraph/overview) | Existing model/tool execution graph |
+| [LM Studio](https://lmstudio.ai/docs/developer) | Local inference API used in development and routing experiments |
+| [MLX Serve](https://github.com/ddalcu/mlx-serve) | Native local inference server used for the current MLX executor and embeddings |
+| [MLX](https://github.com/ml-explore/mlx) | Underlying Apple Silicon array/inference ecosystem; distinct from the MLX Serve application |
+| [Pydantic](https://docs.pydantic.dev/latest/) and [JSON Schema](https://json-schema.org/draft/2020-12) | Typed contracts and structural validation |
+| [FastAPI](https://fastapi.tiangolo.com/) and [React](https://react.dev/) | Studio backend transport and frontend |
+| [SQLite](https://www.sqlite.org/docs.html) | Local session and preference persistence |
+| [Qdrant](https://qdrant.tech/documentation/) | Optional semantic candidate index; not the authoritative approval store |
+| [Arch-Router-1.5B](https://huggingface.co/katanemo/Arch-Router-1.5B) / [GGUF distribution](https://huggingface.co/katanemo/Arch-Router-1.5B.gguf) | NegoCat's configured reasoning router, not a framework-wide model requirement |
+| [Qwen 3.5 9B MLX 4-bit distribution](https://huggingface.co/lmstudio-community/Qwen3.5-9B-MLX-4bit) | Current NegoCat development executor; model/quantization attribution |
+| [BGE small English v1.5 MLX 4-bit distribution](https://huggingface.co/mlx-community/bge-small-en-v1.5-4bit) | Optional local similarity embeddings used in CacheCat and acknowledgment experiments |
 
-[CacheCat](docs/cachecat.md) provides opt-in exact reviewed replies, local Qdrant semantic
-shadow lookup, an optional off-path JudgeCat verifier, and separate delayed acknowledgment
-events. It reuses the existing runtime, recording and Studio trace. See the
-[implementation and verification report](docs/cachecat-implementation-report.md).
+### Research and future direction
 
-[Contextual acknowledgments and three live simulations](docs/contextual-acknowledgements-report.md)
-document authored BGE-based filler selection, measured latency and remaining executor grounding failures.
+- Singh et al., [*Asynchronous Verified Semantic Caching for Tiered LLM Architectures*
+  (2026)](https://arxiv.org/abs/2602.13165): informs CacheCat's design; current serving and promotion
+  limitations are described above.
+- [*Arch-Router: Aligning LLM Routing with Human Preferences*](https://arxiv.org/abs/2506.16655):
+  research behind the pretrained router; our application uses configured routes for thinking selection.
+- Rafailov et al., [*Direct Preference Optimization: Your Language Model is Secretly a Reward Model*
+  (2023)](https://arxiv.org/abs/2305.18290): reference for future preference training, not a claim that
+  YourMeow implements or runs DPO training.
+
+Proposed voice integrations: [LiveKit](https://docs.livekit.io/agents/),
+[ElevenLabs streaming TTS](https://elevenlabs.io/docs/eleven-api/guides/how-to/text-to-speech/streaming),
+[Deepgram Flux](https://developers.deepgram.com/docs/flux/quickstart) and
+[Twilio SIP trunking](https://www.twilio.com/docs/sip-trunking). These are research/design references,
+not installed or completed voice integrations. See the [proposal](docs/negocat-voice-and-telephony-proposal.md).
+
+These references acknowledge upstream work, not endorsement. Availability and behavior depend on
+the installed versions; model weights, distributions and software retain their respective licenses.
