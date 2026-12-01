@@ -2,7 +2,7 @@
 
 The Meow for your own Cat.
 
-A model-agnostic Python framework for specialized agents: model connectors, validated tool
+A model-agnostic Python framework for specialized agents such as [NegoCat](https://github.com/saher-i/NegoCat): model connectors, validated tool
 execution, local Studio, sessions, invocation inspection, preference collection and optional
 reasoning/planning components. **Voice is the next proposed capability; it is not implemented yet.**
 
